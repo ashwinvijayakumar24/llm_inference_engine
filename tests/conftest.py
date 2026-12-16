@@ -5,6 +5,8 @@ scope="session" means weights and oracle data are loaded once for the
 entire pytest run, not once per test. Fast re-runs.
 """
 
+from pathlib import Path
+
 import pytest
 
 from engine.loader import load_config, load_weights
@@ -16,6 +18,8 @@ WEIGHTS_DIR = "weights"
 
 @pytest.fixture(scope="session")
 def config():
+    if not (Path(WEIGHTS_DIR) / "config.json").exists():
+        pytest.skip(f"Llama weights not found in {WEIGHTS_DIR}/")
     return load_config(WEIGHTS_DIR)
 
 
