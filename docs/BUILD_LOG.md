@@ -2,6 +2,8 @@
 
 This document tracks every component built in the LLM inference engine — what it does, why it was built, and the concepts behind it. Written incrementally, one entry per phase, including the bugs hit along the way and how they were resolved.
 
+These are working notes from June 2026. [BENCHMARKS.md](../BENCHMARKS.md) is the current source for every number. It replaces the perplexity figures here, which came from a short text, with WikiText-2 results. It also corrects two explanations: why the kernel is slow at 128 cached tokens, and what the end-to-end kernel run was compared against. "PRD" and "TASKS.md" refer to planning documents that are not in this repo.
+
 ---
 
 ## 📊 Results Summary — All Numbers in One Place
@@ -61,12 +63,12 @@ Everything accomplished and every benchmark number. All measured on **NVIDIA A10
 | 1024 | 3120 | 714 | 189 | 185 | 0.98× |
 | 2048 | 6225 | 1412 | 191 | 189 | 0.99× |
 
-*v3 is **flat in sequence length** (split-KV), **33× faster than naive v1 at kv_seq=2048**, and **matches PyTorch SDPA (0.99×)**. End-to-end decode +4% (same node, kernel on vs off) — attention is not the decode bottleneck at these lengths (Amdahl).*
+*v3 is **flat in sequence length** (split-KV), **33× faster than the single-threaded v1 at kv_seq=2048**, and **within 3% of PyTorch SDPA at 512 tokens and above** (it is slower at 128). End-to-end decode +4% (same node, kernel on vs off) — attention is not the decode bottleneck at these lengths (Amdahl).*
 
 ### Headline results
 
 - From-scratch engine, HF-validated **<1e-3 logit error, exact greedy match**, within **~6% of HF** decode throughput (A100)
-- Custom CUDA kernel: **33× over naive**, **matches PyTorch SDPA (0.99×)**, validated <1e-3 across 100+ inputs
+- Custom CUDA kernel: **within 3% of PyTorch SDPA at 512+ cached tokens** (0.61× at 128), validated <1e-3 across 100+ inputs
 - int8 quantization: **−39% weight memory, +0.14 perplexity**
 
 > Benchmarking caveat: interactive A100 nodes vary (contention/clocks); compare configs measured in the **same session**. The ~79 baseline and the kernel off/on (59.5→62) are from different sessions — within-session comparisons are the valid ones.
@@ -241,7 +243,6 @@ The system turn is injected automatically by the template (with a "Cutting Knowl
 - **CUDA version:** 12.9.1 (highest 12.x available; CUDA 13 skipped — too new, less ecosystem support)
 - **Python:** loaded via `module load anaconda3` → `conda create -n llm python=3.11` — the PACE Python 3.11 module ships without pip, so conda is required
 - **Storage:** code and weights live in `~/ps-simpliearn-0/llm_inference_engine` (persistent project storage, 1 TB). Never use `/scratch/` — auto-deleted after 60 days.
-- **Workflow:** SSH key auth set up (`~/.ssh/pace_key`) so `ssh pace` works without password
 
 #### hello.cu output (confirms GPU alive)
 ```
@@ -1014,7 +1015,7 @@ The naive from-scratch engine is now characterized against HF transformers and l
 
 ## Phase 4 — Differentiators
 
-Scope decision: **3 of 5 features** (quality over quantity, per career strategy). Quantization → custom CUDA kernel → continuous batching (stretch). Skip paged KV and speculative decoding. Each feature is measured against the Phase 3 baseline of **~79 tok/s decode** on A100.
+Scope decision: **3 of 5 features**. Quantization → custom CUDA kernel → continuous batching (stretch). Skip paged KV and speculative decoding. Each feature is measured against the Phase 3 baseline of **~79 tok/s decode** on A100.
 
 ---
 
@@ -1130,9 +1131,9 @@ The Phase 0 `add_one_cuda` copied host→device→host. Here the data is already
 **The progression is the story:**
 - **v1** is serial — latency scales linearly with `kv_seq` (726 µs → 6225 µs).
 - **v2** parallelizes within a head — 4–8× faster, but still scales (only 32 blocks, each loops all keys).
-- **v3 is FLAT at ~190 µs** regardless of `kv_seq` — split-KV parallelizes over the sequence itself. **33× faster than v1 at kv_seq=2048**, and **matches PyTorch's optimized SDPA (0.98–0.99×)** at realistic context lengths. At kv_seq=128 v3 is slower (0.61×): the two-kernel launch overhead isn't amortized when there's little work.
+- **v3 is FLAT at ~190 µs** regardless of `kv_seq` — split-KV parallelizes over the sequence itself. **33× faster than v1 at kv_seq=2048**, and **within 3% of PyTorch's SDPA (0.98–0.99×)** at 512 to 2048 tokens. At kv_seq=128 v3 is slower (0.61×): the two-kernel launch overhead isn't amortized when there's little work.
 
-A from-scratch kernel *matching* production SDPA (not beating — honest) is a strong result, and the v1→v2→v3 deltas demonstrate the actual optimization techniques.
+The kernel does not beat SDPA at any length. The v1→v2→v3 deltas demonstrate the actual optimization techniques.
 
 #### Results — end-to-end decode (same A100 node, kernel off vs on)
 
@@ -1183,7 +1184,7 @@ Depth that isn't legible is wasted. `implemented.md` is the deep build log; the 
 
 ✅ Phases 0–3: from-scratch forward pass (HF-validated), KV cache, sampling, CLI, OpenAI-compatible server, GPU port, baselines vs HF + llama.cpp
 ✅ Phase 4.1: int8/int4 quantization (−39% mem, +0.14 ppl for int8)
-✅ Phase 4.4: custom CUDA decode-attention kernel (33× over naive, matches SDPA)
+✅ Phase 4.4: custom CUDA decode-attention kernel (within 3% of SDPA at 512+ cached tokens, slower at 128)
 ✅ Phase 5: README + results write-up
 ⏭️ Deferred to future work: continuous batching, paged KV, fused low-precision GEMM, speculative decoding
 

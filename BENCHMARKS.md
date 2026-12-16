@@ -3,18 +3,18 @@
 Every measured number in this project, with the methodology and the command that produces it.
 Source of record for all figures quoted in `README.md`.
 
-**Hardware:** NVIDIA A100 40GB (Georgia Tech PACE Phoenix, interactive partition), CUDA 12.9.1, fp16 unless stated.
+**Hardware:** NVIDIA A100 40GB on Georgia Tech's PACE Phoenix cluster, CUDA 12.9.1, fp16 unless stated. The one exception is node `-11-0`, which has an 80GB A100; it was used for the confirmation run in Benchmark 1 and the repeat perplexity run in Benchmark 4.
 Correctness development on Apple M4 (CPU/NumPy); all performance numbers on A100.
 
 **Artifacts:** every figure below is backed by a committed file in `bench/results/` — CSV and JSON, stamped with hostname, GPU, and library versions. [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) is the per-phase build log with the original reasoning and the bugs hit along the way.
 
 ---
 
-## Reading these numbers honestly
+## Before reading the numbers
 
 Two caveats that apply to everything below. They are here rather than in a footnote because they change how the numbers should be read.
 
-**1. Cross-session absolute throughput is not comparable.** PACE A100 nodes vary in contention and clock behaviour. The Phase 3 baselines (~79 tok/s) ran on node `-33-0`; the kernel off/on pair (59.5 → 62.0 tok/s) ran on `-31-0`. The node ID is in every result filename, so this is checkable rather than asserted. Only same-node comparisons are used, and each table marks which comparison it supports.
+**1. Cross-session absolute throughput is not comparable.** The same code ran at different speeds on different PACE A100 nodes, and I did not isolate why. The Phase 3 baselines (~79 tok/s) ran on node `-33-0`; the kernel off/on pair (59.5 → 62.0 tok/s) ran on `-31-0`. The node ID is in every result filename, so this is checkable rather than asserted. Only same-node comparisons are used, and each table marks which comparison it supports.
 
 **2. Everything is batch 1, single request.** No claim here describes behaviour under concurrent load.
 
@@ -28,7 +28,7 @@ Two caveats that apply to everything below. They are here rather than in a footn
 |---------|-------------|---------|-------|
 | **This engine** | ~79 | ~13 ms | from-scratch reference |
 | HuggingFace `transformers` | ~84 | ~12 ms | **~6% faster** |
-| `llama.cpp` (CUDA) | ~390 | ~2.6 ms | mature hand-optimized C++ (~5×) |
+| `llama.cpp` (CUDA) | ~390 | n/a | mature hand-optimized C++ (~5×) |
 
 Per-prompt detail:
 
@@ -37,6 +37,8 @@ Per-prompt detail:
 | short  | 40 | ~79 tok/s (p50 12.6 / p99 13.2 ms) | ~83 tok/s (p99 12.8 ms) | ~393 tok/s |
 | medium | 46 | ~79 tok/s (p50 12.6 / p99 12.8 ms) | ~84 tok/s (p99 12.1 ms) | ~390 tok/s |
 | long   | 57 | ~80 tok/s (p50 12.5 / p99 12.8 ms) | ~84 tok/s (p99 12.0 ms) | ~395 tok/s |
+
+`llama-bench` reports average throughput only. The llama.cpp files in `bench/results/` fill the p50 and p99 columns with that average, so they are not percentiles.
 
 TTFT was ~0.01 s for all three prompts — the prompts are short, so prefill is not the interesting quantity here.
 
@@ -50,15 +52,15 @@ The June 5 run left `attn_implementation` to the library default and recorded ne
 | HuggingFace (SDPA, pinned) | 63.8 | 15.7 ms | `-11-0` |
 | **Gap** | **4.8%** | | |
 
-Absolute throughput is far below the `-33-0` numbers (60.8 vs ~79) — the same node-contention effect flagged above, and a good illustration of why only same-node comparisons are used. **The relative gap is the stable quantity: 5.6% on `-33-0`, 4.8% on `-11-0`.** The "within 6%" claim now holds across two independent nodes, once with the attention implementation confirmed rather than assumed.
+Absolute throughput is far below the `-33-0` numbers (60.8 vs ~79), which is why only same-node comparisons are used. This node also has a different card, the 80GB A100. **The relative gap was similar on both: 5.6% on `-33-0`, 4.8% on `-11-0`.** "Within 6%" therefore holds on two nodes, once with the attention implementation confirmed rather than assumed.
 
 ### Methodology
 
 - **Batch size 1.** The engine has no batch dimension; this is a single-request latency benchmark, not a throughput-under-load benchmark.
 - **Greedy decoding**, 128 max new tokens, 3 prompts (40/46/57 tokens after the chat template), 1 warmup run discarded, 3 measured runs per prompt.
-- **`decode_tok_s` excludes prefill** — it is `(n_tokens − 1) / Σ(inter-token latencies)`, so TTFT does not contaminate it (`bench/harness.py:111`).
-- **Timing:** `time.perf_counter()` on the host around each yielded token. Valid here because both sides force a device synchronise every step — this engine at `engine/model_gpu.py:158` (`.cpu().float().numpy()`), HF at `bench/baseline_hf.py:67` (`int(...argmax())`). Neither side can hide work behind an async queue, so the host clock misses nothing on either.
-- **The HF baseline is deliberately not `model.generate()`.** It hand-rolls the decode loop with `past_key_values` and `argmax` (`bench/baseline_hf.py:61-71`) so it mirrors this engine's loop structure. Timing `generate()` would measure its wrapper overhead and flatter this engine unfairly.
+- **`decode_tok_s` excludes prefill** — it is `(n_tokens − 1) / Σ(inter-token latencies)`, so TTFT does not contaminate it (`bench/harness.py:135`).
+- **Timing:** `time.perf_counter()` on the host around each yielded token. Valid here because both sides force a device synchronise every step — this engine at `engine/model_gpu.py:243` (`.cpu().float().numpy()`), HF at `bench/baseline_hf.py:88` (`int(...argmax())`). Neither side can hide work behind an async queue, so the host clock misses nothing on either.
+- **The HF baseline is deliberately not `model.generate()`.** It hand-rolls the decode loop with `past_key_values` and `argmax` (`bench/baseline_hf.py:82-92`) so it mirrors this engine's loop structure. Timing `generate()` would measure its wrapper overhead and flatter this engine unfairly.
 - **HF attention implementation:** pinned to `sdpa` via `--attn-impl` (`bench/baseline_hf.py`); the loaded implementation is read back after construction and written into the results row. The June 5 run predates this and recorded neither — closed by the confirmation run above.
 - **llama.cpp** uses `llama-bench` with synthetic prompts of matching token lengths (40/46/57) and fp16 GGUF weights. tok/s depends on sequence length rather than content, so this is a fair throughput comparison even though the prompt text differs.
 
@@ -67,18 +69,19 @@ Absolute throughput is far below the `-33-0` numbers (60.8 vs ~79) — the same 
 ```bash
 python bench/harness.py     --backend gpu --max-tokens 128 --n-runs 3
 python -m bench.baseline_hf --max-tokens 128 --n-runs 3 --attn-impl sdpa
-python bench/baseline_llamacpp.py
+python bench/baseline_llamacpp.py --gguf-path weights/model.gguf \
+    --llama-bench-bin ../llama.cpp/build/bin/llama-bench   # GGUF conversion steps are in the script header
 ```
 
 ### What this shows
 
-The ~6% gap to HF is the honest headline: a from-scratch engine calling separate matmuls, with RoPE / softmax / RMSNorm as distinct ops, lands within noise-adjacent distance of a library using fused kernels. The 5× gap to llama.cpp is expected and is not the point — llama.cpp has custom fused CUDA kernels, quantization-aware GEMM, and years of tuning. The value here is the **relative deltas of this engine's own optimizations**, each measured against its own baseline.
+The gap to HF is about 6%: this engine calls separate matmuls, with RoPE, softmax and RMSNorm as distinct ops, while HF uses PyTorch's built-in SDPA. The gap showed up on both nodes, so it is not noise. The 5× gap to llama.cpp is expected and is not the point — llama.cpp has custom fused CUDA kernels, quantization-aware GEMM, and years of tuning. The value here is the **relative deltas of this engine's own optimizations**, each measured against its own baseline.
 
 ---
 
 ## Benchmark 2 — Custom CUDA decode-attention kernel (latency)
 
-**Question:** can a hand-written decode-attention kernel match PyTorch's production SDPA?
+**Question:** how close does a hand-written decode-attention kernel get to PyTorch's SDPA?
 
 Per-call latency in microseconds, batch 1, 32 query heads / 8 KV heads / head_dim 64 — the real Llama-3.2-1B decode shape.
 
@@ -89,9 +92,13 @@ Per-call latency in microseconds, batch 1, 32 query heads / 8 KV heads / head_di
 | 1024 | 3120 | 714  | 189 | 185 | 0.98× |
 | 2048 | 6225 | 1412 | 191 | 189 | 0.99× |
 
-**v3 is flat in sequence length** — 189 / 189 / 191 µs across 512 → 2048 — because split-KV parallelizes over the KV cache itself. Flatness is the evidence that the occupancy fix landed.
+The last column is SDPA latency divided by v3 latency, so a value below 1 means v3 is slower. **v3 is slower than SDPA in every row**, by 1 to 2.3% from 512 tokens up.
 
-**At kv_seq=128, v3 is 39% slower than SDPA.** Two kernel launches (partial + combine) plus a `cudaMalloc`/`cudaFree` pair for the scratch buffers are not amortized when there is little work to do. This row is reported because omitting it would make the kernel look uniformly competitive when it is not.
+**v3 is flat in sequence length** — 189 / 189 / 191 µs across 512 → 2048 — while v2 grows from 365 to 1412 µs. Splitting the KV cache across more blocks is the main change between them.
+
+SDPA is also flat, at 184 to 189 µs from 128 to 2048 tokens. That suggests fixed per-call overhead accounts for much of both timings in this range. I did not measure longer contexts, so these numbers do not show which one scales better.
+
+**At kv_seq=128, v3 takes 63% longer than SDPA (300 vs 184 µs).** I have not explained this. I first blamed the two kernel launches and the scratch allocation, but the 512-token case pays the same overhead, does more work, and finishes in 189 µs. It was also the first v3 case timed in the process, so a warmup effect is possible. Rerunning the lengths in a different order would test that.
 
 ### What "33× over naive" means, precisely
 
@@ -99,7 +106,7 @@ Per-call latency in microseconds, batch 1, 32 query heads / 8 KV heads / head_di
 
 **v1 is not a naive-but-reasonable kernel. It launches `<<<n_heads, 1>>>` — 32 blocks of one thread each** (`kernels/attention_decode.cu:91`), occupying ~32 of an A100's 6912 CUDA cores. It is the CPU reference transcribed to a single CUDA thread, written deliberately as the first rung of a three-stage learning progression. The 33× measures how much parallelism was left on the table by construction, not a win over a real implementation.
 
-**The defensible result is v3 ≈ 0.98–0.99× PyTorch SDPA at realistic context lengths.** Matching the vendor-optimized kernel is the harder and more meaningful claim.
+**The useful comparison is against SDPA: v3 is within 3% of it at 512 to 2048 tokens, and well behind at 128.**
 
 ### The three stages
 
@@ -113,11 +120,11 @@ The v2 → v3 win came from **launching more blocks**, not from a tighter inner 
 
 ### Methodology
 
-- **CUDA events** around a 200-iteration loop, after 20 warmup iterations, divided by the count (`bench/bench_attn_kernel.py:28-44`). Events record on the GPU stream, so this is GPU time, not host time.
+- **CUDA events** around a 200-iteration loop, after 20 warmup iterations, divided by the count (`bench/bench_attn_kernel.py:32-44`). Events record on the GPU stream, so this is GPU time, not host time.
 - **Mean, not median or p99** — a single outlier would inflate it.
 - Inputs `randn * 0.1`, fp16 in/out with fp32 accumulation, matching the kernel's precision policy.
-- **The custom kernels sync after every call** (`kernels/bindings.cpp:67,79,91`) while SDPA queues asynchronously — this biases the comparison *against* the custom kernel. The numbers are conservative.
-- **Known unfixed inefficiency:** the v3 launcher calls `cudaMalloc`/`cudaFree` for its scratch buffers on every invocation (`kernels/attention_decode.cu:297-300, 311`), inside the timed path. A persistent buffer sized at construction would remove it. Left in place because the end-to-end measurement below showed attention was not the bottleneck.
+- **The custom kernels sync after every call** (`kernels/bindings.cpp:39,52,65`) while SDPA queues asynchronously — this biases the comparison *against* the custom kernel. The SDPA timing also leaves out the step that expands 8 KV heads to 32, which happens once before the timer starts.
+- **Known unfixed inefficiency:** the v3 launcher calls `cudaMalloc`/`cudaFree` for its scratch buffers on every invocation (`kernels/attention_decode.cu:298-300, 310`), inside the timed path. A persistent buffer sized at construction would remove it. Left in place because the end-to-end measurement below showed attention was not the bottleneck.
 
 ### Reproduce
 
@@ -130,7 +137,9 @@ python -m bench.bench_attn_kernel      # -> bench/results/attn_kernel_microbench
 
 ## Benchmark 3 — Kernel end-to-end (Amdahl)
 
-**Question:** what does a 33× faster attention kernel buy in real generation?
+**Question:** what does the v3 kernel buy in real generation?
+
+The "off" case is this engine's own PyTorch attention (`engine/components_gpu.py:190-207`), which expands the KV heads and calls `matmul`, `softmax` and `matmul`. It is not SDPA, and it is not v1. The prompts were 40 to 57 tokens with up to 128 generated, so the cache never passed 185 tokens.
 
 Same A100 node, back-to-back, kernel off vs on — **this is a valid same-session comparison.**
 
@@ -138,15 +147,17 @@ Same A100 node, back-to-back, kernel off vs on — **this is a valid same-sessio
 |--------|-------------|---------|
 | kernel off (PyTorch attention) | 59.5 | 16.8 ms |
 | kernel on (v3) | 62.0 | 16.1 ms |
-| **Delta** | **+4.2%** | −0.7 ms |
+| **Delta** | **+4.1%** | −0.7 ms |
 
-*(These absolute values are lower than Benchmark 1's ~79 tok/s because they come from a different, more contended node. The +4.2% delta is the meaningful figure; the absolutes are not comparable across sessions.)*
+*(These absolute values are lower than Benchmark 1's ~79 tok/s because they come from a different node. The +4.1% delta is the meaningful figure; the absolutes are not comparable across sessions.)*
 
-### Why only 4%, completely
+### Why only 4%
 
-**Cause 1 — Amdahl.** At these context lengths attention is a minor fraction of a decode step. The step is dominated by the linear GEMMs: Q/K/V/O projections plus the 2048 → 8192 → 2048 FFN, roughly 60.8 M parameters of weight read *per layer*, 16 layers deep. Attention at kv_seq=2048 reads ~4.2 MB of KV cache by comparison. Decode at batch 1 is weight-bandwidth-bound. Speeding up ~15% of the work caps the gain near 15%.
+Both causes below come from reading the code and counting bytes. Neither was profiled.
 
-**Cause 2 — the kernel's layout requirement adds a copy the baseline does not pay.** The KV cache is stored `(kv_seq, n_kv_heads, head_dim)` (`engine/cache.py:28`); the kernel requires `(n_kv_heads, kv_seq, head_dim)` (`kernels/attention_decode.cu:31`). So `engine/components_gpu.py:153-154` calls `.transpose(0,1).contiguous()` on the **full K and V cache, every layer, every decode step** — roughly 67 MB of copy traffic per token at kv_seq=2048 that the PyTorch path never pays. Part of the attention win is spent back on memcpy.
+**Cause 1 — Amdahl.** At these context lengths attention is a minor fraction of a decode step. The step is dominated by the linear GEMMs: Q/K/V/O projections plus the 2048 → 8192 → 2048 FFN, roughly 60.8 M parameters of weight read *per layer*, 16 layers deep. Attention at kv_seq=2048 reads ~4.2 MB of KV cache by comparison. Decode at batch 1 is weight-bandwidth-bound. The smaller attention's share of a step, the less a faster kernel can save.
+
+**Cause 2 — the kernel's layout requirement adds a copy the baseline does not pay.** The KV cache is stored `(kv_seq, n_kv_heads, head_dim)` (`engine/cache.py:28`); the kernel requires `(n_kv_heads, kv_seq, head_dim)` (`kernels/attention_decode.cu:31`). So `engine/components_gpu.py:182-183` calls `.transpose(0,1).contiguous()` on the **full K and V cache, every layer, every decode step** — roughly 67 MB of copy traffic per token at kv_seq=2048, and up to about 6 MB at the lengths measured here. The PyTorch path skips this copy but makes a different one, when it expands the KV heads.
 
 The split between the two causes has **not** been measured; isolating it would require storing the cache in kernel layout. The fix for cause 2 is cheap (store transposed, or teach the kernel a stride) and is the natural next step if this were pursued.
 
@@ -164,7 +175,7 @@ The split between the two causes has **not** been measured; isolating it would r
 
 Perplexity measured on the **WikiText-2 raw test split**, sliding window 512 / stride 256, first 100,000 tokens, A100, transformers 5.10.2 / torch 2.12.0+cu130. Artifact: `bench/results/perplexity.csv`.
 
-fp16 at **14.37** is in the expected range for Llama-3.2-1B on WikiText-2 — that is the external cross-check. It corroborates the whole forward pass (tokenizer, RoPE scaling, GQA, the layer stack) against something outside this repo, which no other measurement here does.
+I have no published figure for this model under the same protocol, so 14.37 is a baseline for the quantized modes and not an external check on the forward pass. That check is the comparison with HuggingFace under [correctness gates](#correctness-gates-measured-before-any-speed-number).
 
 **All three values replicated bit-identically on a second, different A100 node** (`-31-0` and `-11-0`; both runs are in `perplexity.csv`). Perplexity is a deterministic function of the weights and the eval protocol, so this is the expected result — but it confirms there is no hidden nondeterminism in the forward pass, and it is the one number here that node contention cannot move.
 
@@ -220,16 +231,18 @@ Every optimization was validated against a correct reference *before* it was tim
 
 | Check | Result |
 |-------|--------|
-| Final logits vs fp32 HuggingFace oracle (2 prompts, all positions) | **max-abs diff < 1e-3** |
+| CPU path: final logits vs fp32 HuggingFace oracle (2 prompts, all positions) | **max-abs diff < 1e-3** |
 | Argmax vs oracle, every position | **exact match, zero mismatches** |
-| 32 greedy tokens vs HF `generate(do_sample=False)` | **bit-identical** |
+| CPU path: 32 greedy tokens vs HF `generate(do_sample=False)` | **bit-identical** |
 | KV-cache generation vs no-cache generation | **identical tokens** |
 | CUDA kernel vs torch reference, 100 random inputs, kv_seq 1–512 | **max-abs diff < 1e-3, all versions** |
 | CUDA kernel end-to-end, on vs off, real weights | **identical greedy tokens** |
 | GQA routing (constructed inputs, distinct value per KV head) | **each query head reads head // 4** |
 | int8 model first-token argmax vs fp16 | **match** |
 
-Tolerances are max-absolute, not mean. GPU-vs-CPU component tests use `atol=1e-2`, which is appropriate for fp16 — its relative epsilon is ~1e-3, so on activations of magnitude ~10 the representational error alone is ~1e-2. The sensitive operations deliberately do not run in fp16: RMSNorm computes in fp32 (`engine/components_gpu.py:28-31`), attention scores are fp32 before softmax (`:169`), RoPE tables are fp32, and the CUDA kernel accumulates in fp32 with fp16 only at the boundaries.
+The HuggingFace comparisons in this table ran on the CPU fp32 path, while the speed numbers come from the GPU fp16 path. `tests/test_gpu_oracle.py` was added later to close that gap: it requires the first 16 greedy GPU tokens to match the fp32 HuggingFace output. Its run log is not committed here.
+
+Tolerances are max-absolute, not mean. GPU-vs-CPU component tests use `atol=1e-2`, which is appropriate for fp16 — its relative epsilon is ~1e-3, so on activations of magnitude ~10 the representational error alone is ~1e-2. The sensitive operations deliberately do not run in fp16: RMSNorm computes in fp32 (`engine/components_gpu.py:28-31`), attention scores are fp32 before softmax (`:198`), RoPE tables are fp32, and the CUDA kernel accumulates in fp32 with fp16 only at the boundaries.
 
 ```bash
 python3 tests/oracle.py                        # regenerate HF fixtures
