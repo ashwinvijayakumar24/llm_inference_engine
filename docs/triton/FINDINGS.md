@@ -63,8 +63,9 @@ dimension 64, fp16 data:
 | Bandwidth floor, B=64, L=8192 (1.07 GB) | 690 us | 320 us | 1,243 us |
 
 Vendor figures: NVIDIA A100 datasheet, NVIDIA H100 and L40S product pages. Ridge points and
-floors are arithmetic on those figures. An 80 GB A100 has 2,039 GB/s; which variant the cluster
-has is not yet recorded.
+floors are arithmetic on those figures. An 80 GB A100 has 2,039 GB/s. BENCHMARKS.md records that
+the cluster's A100 nodes are 40 GB cards except node `-11-0`, which has an 80 GB card, so every
+result file here names its node and card.
 
 An intensity of 4 is below every ridge point in the table, so this kernel cannot be
 compute-bound on any of the three GPUs.
