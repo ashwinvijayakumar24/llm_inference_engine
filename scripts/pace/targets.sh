@@ -40,5 +40,7 @@ PYEOF
   test-triton)  "$PY" -m pytest tests/test_attention_triton.py -q -x -s ;;
   test-all)     "$PY" -m pytest tests/test_attention_tile_emulation.py tests/test_attention_kernel.py \
                     tests/test_attention_triton.py -q -m "not slow" ;;
-  *)  echo "unknown target '$target'. Known: probe build test-cuda test-triton test-all"; exit 2 ;;
+  smoke)        "$PY" -m bench.bench_attn_triton --smoke --out-dir bench/results/triton_attn/smoke ;;
+  bench)        "$PY" -m bench.bench_attn_triton ${BENCH_ARGS:-} ;;
+  *)  echo "unknown target '$target'. Known: probe build test-cuda test-triton test-all smoke bench"; exit 2 ;;
 esac
