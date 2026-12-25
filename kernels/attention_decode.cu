@@ -281,23 +281,33 @@ __global__ void attention_decode_v3_combine_kernel(
     out[(size_t)h * head_dim + d] = __float2half(acc / l);
 }
 
-void launch_attention_decode_v3(
+// Split plan shared by both v3 launchers: ~256 tokens per chunk, capped so we
+// don't over-split. Exposed so a caller can size scratch buffers once.
+#define V3_CHUNK      256
+#define V3_MAX_SPLITS 16
+
+static void v3_plan(int kv_seq, int* n_splits, int* chunk)
+{
+    int s = (kv_seq + V3_CHUNK - 1) / V3_CHUNK;
+    if (s < 1)             s = 1;
+    if (s > V3_MAX_SPLITS) s = V3_MAX_SPLITS;
+    *n_splits = s;
+    *chunk    = (kv_seq + s - 1) / s;
+}
+
+int attention_decode_v3_max_splits() { return V3_MAX_SPLITS; }
+
+// v3 with CALLER-OWNED scratch. No cudaMalloc/cudaFree in the call path, so a
+// benchmark times the two kernels and nothing else. Scratch must hold at least
+// n_heads * V3_MAX_SPLITS floats (pm, pl) and that times head_dim (pa).
+void launch_attention_decode_v3_prealloc(
     const __half* Q, const __half* K, const __half* V, __half* out,
+    float* pm, float* pl, float* pa,
     int n_heads, int n_kv_heads, int kv_seq, int head_dim, float scale)
 {
     int groups = n_heads / n_kv_heads;
-
-    // Choose splits: ~256 tokens per chunk, capped so we don't over-split.
-    const int CHUNK = 256, MAX_SPLITS = 16;
-    int n_splits = (kv_seq + CHUNK - 1) / CHUNK;
-    if (n_splits < 1)          n_splits = 1;
-    if (n_splits > MAX_SPLITS) n_splits = MAX_SPLITS;
-    int chunk = (kv_seq + n_splits - 1) / n_splits;
-
-    float *pm, *pl, *pa;
-    cudaMalloc(&pm, (size_t)n_heads * n_splits * sizeof(float));
-    cudaMalloc(&pl, (size_t)n_heads * n_splits * sizeof(float));
-    cudaMalloc(&pa, (size_t)n_heads * n_splits * head_dim * sizeof(float));
+    int n_splits, chunk;
+    v3_plan(kv_seq, &n_splits, &chunk);
 
     dim3 grid1(n_heads, n_splits);
     attention_decode_v3_partial_kernel<<<grid1, head_dim>>>(
@@ -306,6 +316,24 @@ void launch_attention_decode_v3(
 
     attention_decode_v3_combine_kernel<<<n_heads, head_dim>>>(
         pm, pl, pa, out, n_heads, head_dim, n_splits);
+}
+
+// Original v3 entry point: allocates and frees its scratch on every call. Kept
+// unchanged in behaviour so the published Benchmark 2 numbers stay reproducible.
+void launch_attention_decode_v3(
+    const __half* Q, const __half* K, const __half* V, __half* out,
+    int n_heads, int n_kv_heads, int kv_seq, int head_dim, float scale)
+{
+    int n_splits, chunk;
+    v3_plan(kv_seq, &n_splits, &chunk);
+
+    float *pm, *pl, *pa;
+    cudaMalloc(&pm, (size_t)n_heads * n_splits * sizeof(float));
+    cudaMalloc(&pl, (size_t)n_heads * n_splits * sizeof(float));
+    cudaMalloc(&pa, (size_t)n_heads * n_splits * head_dim * sizeof(float));
+
+    launch_attention_decode_v3_prealloc(
+        Q, K, V, out, pm, pl, pa, n_heads, n_kv_heads, kv_seq, head_dim, scale);
 
     cudaFree(pm); cudaFree(pl); cudaFree(pa);
 }

@@ -48,3 +48,6 @@ CLAIMS_AUDIT.md
 SERVING_INTERFACE.md
 ENGINE_INTERVIEW_DRILL.md
 REPO_PRESENTATION.md
+
+# Local assistant/tooling state
+.claude/
