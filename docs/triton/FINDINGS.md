@@ -102,3 +102,24 @@ compute-bound on any of the three GPUs.
   - the CUDA kernel is built with the 12.9 toolkit while PyTorch 2.16 carries CUDA 13 libraries;
   - `FLASHINFER_WORKSPACE_BASE` in `scripts/pace/env.sh` is an unconfirmed guess at how to move
     FlashInfer's kernel cache out of the home folder.
+
+### 2026-12-25 (later): cluster reachable, environment built, first node facts
+
+- Environment `triton-lab` built on the login node: Python 3.12, `torch 2.16.0+cu132`,
+  `triton 3.9.0`, `flashinfer-python 0.7.8`, `numpy 2.5.5`, `pytest 9.2.0`. I picked the CUDA
+  13.2 build, the lowest one PyTorch 2.16 offers, because the driver was unknown at that point.
+- `kernels/attn_triton.py` imports under Triton 3.9.0. Importing does not compile the kernel, so
+  this shows only that the decorators and module-level code are accepted.
+- Mishap: I ran the CPU emulation tests on the login node to check the environment. The process
+  stalled and held the SSH session for minutes. Tests belong in jobs, not on the login node.
+- Driver-check job 17657025 on an L40S node (`atl1-1-01-004-31-0`), 4 seconds:
+  - GPU `NVIDIA L40S`, 46,068 MiB, compute capability 8.9, driver `615.71.10`. That driver is
+    newer than anything CUDA 13.x needs, so the PyTorch 2.14 fallback is not needed on this node.
+  - `gcc 12.3.0` and `cmake` are on the compute node's default path. With `cuda/12.9.1` loaded,
+    `nvcc`, `ncu` and `nsys` are on the path too. Modules `cuda/13.0.1` also exists.
+  - `/proc/driver/nvidia/params` reports `RmProfilingAdminOnly: 0`. That is the setting that
+    restricts hardware counters to administrators, and it is off. **Prediction P8 is probably
+    wrong**; the probe job runs `ncu` for real to settle it.
+- Queue depth when the probe jobs were submitted: 519 pending on `gpu-a100`, 459 on `gpu-l40s`,
+  319 on `gpu-h100`. Probe jobs 17657283 (A100) and 17657284 (L40S) and driver checks 17657024
+  (A100) and 17657026 (H100) were still pending when this entry was written.
