@@ -272,3 +272,13 @@ by ID before it started because 17673003 runs the same build and tests.
 - Build change: the CUDA kernel is now built once for `sm_80`, `sm_89` and `sm_90` together.
   Jobs on different GPU types share one build folder, and a per-node build would let one job
   replace the binary another job is loading.
+- Mishap while submitting the sweep: `git pull` in the cluster clone failed because the result
+  files just committed also existed there untracked, and my command did not stop on the error.
+  Seven jobs (17673306 to 17673312) were submitted at the old commit 1169c84. All were still
+  pending; cancelled by ID. I moved the clone's result folder aside (kept, not deleted, in
+  `~/ps-simpliearn-0/lie-r2-results-dup`), pulled, and restored the tracked files. Lesson:
+  cluster command chains use `set -e`, and results are copied off the cluster before the
+  commit that adds them is pulled there.
+- Sweep submitted at commit 26b9d91, all on the free queue. Kernel benchmark: 17673315 (H200),
+  17673316 (A100), 17673317 (H100), 17673318 (L40S). Compile benchmark, random weights:
+  17673319 (A100), 17673320 (H100), 17673321 (L40S).
