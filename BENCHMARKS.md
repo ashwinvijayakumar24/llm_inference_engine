@@ -6,6 +6,8 @@ Source of record for all figures quoted in `README.md`.
 **Hardware:** NVIDIA A100 40GB on Georgia Tech's PACE Phoenix cluster, CUDA 12.9.1, fp16 unless stated. The one exception is node `-11-0`, which has an 80GB A100; it was used for the confirmation run in Benchmark 1 and the repeat perplexity run in Benchmark 4.
 Correctness development on Apple M4 (CPU/NumPy); all performance numbers on A100.
 
+Benchmarks 5 and 6 are the exception: they ran on H200 and L40S nodes of the same cluster, PyTorch 2.16.0 (CUDA 13.2 build), Triton 3.9.0, FlashInfer 0.7.8. The A100 and H100 runs of those two benchmarks were still waiting in the queue when this was written.
+
 **Artifacts:** every figure below is backed by a committed file in `bench/results/` — CSV and JSON, stamped with hostname, GPU, and library versions. [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) is the per-phase build log with the original reasoning and the bugs hit along the way.
 
 ---
@@ -225,6 +227,126 @@ Three compounding effects. **Levels:** int8 symmetric gives 255 levels, int4 giv
 
 ---
 
+## Benchmark 5 — Triton decode attention, and what limits it
+
+**Question:** rewritten in Triton, how fast is the decode-attention kernel against PyTorch, FlashInfer and the CUDA kernel above, and what limits each one?
+
+Triton here is the Python GPU-kernel language (triton-lang), not the NVIDIA inference server. Two kernels: kernel A reads a padded K/V tensor for a batch; kernel B reads K/V through a page table, the layout a serving layer uses. Both use the same online softmax and split-and-combine as the CUDA v3 kernel, with one program serving all four query heads of a KV head so K and V are read once. Code: `kernels/attn_triton.py`, `kernels/attn_triton_paged.py`.
+
+The kernel has three ways to compute its two matrix products: a hand-written fp32 broadcast multiply and sum ("manual"), `tl.dot` on fp16 tiles (tensor cores), and `tl.dot` in IEEE fp32.
+
+### Large sizes: time and share of memory bandwidth
+
+Median per-call latency in microseconds, 32 query heads / 8 KV heads / head_dim 64, full-length sequences. In brackets: bytes of K and V divided by the time, in GB/s. The bandwidth ceiling was measured on the same node in the same job with a 4 GiB read.
+
+| GPU (read ceiling) | B | L | A manual | A fp16 dot | A fp32 dot | B fp16 dot (paged) | PyTorch SDPA, grouped | FlashInfer paged |
+|---|---|---|---|---|---|---|---|---|
+| H200 (4,470 GB/s) | 16 | 8,192 | 507 (529) | **74 (3,616)** | 248 (1,081) | 77 (3,505) | 86 (3,131) | 108 (2,484) |
+| H200 | 64 | 32,768 | 7,596 (565) | **1,007 (4,265)** | 3,626 (1,185) | 1,054 (4,075) | 1,545 (2,781) | 1,827 (2,351) |
+| H200 | 256 | 8,192 | 7,379 (582) | **1,012 (4,242)** | 3,609 (1,190) | 1,027 (4,182) | 1,546 (2,777) | 1,876 (2,289) |
+| L40S (757 GB/s) | 16 | 8,192 | 558 (481) | 366 (734) | 371 (724) | 372 (722) | 368 (730) | 421 (638) |
+| L40S | 64 | 32,768 | 8,409 (511) | 5,656 (759) | 5,675 (757) | 6,048 (710) | 5,762 (745) | 6,365 (675) |
+| L40S | 256 | 8,192 | 7,854 (547) | 5,665 (758) | 5,708 (752) | 6,091 (705) | 5,874 (731) | 6,368 (674) |
+
+**On the H200 the fp16 `tl.dot` mode reaches the memory ceiling and is 1.5 times faster than grouped SDPA and 1.8 times faster than FlashInfer's paged decode at these sizes.** The manual mode is 7.5 times slower than the fp16 mode.
+
+**On the L40S almost everything ties at the memory ceiling.** The fp16 mode is within 2% of grouped SDPA and about 12% faster than FlashInfer's paged decode. Only the manual mode falls behind, by 1.5 times.
+
+**The paged kernel costs 1 to 7%** against the contiguous one in fp16 mode.
+
+### Small sizes: the Triton kernel loses
+
+Batch 1, H200, microseconds:
+
+| L | A fp16 dot | PyTorch SDPA, grouped | FlashInfer paged | CUDA v3 (no alloc, no sync) |
+|---|---|---|---|---|
+| 128 | 50 | 29 | 25 | 70 |
+| 2,048 | 67 | 34 | 28 | 136 |
+| 8,192 | 67 | 78 | 30 | 268 |
+| 32,768 | 67 | 285 | 34 | 1,906 |
+| 131,072 | 74 | 1,114 | 105 | 7,525 |
+
+**Up to 2,048 tokens at batch 1, every Triton arm is about twice as slow as PyTorch and FlashInfer.** The time does not change with L, so it is launch overhead: about 38 µs on the host for one Triton kernel and 55 µs when the combine kernel is also launched, against about 20 µs for a PyTorch operator or a FlashInfer call. FlashInfer's paged decode is the fastest arm at batch 1 up to 32,768 tokens.
+
+The CUDA v3 kernel from Benchmark 2 is 100 times slower than the fp16 Triton mode at 131,072 tokens. It handles one token per loop step with a thread barrier each time.
+
+### What limits each mode
+
+I predicted, before any run, that the three product modes would tie within 10% because the kernel's arithmetic intensity (4 operations per byte) is far below every GPU's ridge point. **That prediction was right on the L40S and wrong on the H200.**
+
+The manual mode moves K and V at about 510 GB/s on the L40S and 565 GB/s on the H200. The H200's memory is six times faster and the manual mode did not speed up, which is the signature of a compute limit. Nsight Compute on the H200 (B=16, L=8,192, one launch) shows why:
+
+| | Manual fp32 | `tl.dot` fp32 | `tl.dot` fp16 |
+|---|---|---|---|
+| DRAM throughput, share of peak | 9.3% | 21.5% | 73.4% |
+| Registers per thread | 250 | 166 | 62 |
+| Theoretical occupancy | 12.5% | 18.75% | 50% |
+
+The broadcast product holds a 4 × 64 × 64 fp32 tile in registers: 250 per thread, close to the limit of 255, so each SM runs an eighth of the threads it could. The roofline model compares a kernel against the GPU's peak arithmetic rate; it does not say the compiled code reaches that rate. On the L40S memory is slow enough that even this arithmetic nearly keeps up. On the H200 it does not.
+
+### Methodology
+
+- CUDA event pairs around each call, 50 warmup calls, 200 timed, **median**; three trials interleaved across implementations; the table shows the median of the three.
+- Every implementation's output is compared with a PyTorch reference in the same run; the largest difference in any cell was 3.1e-5.
+- Triton arms are autotuned per shape (12 candidate configurations), with one tuner per (batch, length, splits), since Triton's autotune key cannot see batch size or length.
+- Fair-baseline changes: the CUDA v3 arm uses a new entry point with preallocated scratch and no synchronize; SDPA is timed both with K/V expanded to 32 heads and with Q grouped as `[B, 8, 4, 64]` (the table shows grouped). `flashinfer.single_decode_with_kv_cache` allocates a 32 MiB scratch tensor per call and is not shown here for that reason; its numbers are in the files.
+- "GB/s of K and V" exceeds the ceiling in some mid-size cells. Those fit in the GPU's cache when the same inputs are reused, so the figure is not DRAM traffic there.
+- **Thermal throttling.** Two of four H200 sweeps ran 2.5 to 4 times slow at large sizes with the driver reporting software thermal slowdown at 86 to 90 °C. Throttling slowed the baselines more than the Triton kernel and would have shown a false 2.5 times lead. The harness records temperature, clocks and throttle flags before every cell and measures the ceiling again at the end; only runs with no thermal flag are quoted. The two clean H200 sweeps agree within 1% on large cells. The throttled files are kept and named in `docs/triton/FINDINGS.md`.
+
+### Reproduce
+
+```bash
+bash scripts/pace/setup_env.sh                    # environment: torch 2.16, triton 3.9, flashinfer 0.7.8
+sbatch scripts/pace/bench.sbatch                  # build, tests, then the sweep
+sbatch scripts/pace/ncu_attn.sbatch               # hardware counters for the three modes
+```
+
+Files: `bench/results/triton_attn/20261226_025153_atl1-1-02-012-23-0_h200.csv` (H200, clean), `20261226_022011_..._h200.csv` (H200, clean, repeat), `20261226_031435_atl1-1-03-004-29-0_l40s.csv` (L40S), `bench/results/triton_attn/ncu/` (counters). The full record, including eight predictions written before the runs and which were wrong, is [`docs/triton/FINDINGS.md`](docs/triton/FINDINGS.md).
+
+---
+
+## Benchmark 6 — torch.compile on the decode step
+
+**Question:** one decode step takes about 12.6 ms on an A100 (Benchmark 1), but reading the 2.4 GB of weights once at the A100's vendor bandwidth would take about 1.5 ms. How much of that gap does `torch.compile` close, and what does it fuse?
+
+**These runs use random weights**, not the Llama 3.2 1B checkpoint, at the same shapes. Speed does not depend on the weight values; nothing here says anything about output quality. Batch 1, median milliseconds per decode step, timed with CUDA events at the device boundary (the copy of the logits to the host is not included, and the GPUs differ, so these are not comparable with the 12.6 ms in Benchmark 1).
+
+| GPU | Context | Eager | Static step, not compiled | `torch.compile` | `torch.compile`, `reduce-overhead` |
+|---|---|---|---|---|---|
+| H200 | 16 | 9.4 | 9.2 | 2.62 | **1.51** |
+| H200 | 512 | 9.5 | 9.4 | 2.82 | **1.55** |
+| H200 | 2,048 | 9.5 | 9.0 | 2.73 | **1.67** |
+| L40S | 16 | 10.4 | 10.0 | 4.30 | **4.04** |
+| L40S | 512 | 10.5 | 10.2 | 4.37 | **4.12** |
+| L40S | 2,048 | 10.5 | 10.1 | 4.47 | **4.23** |
+
+GPU kernels launched per step: 891 eager, 161 compiled (H200); 875 and 145 (L40S). Under `reduce-overhead` the whole step is one CUDA graph launch. Zero recompiles and zero graph breaks across 16 steps with the position advancing.
+
+**Compiling is worth 3.4 times on the H200 and 2.4 times on the L40S. CUDA graphs add 1.7 times on the H200 and only 6% on the L40S.** A step reads about 2.4 GB of weights, which at the measured read ceilings takes about 0.54 ms on the H200 and 3.1 ms on the L40S. On the L40S the compiled step is already within 1.4 times of that floor, so there is little launch overhead left to remove. On the H200 the floor is far below and overhead is still most of the step.
+
+Eager takes about the same time on both GPUs although their memory speeds differ six-fold: it is waiting on the CPU.
+
+### What had to change to compile it
+
+The engine's own step slices the KV cache by a Python integer that grows every token. The compiler guards on that value and would recompile on every step. The compiled step (`engine/compile_utils.py`) therefore uses a fixed-size cache with a mask, takes the position as a tensor, and keeps weights and cache as module buffers so CUDA graphs neither copy them nor refuse the in-place cache writes. The "static step, not compiled" column is that rewritten step without compilation: it is no faster than eager, so the gain comes from compiling, not from the rewrite. The engine's default path is unchanged; the compiled step is opt-in.
+
+### Methodology
+
+- 50 warmup steps, 200 timed, three trials, median. Compile time (12 to 19 s cold, about 1.3 to 4 s with warm on-disk caches) is recorded separately and not included.
+- Logits against eager: largest difference 0.019 on logits up to about 3.8, same top token in every row.
+- **Timing and profiling run in separate processes.** Once `torch.profiler` has run in a process, every later eager step in it is about 3 ms slower (9.4 against 12.6 ms). An earlier version of this benchmark profiled inside the timing process and overstated the speedup; those files are kept and are superseded by the ones below.
+- Every row records GPU temperature and throttle flags; no row quoted here has a thermal flag.
+
+### Reproduce
+
+```bash
+sbatch scripts/pace/compile_bench.sbatch          # random weights; timings, then kernel counts in a second process
+```
+
+Files: `bench/results/compile/20261226_034216_atl1-1-03-018-14-0_h200.json`, `20261226_034321_atl1-1-02-014-9-0_h200.json` (H200, two nodes, agree within 1.5%), `20261226_033938_atl1-1-01-004-33-0_l40s.json` (L40S), and `bench/results/compile/profiled/` for the kernel counts.
+
+---
+
 ## Correctness gates (measured before any speed number)
 
 Every optimization was validated against a correct reference *before* it was timed.
@@ -258,5 +380,6 @@ pytest -m slow -v                              # end-to-end identity, real weigh
 Stated here rather than discovered by a reader.
 
 1. **`bench/harness.py` reports host RSS as `peak_mem_mb` while `bench/baseline_hf.py` reports `torch.cuda.max_memory_allocated()`** — same column name, different quantity. Do not compare those two rows. The weight-memory figures in Benchmark 4 are a separate, reliable measurement.
-2. **Everything here is batch 1.** There is no batch dimension in the tensors, the KV cache, the causal mask, or the CUDA kernel. No claim in this document describes behaviour under concurrent load.
+2. **Everything in Benchmarks 1 to 4 is batch 1.** There is no batch dimension in the engine's tensors, the KV cache, the causal mask, or the CUDA kernel. The Triton kernels in Benchmark 5 are batched, but they are measured standalone. No claim in this document describes behaviour under concurrent load.
 3. **The kernel end-to-end split is unmeasured.** Benchmark 3 names two causes for the ~4% gain but does not quantify their relative contribution.
+4. **Benchmarks 5 and 6 have no A100 or H100 numbers yet**, and Benchmark 6 uses random weights. The Triton kernels are not wired into the engine's decode loop; they are measured as standalone kernels.

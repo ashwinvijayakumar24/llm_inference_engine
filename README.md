@@ -16,7 +16,8 @@ multi-GPU serving.
 
 ## Results
 
-Measured on NVIDIA A100 GPUs with one request at a time. [BENCHMARKS.md](BENCHMARKS.md)
+Measured on NVIDIA A100 GPUs with one request at a time, except the last two
+kernel rows, which ran on H200 and L40S GPUs. [BENCHMARKS.md](BENCHMARKS.md)
 has the method and commands, and the raw output is in [bench/results](bench/results).
 
 | What I measured | Result |
@@ -25,6 +26,8 @@ has the method and commands, and the raw output is in [bench/results](bench/resu
 | Correctness against Hugging Face, CPU path | Logits within 1e-3, and the same 32 greedy tokens |
 | CUDA attention kernel | Within 3% of PyTorch's SDPA (its built-in attention) at 512 to 2,048 cached tokens. At 128 tokens it takes 63% longer. |
 | Same kernel in full generation | About 4% more tokens/s than this engine's own PyTorch attention (59.6 to 62.0) |
+| Triton attention kernel, large batches | At the GPU's memory-bandwidth ceiling on an H200 and an L40S. 1.5× faster than PyTorch SDPA on the H200, level with it on the L40S. At one short sequence it is about 2× slower (launch overhead). |
+| `torch.compile` on the decode step | 9.5 → 2.7 ms on an H200, 1.5 ms with CUDA graphs; 10.5 → 4.3 → 4.1 ms on an L40S. Random weights, opt-in path. |
 | int8 weights | 39% less weight memory, +0.04 perplexity, but decode drops from 79 to 45 tokens/s |
 | int4 weights | 58% less weight memory, but +4.45 perplexity and 22 tokens/s |
 
@@ -52,6 +55,44 @@ a faster inner loop.
 v3 is still slightly slower than SDPA from 512 tokens up, and I have not explained
 the slow result at 128. v1 is a deliberately serial starting point, so the speedup
 over it says little.
+
+### The Triton kernel, and what limits it
+
+I rewrote the kernel in Triton (the Python GPU-kernel language) with a batch
+dimension, then a second version that reads the cache through a page table, the
+layout a serving layer uses. Both are checked against the same PyTorch reference
+and against the CUDA kernel.
+
+The interesting result is about what limits the kernel. Its arithmetic is light
+compared with the memory it reads, so I predicted that how the arithmetic is written
+would not matter. On an L40S that held: every reasonable version runs at the speed
+the memory can deliver. On an H200, whose memory is six times faster, it did not. A
+hand-written fp32 product ran 7.5× slower than the same product on tensor cores
+(`tl.dot` on fp16), because it needs 250 registers per thread and the GPU can then
+run only an eighth of its threads.
+
+| Batch 64, 32,768 cached tokens | H200 | L40S |
+|---|---:|---:|
+| Triton, hand-written fp32 product | 7,596 µs | 8,409 µs |
+| Triton, `tl.dot` fp16 | 1,007 µs | 5,656 µs |
+| Triton, paged, `tl.dot` fp16 | 1,054 µs | 6,048 µs |
+| PyTorch SDPA | 1,545 µs | 5,762 µs |
+| FlashInfer, paged | 1,827 µs | 6,365 µs |
+
+For one short sequence the Triton kernel is about twice as slow as PyTorch and
+FlashInfer, because launching a Triton kernel from Python costs more. Two of my
+first four H200 runs were also 2.5 to 4× slow because the GPU was thermally
+throttled; [BENCHMARKS.md](BENCHMARKS.md) explains how I caught that.
+
+### torch.compile
+
+One decode step launches about 890 small GPU kernels, and most of its 9.5 ms is the
+gaps between them. `torch.compile` fuses them into about 160, and its
+`reduce-overhead` mode replays the whole step as one CUDA graph. That needed a
+rewritten step with fixed shapes, because the normal one would recompile on every
+token. It is opt-in and measured with random weights. CUDA graphs helped 1.7× on the
+H200 and only 6% on the L40S, where the step is already close to the time needed
+just to read the weights.
 
 ### Why quantization is slower here
 
@@ -143,12 +184,16 @@ need an NVIDIA GPU. To run them, create the reference outputs with
 - One request at a time. The HTTP server has no queue and no batching.
 - It supports Llama 3.2 1B only, and I have not tested other models.
 - The CUDA kernel handles single-request decode only. The serving layer does not use it.
+- The Triton kernels and the compiled decode step are measured on their own. The
+  engine's default decode loop uses neither.
 - The kernel needs the KV cache in a different layout, so the engine copies the
   cache for every layer and token. I have not measured how much that costs.
 
 ## More detail
 
 - [BENCHMARKS.md](BENCHMARKS.md): every number, how it was measured, and known gaps.
+- [docs/triton/FINDINGS.md](docs/triton/FINDINGS.md): the Triton and `torch.compile` study as it
+  happened, with the predictions I wrote before the runs and which ones were wrong.
 - [docs/BUILD_LOG.md](docs/BUILD_LOG.md): notes from each phase, including the bugs.
 
 ## License
