@@ -137,6 +137,37 @@ def time_steps(step, reset, reps, warmup, cuda):
 # function is guarded and returns what it could get.
 # ----------------------------------------------------------------------------
 
+_GPU_STATE_FIELDS = ["temperature.gpu", "power.draw", "clocks.sm",
+                     "clocks_event_reasons.active", "clocks_throttle_reasons.active"]
+_THERMAL_FLAGS = 0x8 | 0x20 | 0x40 | 0x80      # hw slowdown, sw thermal, hw thermal, hw power brake
+
+
+def gpu_state(cuda):
+    """
+    Temperature, power, clock and throttle flags right after an arm ran. A
+    thermally throttled GPU ran the attention sweep 2.5 to 4 times slow (see
+    docs/triton/FINDINGS.md, 2026-12-26), so every row carries this.
+    """
+    if not cuda:
+        return {}
+    out = {}
+    for field in _GPU_STATE_FIELDS:
+        try:
+            out[field] = subprocess.check_output(
+                f"nvidia-smi --query-gpu={field} --format=csv,noheader,nounits -i 0",
+                shell=True, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+        except Exception:
+            pass                                    # field not known to this driver
+    flags = 0
+    for key in _GPU_STATE_FIELDS[3:]:
+        try:
+            flags |= int(out.get(key, "0x0"), 16)
+        except ValueError:
+            pass
+    out["thermal_throttle"] = bool(flags & _THERMAL_FLAGS)
+    return out
+
+
 def dynamo_counters():
     try:
         from torch._dynamo.utils import counters
@@ -604,6 +635,9 @@ def main():
                 row.update(error=repr(e), trace=traceback.format_exc()[-2000:])
                 errors.append({"cell": f"L={L} {arm}", "error": repr(e)})
                 print(f"L={L:<6d} {arm:16s} ERROR {e!r}")
+            row["gpu_state"] = gpu_state(cuda)
+            if row["gpu_state"].get("thermal_throttle"):
+                print(f"   THROTTLED after this arm: {row['gpu_state']}")
             checkpoint()
             cell["cache"].pos = L
             reset_compiler(cuda)
