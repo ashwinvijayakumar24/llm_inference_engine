@@ -174,3 +174,8 @@ avoidable errors.
   rewritten step, not compiled) to separate the effect of the rewrite from the effect of
   compiling. Checked on CPU with PyTorch 2.12 only; whether CUDA graphs accept the in-place
   cache writes on 2.16 is the main open risk.
+- Jobs replaced so that they test this code. Cancelled by ID: old probes 17657283 and 17657284
+  (they would have tested commit 424f698, before the fixes above). Fresh clone on the cluster at
+  `~/ps-simpliearn-0/llm_inference_engine_r2`, commit 3fa8dae. Submitted from it on the free
+  queue: probe 17665561 (A100, 1 h), probe 17665562 (L40S, 1 h), compile benchmark 17665563
+  (L40S, random weights, 1 h). Driver checks 17657024 (A100) and 17657026 (H100) still pending.
