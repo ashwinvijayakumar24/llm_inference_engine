@@ -282,3 +282,74 @@ by ID before it started because 17673003 runs the same build and tests.
 - Sweep submitted at commit 26b9d91, all on the free queue. Kernel benchmark: 17673315 (H200),
   17673316 (A100), 17673317 (H100), 17673318 (L40S). Compile benchmark, random weights:
   17673319 (A100), 17673320 (H100), 17673321 (L40S).
+
+### 2026-12-26: first full sweep (H200). The product mode decides everything
+
+Job 17673315, node `atl1-1-02-012-23-0`, commit 26b9d91, 11 minutes, 1,044 rows, 0 errors.
+Files: `bench/results/triton_attn/20261226_015754_atl1-1-02-012-23-0_h200.csv` and `.json`.
+All tests passed in the same job before the sweep. Every arm matched the reference within
+3.1e-5.
+
+The H200 was not one of the planned GPUs. These numbers stand on their own for the H200; the
+predictions are marked finally only when the A100, H100 and L40S sweeps are in.
+
+**Measured bandwidth ceiling on this node:** a 4 GiB copy ran at 4,100 GB/s and a 4 GiB read
+at 4,471 GB/s.
+
+**Median time in microseconds, warm, full-length sequences.** In brackets: bytes of K and V
+divided by the time, in GB/s. That figure is the share of the bandwidth ceiling the kernel
+actually reaches.
+
+| B | L | Triton A manual fp32 | Triton A `tl.dot` fp16 | Triton A `tl.dot` fp32 | Triton B manual | PyTorch grouped | FlashInfer paged | CUDA v3 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2,048 | 69 (61) | 68 (62) | 67 (62) | 70 (60) | 34 (122) | 28 (148) | 185 (23) |
+| 1 | 131,072 | 893 (301) | 223 (1,206) | 441 (608) | 896 (300) | 1,318 (204) | 315 (852) | 8,079 (33) |
+| 16 | 8,192 | 1,235 (217) | 107 (2,515) | 517 (519) | 1,432 (187) | 212 (1,265) | 234 (1,148) | n/a |
+| 64 | 8,192 | 5,309 (202) | 664 (1,617) | 2,109 (509) | 8,682 (124) | 1,545 (695) | 1,845 (582) | n/a |
+| 64 | 32,768 | 17,603 (244) | 2,589 (1,659) | 8,734 (492) | 20,290 (212) | 6,074 (707) | 7,156 (600) | n/a |
+| 256 | 8,192 | 18,183 (236) | 2,317 (1,853) | 8,387 (512) | 21,209 (203) | 6,112 (703) | 6,862 (626) | n/a |
+
+What the table says:
+
+- **Prediction P1 is wrong, by a wide margin.** The three product modes do not tie. At large
+  sizes the fp16 `tl.dot` mode is 7 to 8 times faster than the manual fp32 mode, and the IEEE
+  fp32 `tl.dot` mode sits in between at about 2 times faster than manual.
+- **The manual mode is not bandwidth-bound.** It levels off near 240 GB/s, about 6% of what the
+  memory system can deliver. It is not at the compute roofline either: 240 GB/s at 4
+  operations per byte is about 1 TFLOPS, against a vendor fp32 peak of tens of TFLOPS. Neither
+  roofline limit explains it. The roofline model gives upper bounds; it says nothing about how
+  efficiently the generated code reaches them. The flaw in my reasoning before the run was to
+  treat "below the ridge point" as "the arithmetic is free". It is only free if the compiler
+  produces arithmetic that runs near the hardware's peak, and the broadcast multiply-and-sum
+  evidently does not. A profiling job (`scripts/pace/ncu_attn.sbatch`) is queued to find out
+  where the manual mode's time goes.
+- **The fp16 `tl.dot` mode reaches 1,600 to 2,500 GB/s**, about 40 to 60% of the measured
+  ceiling. That is the only arm for which "approaching bandwidth-bound" is a fair description.
+- **Against the baselines at large sizes:** the fp16 `tl.dot` mode is about 2.3 to 2.8 times
+  faster than both grouped PyTorch attention and FlashInfer's paged decode. The manual mode is
+  about 3 times slower than both. The default mode of the wrapper should therefore be fp16
+  `tl.dot`; the manual mode stays as the teaching case.
+- **Small sizes are overhead-bound, and Triton's overhead is the largest** (part of P2). At
+  B = 1, L up to 2,048, every Triton arm takes 50 to 70 us regardless of L, against 26 to 34 us
+  for PyTorch and FlashInfer. Host launch time is 38 us for one Triton kernel and 55 us when
+  the combine kernel is also launched, against about 20 us for the others. The Python side of a
+  Triton launch costs roughly 20 us more per kernel than a PyTorch operator call.
+- **CUDA v3 (P4):** at B = 1, L = 131,072 it takes 8.1 ms, well outside the predicted 1 to 3 ms,
+  and reaches 33 GB/s. The direction of the prediction holds (it is limited by its
+  token-at-a-time loop, not by bandwidth) but the size was underestimated by about 3 times.
+  The fair entry point (no allocation, no synchronize) matters only at small L: 74 us against
+  111 us at L = 128, and 2% at L = 131,072.
+- **Expanded against grouped PyTorch attention (P5):** mixed, and not as predicted. At B = 1,
+  L = 8,192 to 131,072 the expanded call is faster than the grouped one (39 against 98 us, 582
+  against 1,318 us). At B of 16 and above the grouped call is faster by 1.3 to 4 times. Against
+  kernel A the answer depends on the mode: the expanded call is 1.3 to 6 times slower than
+  fp16 `tl.dot` and faster than the manual mode. P5 as written is wrong.
+- **Paged against contiguous (kernel B against A, manual mode):** between equal and 1.6 times
+  slower, with the largest gaps at B = 64 and above. This comparison is in the slow mode, where
+  arithmetic dominates. The paged kernel's fp16 `tl.dot` mode was not in the default arm list;
+  it is added now, since that is the fair comparison with FlashInfer's paged decode.
+- **Cold against warm:** no consistent difference in the cells that fit. Expected, since any
+  cell large enough to matter already exceeds the cache.
+- **Autotuning** picked different configurations across shapes (for example `BLOCK_N` 128 with
+  8 warps at B = 1, `BLOCK_N` 32 with 2 warps at B = 64, L = 8,192), which is what the
+  per-shape tuners added before the first run were for.

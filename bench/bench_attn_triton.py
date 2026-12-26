@@ -239,7 +239,8 @@ def build_impl(name, inp, shape, state):
 
 
 IMPLS = ["triton_a", "triton_a_dot16", "triton_a_dot32", "cuda_v3", "cuda_v3_fair",
-         "sdpa_grouped", "sdpa_expanded", "flashinfer_single", "flashinfer_paged", "triton_b"]
+         "sdpa_grouped", "sdpa_expanded", "flashinfer_single", "flashinfer_paged",
+         "triton_b", "triton_b_dot16", "triton_b_dot32"]
 
 
 # ----------------------------------------------------------------------------
