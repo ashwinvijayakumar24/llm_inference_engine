@@ -211,6 +211,16 @@ class LlamaModelGPU:
 
     def decode_step(self, token_id: int, kv_cache: KVCacheGPU) -> np.ndarray:
         """One decode step. Returns logits (vocab,) as CPU numpy."""
+        return self.decode_step_device(token_id, kv_cache).cpu().float().numpy()
+
+    def decode_step_device(self, token_id: int, kv_cache: KVCacheGPU) -> "torch.Tensor":
+        """
+        decode_step() without the final copy to the host: logits (vocab,) fp16 ON
+        DEVICE. decode_step() is this plus `.cpu().float().numpy()`, so its
+        behaviour is unchanged. Split out so a benchmark can time the eager step
+        and a compiled step (engine/compile_utils.py) at the same boundary.
+        Nothing here synchronizes: time it with CUDA events, not the host clock.
+        """
         w = self.weights
 
         ids_t     = torch.tensor([token_id], dtype=torch.long, device=self.device)
@@ -239,5 +249,4 @@ class LlamaModelGPU:
 
         kv_cache.advance(1)
         x      = rms_norm_gpu(x, w["model.norm.weight"], self.eps)
-        logits = (x @ w["lm_head.weight"].T)[0]   # (vocab,) fp16
-        return logits.cpu().float().numpy()
+        return (x @ w["lm_head.weight"].T)[0]     # (vocab,) fp16

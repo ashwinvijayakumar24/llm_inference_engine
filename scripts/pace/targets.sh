@@ -45,7 +45,9 @@ PYEOF
                 # Kernel B is the stretch goal: report it, but after kernel A's verdict.
                 "$PY" -m pytest tests/test_attention_paged_emulation.py tests/test_attention_triton_paged.py -q -m "not slow" || rc=$?
                 exit $rc ;;
+  test-compile) "$PY" -m pytest tests/test_compile_utils.py -q -s ;;
+  compile-smoke) "$PY" -m bench.bench_compile --smoke --random-weights --out-dir bench/results/compile/smoke ;;
   smoke)        "$PY" -m bench.bench_attn_triton --smoke --out-dir bench/results/triton_attn/smoke ;;
   bench)        "$PY" -m bench.bench_attn_triton ${BENCH_ARGS:-} ;;
-  *)  echo "unknown target '$target'. Known: probe build test-cuda test-triton test-paged test-all smoke bench"; exit 2 ;;
+  *)  echo "unknown target '$target'. Known: probe build test-cuda test-triton test-paged test-all test-compile compile-smoke smoke bench"; exit 2 ;;
 esac
