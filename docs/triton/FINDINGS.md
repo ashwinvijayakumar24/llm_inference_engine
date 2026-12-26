@@ -494,3 +494,46 @@ Two more H200 sweeps at commit e0ff31d, both with the new per-cell health record
   repeats them. The kernel counts and the zero-recompile result do not depend on speed.
 - Why node `012-2-0` runs hot is not something I can see or fix as a user. Benchmark jobs on
   H200 should check the verdict line and be resubmitted if they land on a throttling node.
+
+### 2026-12-26: torch.compile numbers repeat, and the profiler was inflating them
+
+Three more H200 runs of the compile benchmark, all random weights, batch 1.
+
+- **Repeatability.** Jobs 17675969 (node `012-23-0`, 31 to 34 C) and 17675970 (node `012-2-0`,
+  36 to 40 C), both with GPU state per row and no thermal flag, agree with the first run
+  (17673004) within about 2% on every row. So the first run was not throttled after all, and
+  node `012-2-0` is not always hot. Throttling depends on the GPU's state when the job lands,
+  not on the node name.
+- **The 9.4 ms against 12.6 ms eager puzzle is solved, and it was the benchmark's fault.** In
+  every run the first eager measurement was 9.4 ms and every later one about 12.6 ms. Job
+  17676216 ran the same benchmark with `--profile-steps 0` (no `torch.profiler` at all): eager
+  stays at 9.3 to 9.5 ms in all eight eager measurements. Once `torch.profiler` has run in a
+  process, every later step in that process is slower, by about 3 ms for the eager step
+  (891 kernels, so roughly 3.5 us per kernel launch) and by less for the compiled steps.
+  The earlier tables therefore **overstate the eager time and the speedup**.
+- **Numbers without the profiler** (job 17676216, node `atl1-1-02-014-9-0`, file
+  `bench/results/compile/20261226_032809_atl1-1-02-014-9-0_h200.json`). Only the L = 16 cell
+  is clean: the driver set the thermal flag from L = 128 onward (87 C).
+
+  | L = 16, median ms | eager | static | compiled, default | compiled, reduce-overhead |
+  |---|---|---|---|---|
+  | With profiler in the process (earlier runs) | 12.5 to 12.6 | 12.1 | 3.2 | 1.70 to 1.72 |
+  | No profiler (this run) | 9.28 | 9.15 | 2.62 | 1.53 |
+
+  So the honest speedups on the H200 are about 3.5 times from compiling and about 6 times with
+  CUDA graphs, not 3.6 and 7.3.
+- **What throttling did inside this run** is a clean illustration of overhead-bound against
+  GPU-bound. From L = 128 on (throttled), eager stays at 9.4 to 9.5 ms and the default
+  compiled step at 2.7 to 2.8 ms, but the CUDA-graph step slows from 1.53 to 1.9 to 2.3 ms.
+  The eager step waits on the CPU, so a slower GPU does not show. The CUDA-graph step has
+  almost no CPU overhead left, so it is the one that feels the GPU's clock. A run of the
+  whole table on a cool GPU is still needed.
+- **Benchmark changed:** profiling is now off by default. The job script runs the benchmark
+  twice: first for timings, then in a second process with the profiler for kernel counts,
+  written to `bench/results/compile/profiled/` and marked `profiled_run: true`. Timings from
+  that second file are not results. All compile result files dated before this entry have
+  the profiler in the process for every arm after the first.
+- The published 12.6 ms decode step in BENCHMARKS.md (A100, real weights, including the copy
+  of the logits to the host) was measured without a profiler, so this finding does not touch
+  it. The comparison with the numbers here is not like for like: different GPU, random
+  weights, and no host copy.

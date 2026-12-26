@@ -43,4 +43,12 @@ echo "<<< smoke exit=$?"
 echo; echo "########## bench ##########"
 "$PY" -m bench.bench_compile ${COMPILE_BENCH_ARGS---random-weights}
 echo "<<< bench exit=$?"
+
+# Kernel-launch counts need torch.profiler, and the profiler slows every later
+# step in its process. So counts come from this second, separate run; the times
+# it prints are NOT results.
+echo; echo "########## kernel counts (timings in this part are inflated; do not use) ##########"
+"$PY" -m bench.bench_compile ${COMPILE_BENCH_ARGS---random-weights} --profile-steps 5 \
+    --reps 20 --warmup 5 --trials 1 --out-dir bench/results/compile/profiled
+echo "<<< profiled exit=$?"
 echo JOB_DONE

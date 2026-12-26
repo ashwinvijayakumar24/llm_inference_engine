@@ -516,7 +516,12 @@ def main():
     ap.add_argument("--warmup", type=int, default=50)
     ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--growth", type=int, default=16, help="steps with the position advancing (recompile check)")
-    ap.add_argument("--profile-steps", type=int, default=5, help="steps under torch.profiler; 0 skips profiling")
+    # Off by default: once torch.profiler has run in a process, every later eager
+    # step in that process is about 3 ms slower (9.4 -> 12.6 ms measured), so
+    # kernel counts come from a SEPARATE run whose timings are not used.
+    ap.add_argument("--profile-steps", type=int, default=0,
+                    help="steps under torch.profiler; 0 (default) skips profiling. A run with profiling "
+                         "is for kernel COUNTS only: its timings are inflated")
     ap.add_argument("--max-seq", type=int, default=0, help="static cache rows for every cell; 0 = about L")
     ap.add_argument("--prefill-chunk", type=int, default=512)
     ap.add_argument("--tol", type=float, default=0.1, help="allowed max |logit difference| against eager")
@@ -582,6 +587,7 @@ def main():
         compile_options["backend"] = a.backend
 
     try:
+        meta["profiled_run"] = a.profile_steps > 0      # True => timings in this file are inflated
         model, meta["weights"] = load_model(a)
         meta["config"] = {k: v for k, v in model.config.items() if not isinstance(v, (list, dict))}
     except Exception as e:
