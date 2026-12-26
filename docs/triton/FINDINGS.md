@@ -353,3 +353,65 @@ What the table says:
 - **Autotuning** picked different configurations across shapes (for example `BLOCK_N` 128 with
   8 warps at B = 1, `BLOCK_N` 32 with 2 warps at B = 64, L = 8,192), which is what the
   per-shape tuners added before the first run were for.
+
+### 2026-12-26: CORRECTION. The first H200 sweep was slow for a reason outside the code
+
+Read this before using any number from the entry above.
+
+A second sweep on the same node (job 17674272, `atl1-1-02-012-23-0`, commit dcbb52e, file
+`bench/results/triton_attn/20261226_022011_atl1-1-02-012-23-0_h200.csv`, 0 errors) ran 20
+minutes after the first. The only code difference is two extra arms. At large sizes every
+implementation, including PyTorch's own attention, is **2.5 to 4 times faster** than in the
+first sweep.
+
+| B = 64, L = 32,768, warm (us) | Sweep 1 (01:57) | Sweep 2 (02:20) |
+|---|---|---|
+| Triton A `tl.dot` fp16 | 2,589 | 1,010 |
+| Triton A manual fp32 | 17,603 | 7,671 |
+| PyTorch grouped | 6,074 | 1,546 |
+| FlashInfer paged | 7,156 | 1,825 |
+
+- Within each sweep the three trials agree closely, so this is not random noise. Something
+  held the whole GPU back during sweep 1.
+- What the files show: the GPU reported 74 C and 116 W when sweep 1 started, and 47 C and 93 W
+  when sweep 2 started. The 4 GiB copy and read measured at the start of each sweep are the
+  same (about 4,100 and 4,450 GB/s), so the ceiling measurement did not catch it. Small cells
+  agree between the sweeps; large cells do not.
+- I do not know the cause. Thermal or power throttling fits the temperature reading, but
+  nothing recorded proves it. **The cause is open.**
+- The benchmark now records, before every cell, the temperature, power draw, power limit,
+  clocks and throttle reasons from `nvidia-smi`, plus the time of a fixed 1 GiB read (a
+  "sentinel"). It measures the ceiling again at the end and prints whether the sentinel stayed
+  within 10% over the run. A sweep whose sentinel moved is marked unstable.
+
+**What changes in the conclusions, using sweep 2:**
+
+| B | L | Triton A fp16 dot | Triton B fp16 dot (paged) | Triton A manual | PyTorch grouped | FlashInfer paged |
+|---|---|---|---|---|---|---|
+| 16 | 8,192 | 75 (3,600) | 78 (3,437) | n/a here | 85 (3,142) | 109 (2,460) |
+| 64 | 8,192 | 247 (4,353) | 256 (4,200) | n/a here | 382 (2,814) | 422 (2,542) |
+| 64 | 32,768 | 1,010 (4,254) | 1,026 (4,185) | 7,671 (560) | 1,546 (2,779) | 1,825 (2,354) |
+| 256 | 8,192 | 1,014 (4,235) | 1,033 (4,160) | n/a here | 1,558 (2,757) | 1,774 (2,421) |
+
+(Microseconds, with GB/s of K and V in brackets. "n/a here" means not copied into this table;
+the values are in the file.)
+
+- **Still true:** P1 is wrong. fp16 `tl.dot` is about 7.6 times faster than the manual mode
+  (1,010 against 7,671 us). The manual mode is far from both roofline limits (about 560 GB/s,
+  13% of the ceiling).
+- **Corrected:** the fp16 `tl.dot` mode reaches about 4,200 GB/s, which is the measured
+  ceiling. It **is** bandwidth-bound at large sizes, not "40 to 60% of the ceiling".
+- **Corrected:** its lead over the baselines is about **1.5 times** over grouped PyTorch
+  attention and about **1.8 times** over FlashInfer's paged decode, not 2.3 to 2.8 times.
+  Both baselines reach 2,400 to 3,100 GB/s.
+- **New:** the paged kernel in fp16 `tl.dot` mode is within 1 to 4% of the contiguous kernel at
+  large sizes. The page-table gather costs almost nothing once the arithmetic is cheap. In
+  manual mode kernel B looked up to 1.6 times slower than A in sweep 1; that gap needs
+  re-measuring in a stable run before it is believed.
+- Every other statement in the entry above that compares large cells is unconfirmed until a
+  sweep with a stable sentinel repeats it.
+
+Nsight Compute (prediction P8): job 17674270 ran `ncu --set full` as an ordinary user, 40
+passes per kernel, with only six interconnect counters unavailable. **P8 is wrong: hardware
+counters are available.** The text export failed because the report file ends in `.ncu-repz`,
+not `.ncu-rep`; fixed and resubmitted as 17674937.

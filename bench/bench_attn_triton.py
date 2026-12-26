@@ -101,6 +101,34 @@ def bandwidth_ceiling(gib=4.0, reps=20):
     return out
 
 
+# The first two H200 sweeps disagreed by 2.5 to 4 times at large sizes on the
+# same node (see docs/triton/FINDINGS.md, 2026-12-26). A ceiling measured once
+# at the start cannot show that. So each cell also records the GPU's state and
+# times a fixed 1 GiB read: if that sentinel moves, the GPU changed, not the code.
+_HEALTH_FIELDS = ["temperature.gpu", "power.draw", "enforced.power.limit", "clocks.sm", "clocks.mem",
+                  "utilization.gpu", "clocks_event_reasons.active", "clocks_throttle_reasons.active"]
+_sentinel = {}
+
+
+def gpu_health(label):
+    out = {"at": label, "time": datetime.now().isoformat(timespec="seconds")}
+    for field in _HEALTH_FIELDS:
+        try:
+            v = subprocess.check_output(
+                f"nvidia-smi --query-gpu={field} --format=csv,noheader,nounits -i 0",
+                shell=True, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+            out[field] = v
+        except Exception:
+            pass                                    # field not known to this driver
+    if "src" not in _sentinel:
+        _sentinel["src"] = torch.randint(0, 255, (2**30,), dtype=torch.uint8, device=DEV).view(torch.int64)
+    src = _sentinel["src"]
+    med, p10, p90, _ = time_calls([lambda: src.sum()], 20, 5)
+    out["sentinel_read_GBps"] = round(2**30 / (med * 1e-6) / 1e9, 1)
+    out["sentinel_p10_p90_us"] = [round(p10, 1), round(p90, 1)]
+    return out
+
+
 # ----------------------------------------------------------------------------
 # Inputs and implementations
 # ----------------------------------------------------------------------------
@@ -302,12 +330,12 @@ def main():
     if a.resume and csv_path.exists():
         with open(csv_path) as f:
             done = {tuple(r[c] for c in FIELDS[:9]) for r in csv.DictReader(f)}
-    errors, skips = [], []
+    errors, skips, health = [], [], []
     meta["ceiling"] = None if a.no_ceiling else bandwidth_ceiling(1.0 if a.smoke else 4.0)
     print("ceiling:", meta["ceiling"])
 
     def save_meta():
-        json_path.write_text(json.dumps({**meta, "errors": errors, "skips": skips}, indent=1))
+        json_path.write_text(json.dumps({**meta, "health": health, "errors": errors, "skips": skips}, indent=1))
     save_meta()
 
     f = open(csv_path, "a", newline="")
@@ -334,6 +362,8 @@ def main():
                     flops = 4 * int(sets[0][3].sum()) * n_heads * d
                     ref = attention_decode_batched_reference(*sets[0], 1.0 / math.sqrt(d)) if B * L <= 2**21 else None
                     shape = (B, n_heads, n_kv, d, L, rag)
+                    health.append(gpu_health(f"before B={B} L={L} ragged={int(rag)}"))
+                    print("health:", health[-1])
                     for trial in range(a.trials):
                         for name in a.impls:        # interleaved: drift hits every arm alike
                             for cache in (["warm", "cold"] if n_sets > 1 else ["warm"]):
@@ -368,7 +398,14 @@ def main():
                     state.pop("paged_inputs", None)     # the cell's page pools go with its inputs
                     torch.cuda.empty_cache()
     f.close()
+    health.append(gpu_health("end"))
+    if not a.no_ceiling:
+        meta["ceiling_end"] = bandwidth_ceiling(1.0 if a.smoke else 4.0)
+        print("ceiling at end:", meta["ceiling_end"])
     save_meta()
+    reads = [h["sentinel_read_GBps"] for h in health]
+    print(f"sentinel read over the run: min {min(reads)} max {max(reads)} GB/s "
+          f"({'STABLE' if min(reads) > 0.9 * max(reads) else 'UNSTABLE: do not compare cells across this run'})")
     print(f"\nWrote {csv_path}\n      {json_path}   ({len(errors)} errors, {len(skips)} skips)")
 
 
