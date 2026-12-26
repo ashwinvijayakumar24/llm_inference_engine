@@ -121,6 +121,42 @@ class Skip(Exception):
     """This implementation does not apply to this cell."""
 
 
+def paged_inputs(inp, shape, state):
+    """
+    The padded K/V of one input set as a page pool plus a CSR page table:
+    (pool, indptr, indices, last), pool = (k_pool, v_pool).
+
+    Built once per input set and kept in `state` until the cell ends, so every
+    paged arm reads the SAME pool tensors. Sequence b owns pages
+    [b * pages, b * pages + ceil(lens[b] / PAGE)) in order, which for full
+    lengths is the identity page table.
+    """
+    q, k, v, lens = inp
+    B, n_heads, n_kv, d, L, ragged = shape
+    cache = state.setdefault("paged_inputs", {})
+    hit = cache.get(id(k))
+    if hit is not None and hit[0] is k:
+        return hit[1]
+    pages = L // PAGE
+    # (B, n_kv, L, d) -> (B * pages, PAGE, n_kv, d): NHD inside a page.
+    to_pool = lambda t: t.permute(0, 2, 1, 3).reshape(B * pages, PAGE, n_kv, d).contiguous()
+    pool = (to_pool(k), to_pool(v))
+    if not ragged:
+        indptr = torch.arange(0, B + 1, dtype=torch.int32, device=DEV) * pages
+        indices = torch.arange(B * pages, dtype=torch.int32, device=DEV)
+        last = torch.full((B,), PAGE, dtype=torch.int32, device=DEV)
+    else:
+        used = (lens + (PAGE - 1)) // PAGE                       # pages each sequence needs
+        indptr = torch.zeros(B + 1, dtype=torch.int32, device=DEV)
+        indptr[1:] = torch.cumsum(used, 0)
+        col = torch.arange(pages, dtype=torch.int32, device=DEV)[None, :]
+        row = torch.arange(B, dtype=torch.int32, device=DEV)[:, None] * pages
+        indices = (row + col)[col < used[:, None]].contiguous()
+        last = (lens - (used - 1) * PAGE).to(torch.int32)
+    cache[id(k)] = (k, (pool, indptr, indices, last))
+    return cache[id(k)][1]
+
+
 def build_impl(name, inp, shape, state):
     """Return (fn, extra) where fn() -> output of shape (B, n_heads, d)."""
     q, k, v, lens = inp
@@ -147,7 +183,9 @@ def build_impl(name, inp, shape, state):
         q0, k0, v0 = q[0].contiguous(), k[0].contiguous(), v[0].contiguous()
         if name == "cuda_v3":      # as published: syncs and allocates inside the call
             return (lambda: attention_decode(q0, k0, v0, scale, version="v3")[None]), {}
-        fair = state.setdefault(("fair", n_heads, d), FairV3(n_heads, d, DEV))
+        if ("fair", n_heads, d) not in state:
+            state[("fair", n_heads, d)] = FairV3(n_heads, d, DEV)
+        fair = state[("fair", n_heads, d)]
         out = torch.empty_like(q0)
         return (lambda: fair(q0, k0, v0, scale, out=out)[None]), {}
 
@@ -175,24 +213,33 @@ def build_impl(name, inp, shape, state):
         if L % PAGE or not full:
             raise Skip("paged: L must be a multiple of the page size, full length")
         import flashinfer
-        pages = L // PAGE
-        # (B, n_kv, L, d) -> (B * pages, PAGE, n_kv, d): identity page table, NHD inside a page.
-        to_pool = lambda t: t.permute(0, 2, 1, 3).reshape(B * pages, PAGE, n_kv, d).contiguous()
-        pool = (to_pool(k), to_pool(v))
-        indptr = torch.arange(0, B + 1, dtype=torch.int32, device=DEV) * pages
-        indices = torch.arange(B * pages, dtype=torch.int32, device=DEV)
-        last = torch.full((B,), PAGE, dtype=torch.int32, device=DEV)
+        pool, indptr, indices, last = paged_inputs(inp, shape, state)
         ws = state.setdefault("fi_workspace", torch.empty(128 * 2**20, dtype=torch.uint8, device=DEV))
         w = flashinfer.BatchDecodeWithPagedKVCacheWrapper(ws, "NHD")
         w.plan(indptr, indices, last, n_heads, n_kv, d, PAGE,
                q_data_type=torch.float16, kv_data_type=torch.float16)
         return (lambda: w.run(q, pool)), {}
 
+    if name.startswith("triton_b"):    # kernel B: same pool and page table as flashinfer_paged
+        if L % PAGE:
+            raise Skip("paged: L must be a multiple of the page size")
+        from attn_triton_paged import TritonPagedDecodeAttention
+        mode = {"triton_b": 0, "triton_b_dot16": 1, "triton_b_dot32": 2}[name]
+        pool, indptr, indices, last = paged_inputs(inp, shape, state)
+        key = (name, n_heads, n_kv, d, B)
+        if key not in state:
+            state[key] = TritonPagedDecodeAttention(n_heads, n_kv, d, B, DEV, dot_mode=mode, page_size=PAGE)
+        attn = state[key]
+        out = torch.empty_like(q)
+        # max_len=L: the split width kernel A gets from its padded length, and no sync in the call.
+        return (lambda: attn(q, pool[0], pool[1], indptr, indices, last, scale, out=out, max_len=L)), {
+            "n_splits": attn.choose_splits(B, L), "config_of": attn}
+
     raise ValueError(name)
 
 
 IMPLS = ["triton_a", "triton_a_dot16", "triton_a_dot32", "cuda_v3", "cuda_v3_fair",
-         "sdpa_grouped", "sdpa_expanded", "flashinfer_single", "flashinfer_paged"]
+         "sdpa_grouped", "sdpa_expanded", "flashinfer_single", "flashinfer_paged", "triton_b"]
 
 
 # ----------------------------------------------------------------------------
@@ -317,6 +364,7 @@ def main():
                                     torch.cuda.empty_cache()
                                 save_meta()
                     del sets, ref
+                    state.pop("paged_inputs", None)     # the cell's page pools go with its inputs
                     torch.cuda.empty_cache()
     f.close()
     save_meta()

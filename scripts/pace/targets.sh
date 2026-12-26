@@ -38,9 +38,14 @@ PYEOF
                     bash scripts/build_kernels.sh ;;
   test-cuda)    "$PY" -m pytest tests/test_attention_kernel.py -q -m "not slow" ;;
   test-triton)  "$PY" -m pytest tests/test_attention_triton.py -q -x -s ;;
+  test-paged)   "$PY" -m pytest tests/test_attention_paged_emulation.py tests/test_attention_triton_paged.py -q -x -s ;;
   test-all)     "$PY" -m pytest tests/test_attention_tile_emulation.py tests/test_attention_kernel.py \
-                    tests/test_attention_triton.py -q -m "not slow" ;;
+                    tests/test_attention_triton.py -q -m "not slow"
+                rc=$?
+                # Kernel B is the stretch goal: report it, but after kernel A's verdict.
+                "$PY" -m pytest tests/test_attention_paged_emulation.py tests/test_attention_triton_paged.py -q -m "not slow" || rc=$?
+                exit $rc ;;
   smoke)        "$PY" -m bench.bench_attn_triton --smoke --out-dir bench/results/triton_attn/smoke ;;
   bench)        "$PY" -m bench.bench_attn_triton ${BENCH_ARGS:-} ;;
-  *)  echo "unknown target '$target'. Known: probe build test-cuda test-triton test-all smoke bench"; exit 2 ;;
+  *)  echo "unknown target '$target'. Known: probe build test-cuda test-triton test-paged test-all smoke bench"; exit 2 ;;
 esac
