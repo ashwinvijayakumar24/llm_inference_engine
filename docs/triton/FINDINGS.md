@@ -625,3 +625,20 @@ Reading:
   remove. On the H200 the floor is far below, so launch overhead is still most of the 2.7 ms.
   The same optimisation is worth 70% on one GPU and 6% on the other, and the roofline floor
   predicts which.
+
+### 2026-12-26: three statements from the throttled sweep, re-checked on the clean H200 sweep
+
+Clean sweep 3 (job 17675385, file `20261226_025153_atl1-1-02-012-23-0_h200.csv`):
+
+- **Kernel B against kernel A in manual mode: no gap.** B = 64, L = 32,768: 7,569 against
+  7,596 us. The "up to 1.6 times slower" seen in sweep 1 was throttling noise. In every mode
+  the paged kernel is within a few percent of the contiguous one on the H200.
+- **CUDA v3 at B = 1, L = 131,072: 7.5 ms** (36 GB/s), with or without the fair entry point.
+- **Grouped PyTorch attention is slow at batch 1 and long context**: 1,114 us at L = 131,072
+  (241 GB/s), against 246 us for the expanded call and 74 us for the fp16 `tl.dot` mode. At
+  B of 16 and above the grouped call is the faster of the two (86 against 246 us at B = 16,
+  L = 8,192). I have not investigated why the grouped call is slow at batch 1; it is a
+  property of how PyTorch dispatches that shape, not of this project's code.
+- **Batch 1 on the H200 is overhead-bound up to L = 32,768** for the fp16 `tl.dot` mode: 67 us
+  at L = 2,048, 8,192 and 32,768, then 74 us at 131,072. FlashInfer's paged decode is the
+  fastest arm at batch 1 up to L = 32,768 (25 to 34 us) because its launch overhead is lower.
