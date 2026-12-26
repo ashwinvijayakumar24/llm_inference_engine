@@ -273,9 +273,17 @@ def test_tile_size_is_independent_of_the_page_size(block_n):
     """8 is smaller than a page and not a multiple of it; a tile may start mid-page."""
     q, k, v, lens = _inputs(2, 150, seed=block_n, lens=[150, 41])
     pin = {"BLOCK_N": block_n, "num_warps": 4, "num_stages": 2}
+    # tl.dot needs an inner dimension of at least 16, so a tile of 8 tokens is
+    # only possible with the manual product (dot_mode 0).
+    mode = 0 if block_n < 16 else 1
     for s in (1, 3):
-        got = _attn(config=pin)(q, *_paged(k, v, lens, seed=1), SCALE, n_splits=s)
+        got = _attn(config=pin, dot_mode=mode)(q, *_paged(k, v, lens, seed=1), SCALE, n_splits=s)
         assert _diff(got, _ref(q, k, v, lens)) < 1e-3, f"BLOCK_N={block_n} n_splits={s}"
+
+
+def test_dot_modes_reject_a_tile_smaller_than_16():
+    with pytest.raises(AssertionError, match="BLOCK_N >= 16"):
+        _attn(config={"BLOCK_N": 8, "num_warps": 4, "num_stages": 2}, dot_mode=1)
 
 
 def test_every_autotune_config_is_correct():

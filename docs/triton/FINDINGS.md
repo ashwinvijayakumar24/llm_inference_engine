@@ -642,3 +642,21 @@ Clean sweep 3 (job 17675385, file `20261226_025153_atl1-1-02-012-23-0_h200.csv`)
 - **Batch 1 on the H200 is overhead-bound up to L = 32,768** for the fp16 `tl.dot` mode: 67 us
   at L = 2,048, 8,192 and 32,768, then 74 us at 131,072. FlashInfer's paged decode is the
   fastest arm at batch 1 up to L = 32,768 (25 to 34 us) because its launch overhead is lower.
+
+### 2026-12-26: making fp16 `tl.dot` the default broke one test, and a copied build folder
+
+Job 17677505 (H200, commit 910477a) checked the change of default mode. Kernel A: 133 passed.
+Kernel B: 186 passed, 1 failed.
+
+- **The failure:** `test_tile_size_is_independent_of_the_page_size[8]` pins a tile of 8 tokens.
+  Triton refused to compile it: "Input shapes should have M >= 1, N >= 1 and K >= 16". In the
+  product `p @ v` the tile size is the inner dimension of `tl.dot`, and Triton requires at
+  least 16 there on NVIDIA GPUs. The test passed before only because the default was the
+  manual product, which has no such limit. So the `tl.dot` modes cannot use a tile smaller
+  than 16 tokens. No autotune candidate is that small, so the benchmarks were never affected.
+- **Fix:** the wrapper now rejects such a configuration up front with a clear message, the
+  test uses the manual mode for the 8-token tile, and a new test checks the rejection.
+- **Second mishap in the same job:** to save time I copied the `build` folder from another
+  clone. CMake refuses a cache created in a different folder, so the build step failed
+  (exit 1). The tests still ran against the copied binary. A CMake build folder cannot be
+  copied between clones; the new clone now builds from scratch.

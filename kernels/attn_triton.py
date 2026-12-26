@@ -257,6 +257,11 @@ class TritonDecodeAttention:
         self.max_batch, self.device = max_batch, torch.device(device)
         self.dot_mode, self.config, self.kv_layout = dot_mode, config, kv_layout
         self.n_sm = _sm_count(self.device)
+        if config is not None and dot_mode != DOT_MANUAL:
+            # In p @ v the tile size is the inner dimension of tl.dot, and Triton
+            # requires that to be at least 16 on NVIDIA GPUs.
+            assert config.get("BLOCK_N", 16) >= 16, \
+                "the tl.dot modes need BLOCK_N >= 16; use dot_mode=DOT_MANUAL for smaller tiles"
 
         rows = max_batch * n_kv * MAX_SPLITS * groups
         self.pm = torch.empty(rows, dtype=torch.float32, device=device)
