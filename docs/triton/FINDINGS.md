@@ -179,3 +179,39 @@ avoidable errors.
   `~/ps-simpliearn-0/llm_inference_engine_r2`, commit 3fa8dae. Submitted from it on the free
   queue: probe 17665561 (A100, 1 h), probe 17665562 (L40S, 1 h), compile benchmark 17665563
   (L40S, random weights, 1 h). Driver checks 17657024 (A100) and 17657026 (H100) still pending.
+
+### 2026-12-26: first GPU run. Both Triton kernels compile and pass on an H200
+
+The A100 and L40S queues did not move for about ten hours, so I submitted one extra probe on
+the H200 partition, where the queue was moving. It started within the hour. The H200 was not in
+the benchmark plan; this run is for correctness only.
+
+- Job 17672445, node `atl1-1-02-012-23-0`, commit 3fa8dae, 3 min 22 s in total.
+  GPU `NVIDIA H200`, 143,771 MiB, compute capability 9.0, driver `620.70.10`.
+- **CUDA kernel builds** with the new entry points: toolkit 12.9.86, gcc 12.3.0, target `sm_90`.
+  The 12.9 toolkit build loads next to PyTorch's CUDA 13.2 libraries without a problem. That
+  risk is closed.
+- **Kernel A: 133 passed, 0 failed** (CPU emulation, existing CUDA kernel tests and all
+  `tests/test_attention_triton.py` tests, 67 s including every compile). This is the first time
+  the kernel was compiled. No source change was needed after the review. The tests cover all
+  three product modes, all 12 autotune configurations, the autotuned path, both layouts and
+  parity with CUDA v1/v3 and the fair v3 entry point.
+- **Kernel B (paged): 184 passed, 3 failed.** The paged kernel compiled first time as well. The
+  three failures are the FlashInfer parity test, and they fail before reaching any kernel:
+  `FileNotFoundError: 'ninja'`. FlashInfer compiles its kernels on first use by running
+  `ninja`, which was not installed. Fix: `pip install ninja` into the environment (done on the
+  login node while no job was using the environment), `ninja` added to `setup_env.sh`, and
+  `env.sh` now puts the environment's `bin` folder on `PATH`.
+- Risks closed by this run: the 3-D broadcast product compiles at `BLOCK_N = 128`; `tl.dot`
+  with a 4-row tile works in fp16 and IEEE fp32 at 2, 4 and 8 warps (on `sm_90`; `sm_80` and
+  `sm_89` still to be seen); masked int32 loads, vector `//` and `%`, and gathered K/V loads
+  all compile.
+- Triton warns that multiply-add fusion is on by default in 3.9 and will be off in 3.10.
+  `env.sh` now sets `TRITON_DEFAULT_FP_FUSION=1` so results do not depend on the default.
+- Nsight Compute (prediction P8): `ncu` attached to the process as an ordinary user and
+  profiled three kernels without a permission error. With `--set default` it also printed
+  "No metrics to collect found in sections", so this run does not yet show counter values.
+  P8 stays pending until a run prints real metrics.
+- Still pending on the old commit and now replaced: probes 17665561 (A100), 17665562 (L40S) and
+  compile benchmark 17665563 (L40S). Cancelled by ID so the clone could be updated to include
+  the `ninja` fix; resubmitted jobs are listed in the next entry.

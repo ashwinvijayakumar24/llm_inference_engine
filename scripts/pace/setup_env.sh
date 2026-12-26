@@ -27,7 +27,7 @@ module load anaconda3
 conda create -y -p "$ENV_DIR" python=3.12
 "$PY" -m pip install --upgrade pip
 "$PY" -m pip install "torch==$TORCH_VERSION" --index-url "https://download.pytorch.org/whl/$TORCH_CUDA"
-"$PY" -m pip install "flashinfer-python==$FLASHINFER_VERSION" pytest numpy cmake
+"$PY" -m pip install "flashinfer-python==$FLASHINFER_VERSION" pytest numpy cmake ninja
 "$PY" -m pip install -e . --no-deps
 "$PY" -m pip install safetensors tokenizers transformers huggingface_hub
 

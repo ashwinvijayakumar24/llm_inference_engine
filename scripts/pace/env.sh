@@ -16,4 +16,10 @@ export HF_HOME="$STORE/.hf_cache"
 export PIP_CACHE_DIR="$STORE/.cache/pip"
 export PYTHONUNBUFFERED=1
 export TRITON_PRINT_AUTOTUNING=1
+# Triton 3.9 fuses multiply-add into FMA by default and warns that 3.10 will not.
+# Stated here so the results do not depend on a default.
+export TRITON_DEFAULT_FP_FUSION=1
+# FlashInfer compiles its kernels on first use by running `ninja`, which pip
+# installs into the environment's bin folder. Without this it is not found.
+export PATH="$ENV_DIR/bin:$PATH"
 mkdir -p "$TRITON_CACHE_DIR" "$TORCHINDUCTOR_CACHE_DIR" "$PIP_CACHE_DIR"
