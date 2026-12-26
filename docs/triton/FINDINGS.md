@@ -123,3 +123,54 @@ compute-bound on any of the three GPUs.
 - Queue depth when the probe jobs were submitted: 519 pending on `gpu-a100`, 459 on `gpu-l40s`,
   319 on `gpu-h100`. Probe jobs 17657283 (A100) and 17657284 (L40S) and driver checks 17657024
   (A100) and 17657026 (H100) were still pending when this entry was written.
+
+### 2026-12-25 (evening): all remaining code written, source review before the first compile
+
+No GPU job has run since the last entry: the four jobs were still pending after about three
+hours. The time went into writing the rest of the code and reading kernel A against the Triton
+3.9.0 and FlashInfer 0.7.8 sources, so that queue time is spent on real findings and not on
+avoidable errors.
+
+- Correction to the mishap above: the login-node test run did not stall for minutes. It ran for
+  1 hour 47 minutes (`49 passed in 6452.19s`) on a shared login node. When it finished, the
+  rest of that shell command submitted two duplicate probe jobs (17660240, 17660241), which I
+  cancelled by ID. All tests now go through jobs only.
+- Source review of kernel A (citations are to the `v3.9.0` tag):
+  - No construct was found that the front end rejects. Runtime-bounded `range`, the 3-D
+    broadcast product, `tl.dot` with a 4-row tile and the constexpr `if` all have matching
+    rules or upstream tests. Only a real compile can confirm the back end.
+  - **Autotuning bug (fixed before any run).** The autotuner's cache key is the listed kernel
+    arguments plus argument dtypes (`runtime/autotuner.py`, the `key not in self.cache` check).
+    Batch size and context length are not kernel arguments. One module-level tuner would have
+    tuned on the first benchmark cell (L = 128, B = 1, where every configuration ties) and
+    reused that choice at L = 131072. The wrapper now holds one tuner per (B, L, n_splits).
+  - **An fp32 `tl.dot` is TF32 by default** (`language/core.py`, `default_dot_input_precision`
+    in the NVIDIA backend): inputs are truncated to 19 bits. The `triton_a_dot32` arm now passes
+    `input_precision="ieee"`, so it is a true fp32 product and does not use tensor cores.
+  - **Integer scalars are specialised** (`python/src/specialize.cc`): a value of 1 becomes a
+    compile-time constant and divisibility by 16 selects a different binary. `chunk` and
+    `n_splits` are now listed in `do_not_specialize` to avoid repeat compiles.
+  - A sequence of length 0 gives 0/0. The kernel requires `lens >= 1` and does not check it,
+    because a check would synchronize the device.
+  - The "manual" product for `p @ v` has the exact shape a Triton pass rewrites into `tl.dot`
+    (`Combine.cpp`), but only when both outer sizes are at least 16. With 4 query heads per KV
+    head it is not rewritten. With 16 or more it would be, silently.
+- FlashInfer facts from source: `FLASHINFER_WORKSPACE_BASE` is real and FlashInfer appends
+  `.cache/flashinfer` itself, so the variable now points at the storage root. The call
+  signatures in the benchmark match 0.7.8. **Fairness caveat:** `single_decode_with_kv_cache`
+  allocates a 32 MiB scratch tensor on every call, the same kind of overhead removed from the
+  CUDA v3 arm. Read the `flashinfer_single` numbers with that in mind; the paged wrapper arm
+  does not have it.
+- Kernel B (paged) written: `kernels/attn_triton_paged.py`, CPU emulation and 98 CPU tests
+  passing, GPU tests, and a `triton_b` benchmark arm that reads the same pool tensors as the
+  `flashinfer_paged` arm. Never compiled. Its new risks beyond kernel A's: a masked load of
+  int32 page ids, vector `//` and `%`, and K/V loads whose addresses come from another load.
+- `torch.compile` step written: `engine/compile_utils.py`, `bench/bench_compile.py`, 37 CPU
+  tests passing. Design choice recorded here because it shapes the measurement: the compiled
+  step attends over a fixed-size cache with a mask, and the position is a tensor input. The
+  engine's own step slices the cache by a Python integer, which the compiler would guard on and
+  recompile every token. The cost is attention work proportional to the buffer size, so the
+  benchmark sizes the buffer to the context length of each cell and adds a `static` arm (the
+  rewritten step, not compiled) to separate the effect of the rewrite from the effect of
+  compiling. Checked on CPU with PyTorch 2.12 only; whether CUDA graphs accept the in-place
+  cache writes on 2.16 is the main open risk.
