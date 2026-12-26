@@ -415,3 +415,44 @@ Nsight Compute (prediction P8): job 17674270 ran `ncu --set full` as an ordinary
 passes per kernel, with only six interconnect counters unavailable. **P8 is wrong: hardware
 counters are available.** The text export failed because the report file ends in `.ncu-repz`,
 not `.ncu-rep`; fixed and resubmitted as 17674937.
+
+### 2026-12-26: why the manual mode is slow. Hardware counters from Nsight Compute
+
+Job 17674937 (H200, node `atl1-1-02-012-23-0`, commit 8d75554). `ncu --set full` on the
+`_partial` kernel at B = 16, L = 8,192, pinned to `BLOCK_N` 64, 4 warps, 2 stages, 3 splits.
+Full reports: `bench/results/triton_attn/ncu/20261226_024230_h200_B16_L8192/`. Durations under
+the profiler are for one launch and are not benchmark numbers; the ratios are the point.
+
+| Counter | Manual fp32 | `tl.dot` fp32 (IEEE) | `tl.dot` fp16 |
+|---|---|---|---|
+| Duration of one launch | 609 us | 262 us | 77 us |
+| DRAM throughput (share of peak) | 9.3% | 21.5% | 73.4% |
+| Compute (SM) throughput | 45.9% | 15.7% | 25.8% |
+| Registers per thread | 250 | 166 | 62 |
+| Theoretical occupancy | 12.5% | 18.75% | 50% |
+| Shared memory per block | 4.1 KB | 34.8 KB | 17.4 KB |
+
+Terms: DRAM throughput is how much of the GPU memory's peak transfer rate the kernel used.
+Occupancy is the share of each SM's thread slots that are filled; a kernel that needs many
+registers per thread fits fewer threads on an SM.
+
+Reading:
+
+- **The manual mode is limited by the processor, not the memory.** It uses 9% of the memory's
+  transfer rate while the SMs are the busiest of the three modes. The broadcast product
+  `q[:, None, :] * k[None, :, :]` is a `[4, 64, 64]` fp32 tile, 16,384 values per program. The
+  compiler holds it in registers: 250 per thread, close to the 255 limit. That caps occupancy
+  at 12.5%, so each SM runs one eighth of the threads it could, and every one of the 16,384
+  products is a separate scalar instruction.
+- **The fp16 `tl.dot` mode is limited by memory.** One tensor-core instruction replaces many
+  scalar multiply-adds, the kernel needs 62 registers per thread, occupancy is 50%, and DRAM
+  throughput is 73% of peak in this pinned configuration. The autotuned sweep reaches the
+  measured ceiling.
+- **The IEEE fp32 `tl.dot` mode sits between.** It does not use tensor cores, needs 166
+  registers per thread, and reaches 21.5% DRAM throughput.
+- This is the mechanism behind P1 being wrong. The roofline argument assumed the arithmetic
+  would run near the GPU's peak. In the manual mode it runs at a small fraction of peak
+  because of how the tile is laid out in registers, so the kernel never gets to the point
+  where memory is the limit.
+- The `_combine` kernel takes about 3.3 us per launch in every mode. Its cost in a real call is
+  almost entirely the launch overhead on the host.
