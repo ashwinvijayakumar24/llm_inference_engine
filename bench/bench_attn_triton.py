@@ -403,9 +403,26 @@ def main():
         meta["ceiling_end"] = bandwidth_ceiling(1.0 if a.smoke else 4.0)
         print("ceiling at end:", meta["ceiling_end"])
     save_meta()
-    reads = [h["sentinel_read_GBps"] for h in health]
-    print(f"sentinel read over the run: min {min(reads)} max {max(reads)} GB/s "
-          f"({'STABLE' if min(reads) > 0.9 * max(reads) else 'UNSTABLE: do not compare cells across this run'})")
+    # Verdict. A short read does NOT expose thermal throttling (it showed 4,400 GB/s
+    # on a GPU that was running the sweep 2.5x slow), so the verdict rests on the
+    # driver's throttle flags and on the ceiling measured after the sustained load.
+    THERMAL = 0x8 | 0x20 | 0x40 | 0x80      # hw slowdown, sw thermal, hw thermal, hw power brake
+    flags = 0
+    for h in health:
+        for key in ("clocks_event_reasons.active", "clocks_throttle_reasons.active"):
+            try:
+                flags |= int(h.get(key, "0x0"), 16)
+            except ValueError:
+                pass
+    temps = [float(h["temperature.gpu"]) for h in health if h.get("temperature.gpu", "").replace(".", "").isdigit()]
+    drop = (meta["ceiling_end"]["read_GBps"] / meta["ceiling"]["read_GBps"]
+            if meta.get("ceiling") and meta.get("ceiling_end") else 1.0)
+    bad = bool(flags & THERMAL) or drop < 0.9
+    meta["verdict"] = {"throttle_flags_seen": hex(flags), "max_temp_c": max(temps) if temps else None,
+                       "ceiling_end_over_start": round(drop, 3), "throttled": bad}
+    save_meta()
+    print("run verdict:", meta["verdict"],
+          "=> THROTTLED: do not use the large cells of this run" if bad else "=> clean")
     print(f"\nWrote {csv_path}\n      {json_path}   ({len(errors)} errors, {len(skips)} skips)")
 
 

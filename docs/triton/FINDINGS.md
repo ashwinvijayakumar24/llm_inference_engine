@@ -456,3 +456,41 @@ Reading:
   where memory is the limit.
 - The `_combine` kernel takes about 3.3 us per launch in every mode. Its cost in a real call is
   almost entirely the launch overhead on the host.
+
+### 2026-12-26: the slow sweep explained. Thermal throttling, confirmed by the driver
+
+Two more H200 sweeps at commit e0ff31d, both with the new per-cell health record, 0 errors.
+
+| Sweep | Job | Node | GPU temperature during run | Thermal flag | B=64, L=32,768 fp16 dot | Same cell, PyTorch grouped |
+|---|---|---|---|---|---|---|
+| 1 | 17673315 | `012-23-0` | 74 C at start (not sampled later) | not recorded | 2,589 us | 6,074 us |
+| 2 | 17674272 | `012-23-0` | 47 C at start (not sampled later) | not recorded | 1,010 us | 1,546 us |
+| 3 | 17675385 | `012-23-0` | 33 to 44 C | never set | 1,007 us | 1,545 us |
+| 4 | 17675386 | `012-2-0` | 73 to 90 C | set in almost every cell | 2,487 us | 5,812 us |
+
+- **Cause found.** In sweep 4 the driver's throttle-reason field reads `0x20` (software thermal
+  slowdown) from the second cell onward, the GPU sits at 86 to 90 C, the SM clock drops as low
+  as 1,155 MHz against 1,980 MHz, and the bandwidth ceiling measured at the end is 2,200 GB/s
+  (copy) against 4,090 GB/s at the start. Sweep 1 shows the same slow pattern and started at
+  74 C. Sweeps 2 and 3 ran cool, never set the thermal flag, and agree with each other within
+  1% on every large cell.
+- **Sweeps 2 and 3 are the H200 results.** Sweeps 1 and 4 are kept in the repository as
+  evidence of the throttled case and must not be used for comparisons. Their file names:
+  `20261226_015754_..._h200` (sweep 1) and `20261226_025319_atl1-1-02-012-2-0_h200` (sweep 4).
+- **Throttling does not slow everything equally.** Small cells are unchanged (launch overhead
+  does not depend on the GPU's clock much). Large cells slow by 2.5 to 4 times, and by
+  different factors per implementation: fp16 `tl.dot` by 2.5, PyTorch grouped by 3.8,
+  FlashInfer paged by 3.9. A throttled run therefore changes the *ranking gaps*, not only the
+  absolute numbers. That is how sweep 1 produced a false "2.5 times faster than the baselines".
+- **The read sentinel did not detect it.** It showed about 4,400 GB/s throughout sweep 4. A
+  short read after an idle moment does not heat the GPU enough to be throttled. The run
+  verdict now uses the driver's thermal flags and the ceiling measured after the sustained
+  load, and prints THROTTLED or clean. The lesson for method: a health check has to stress the
+  thing that degrades.
+- **Consequence for the torch.compile numbers above.** That job (17673004) ran on node
+  `012-2-0`, the hot one, and recorded no health data. Its absolute times may be throttled.
+  The unexplained jump of the eager step from 9.4 ms to 12.6 ms within one process fits a GPU
+  heating up during the run. Treat those numbers as provisional until a run with health data
+  repeats them. The kernel counts and the zero-recompile result do not depend on speed.
+- Why node `012-2-0` runs hot is not something I can see or fix as a user. Benchmark jobs on
+  H200 should check the verdict line and be resubmitted if they land on a throttling node.
