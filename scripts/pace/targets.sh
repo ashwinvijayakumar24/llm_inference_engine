@@ -34,7 +34,10 @@ PYEOF
       fi
       ;;
   build)        export PATH="$ENV_DIR/bin:$PATH"      # cmake comes from the environment
-                CUDA_ARCH="${CUDA_ARCH:-$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1 | tr -d .)}" \
+                # One binary for A100 (80), L40S (89) and H100/H200 (90): jobs on different
+                # GPU types share this build folder, so a per-node build would let one job
+                # replace the binary another job is using.
+                CUDA_ARCH="${CUDA_ARCH:-80;89;90}" \
                     bash scripts/build_kernels.sh ;;
   test-cuda)    "$PY" -m pytest tests/test_attention_kernel.py -q -m "not slow" ;;
   test-triton)  "$PY" -m pytest tests/test_attention_triton.py -q -x -s ;;

@@ -1,0 +1,69 @@
+impl,n_heads,n_kv,head_dim,B,L,ragged,cache,trial,kv_bytes,flops,median_us,p10_us,p90_us,host_launch_us,max_abs_diff,n_splits,config
+triton_a,32,8,64,1,512,0,warm,0,1048576,4194304,71.392,69.312,75.2,55.382,1.192e-07,2,"BLOCK_N: 128, num_warps: 8, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a,32,8,64,1,512,0,cold,0,1048576,4194304,69.472,67.84,75.104,56.114,1.192e-07,2,"BLOCK_N: 128, num_warps: 8, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a_dot16,32,8,64,1,512,0,warm,0,1048576,4194304,69.472,68.192,89.44,55.732,7.629e-06,2,"BLOCK_N: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot16,32,8,64,1,512,0,cold,0,1048576,4194304,71.488,68.896,76.16,56.092,7.629e-06,2,"BLOCK_N: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot32,32,8,64,1,512,0,warm,0,1048576,4194304,72.8,69.632,80.448,56.149,9.537e-07,2,"BLOCK_N: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot32,32,8,64,1,512,0,cold,0,1048576,4194304,70.08,67.744,78.048,57.058,9.537e-07,2,"BLOCK_N: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+cuda_v3,32,8,64,1,512,0,warm,0,1048576,4194304,172.576,170.944,179.2,162.057,9.537e-07,,
+cuda_v3,32,8,64,1,512,0,cold,0,1048576,4194304,190.656,170.72,193.248,161.289,9.537e-07,,
+cuda_v3_fair,32,8,64,1,512,0,warm,0,1048576,4194304,133.888,133.696,134.016,9.308,9.537e-07,,
+cuda_v3_fair,32,8,64,1,512,0,cold,0,1048576,4194304,133.12,132.544,135.168,9.728,9.537e-07,,
+sdpa_grouped,32,8,64,1,512,0,warm,0,1048576,4194304,29.312,28.832,37.184,20.443,7.629e-06,,
+sdpa_grouped,32,8,64,1,512,0,cold,0,1048576,4194304,28.992,28.512,29.76,20.435,7.629e-06,,
+sdpa_expanded,32,8,64,1,512,0,warm,0,1048576,4194304,29.504,28.8,34.112,20.522,7.629e-06,,
+sdpa_expanded,32,8,64,1,512,0,cold,0,1048576,4194304,29.024,28.672,36.032,20.444,7.629e-06,,
+flashinfer_single,32,8,64,1,512,0,warm,0,1048576,4194304,27.84,27.424,33.024,18.232,7.629e-06,,
+flashinfer_single,32,8,64,1,512,0,cold,0,1048576,4194304,27.872,26.848,32.544,18.126,7.629e-06,,
+flashinfer_paged,32,8,64,1,512,0,warm,0,1048576,4194304,32.128,30.528,38.368,20.293,7.629e-06,,
+flashinfer_paged,32,8,64,1,512,0,cold,0,1048576,4194304,33.024,30.08,35.648,20.558,7.629e-06,,
+triton_b,32,8,64,1,512,0,warm,0,1048576,4194304,72.512,71.168,77.6,58.134,1.192e-07,2,"BLOCK_N: 128, num_warps: 8, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_b,32,8,64,1,512,0,cold,0,1048576,4194304,72.384,70.464,76.448,58.197,1.192e-07,2,"BLOCK_N: 128, num_warps: 8, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a,32,8,64,16,512,0,warm,0,16777216,67108864,74.88,73.728,80.128,55.447,3.815e-06,2,"BLOCK_N: 64, num_warps: 4, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a,32,8,64,16,512,0,cold,0,16777216,67108864,76.576,75.872,79.136,56.253,3.815e-06,2,"BLOCK_N: 64, num_warps: 4, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a_dot16,32,8,64,16,512,0,warm,0,16777216,67108864,69.856,68.064,73.952,55.918,7.629e-06,2,"BLOCK_N: 64, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot16,32,8,64,16,512,0,cold,0,16777216,67108864,68.768,67.424,74.272,55.09,7.629e-06,2,"BLOCK_N: 64, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot32,32,8,64,16,512,0,warm,0,16777216,67108864,69.632,68.064,73.984,55.653,7.629e-06,2,"BLOCK_N: 64, num_warps: 2, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a_dot32,32,8,64,16,512,0,cold,0,16777216,67108864,70.176,68.736,75.648,55.699,7.629e-06,2,"BLOCK_N: 64, num_warps: 2, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+sdpa_grouped,32,8,64,16,512,0,warm,0,16777216,67108864,30.784,29.568,34.592,21.436,7.629e-06,,
+sdpa_grouped,32,8,64,16,512,0,cold,0,16777216,67108864,30.944,30.4,34.144,21.694,7.629e-06,,
+sdpa_expanded,32,8,64,16,512,0,warm,0,16777216,67108864,36.608,36.16,37.92,21.281,7.629e-06,,
+sdpa_expanded,32,8,64,16,512,0,cold,0,16777216,67108864,36.448,35.36,37.28,21.493,7.629e-06,,
+flashinfer_paged,32,8,64,16,512,0,warm,0,16777216,67108864,32.128,30.368,38.016,20.614,1.526e-05,,
+flashinfer_paged,32,8,64,16,512,0,cold,0,16777216,67108864,32.416,31.136,38.304,20.408,1.526e-05,,
+triton_b,32,8,64,16,512,0,warm,0,16777216,67108864,77.76,76.128,82.208,57.652,3.815e-06,2,"BLOCK_N: 64, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_b,32,8,64,16,512,0,cold,0,16777216,67108864,79.392,77.408,82.592,58.426,3.815e-06,2,"BLOCK_N: 64, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a,32,8,64,1,2048,0,warm,0,4194304,16777216,69.024,67.136,72.48,54.645,1.192e-07,8,"BLOCK_N: 128, num_warps: 8, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a,32,8,64,1,2048,0,cold,0,4194304,16777216,68.288,66.848,73.92,54.378,1.192e-07,8,"BLOCK_N: 128, num_warps: 8, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a_dot16,32,8,64,1,2048,0,warm,0,4194304,16777216,69.152,66.816,75.392,55.824,7.629e-06,8,"BLOCK_N: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot16,32,8,64,1,2048,0,cold,0,4194304,16777216,69.088,66.688,72.48,55.207,7.629e-06,8,"BLOCK_N: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot32,32,8,64,1,2048,0,warm,0,4194304,16777216,70.048,67.936,82.016,55.379,9.537e-07,8,"BLOCK_N: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot32,32,8,64,1,2048,0,cold,0,4194304,16777216,70.688,68.416,78.144,56.065,9.537e-07,8,"BLOCK_N: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+cuda_v3,32,8,64,1,2048,0,warm,0,4194304,16777216,174.208,172.768,177.184,164.41,1.192e-07,,
+cuda_v3,32,8,64,1,2048,0,cold,0,4194304,16777216,281.664,250.72,288.64,275.297,1.192e-07,,
+cuda_v3_fair,32,8,64,1,2048,0,warm,0,4194304,16777216,135.904,135.712,136.096,8.077,1.192e-07,,
+cuda_v3_fair,32,8,64,1,2048,0,cold,0,4194304,16777216,244.512,215.904,248.0,8.819,1.192e-07,,
+sdpa_grouped,32,8,64,1,2048,0,warm,0,4194304,16777216,37.248,36.672,42.592,20.876,3.815e-06,,
+sdpa_grouped,32,8,64,1,2048,0,cold,0,4194304,16777216,37.632,36.768,39.424,20.577,3.815e-06,,
+sdpa_expanded,32,8,64,1,2048,0,warm,0,4194304,16777216,36.608,35.712,42.368,26.379,3.815e-06,,
+sdpa_expanded,32,8,64,1,2048,0,cold,0,4194304,16777216,36.448,35.712,42.336,26.507,3.815e-06,,
+flashinfer_single,32,8,64,1,2048,0,warm,0,4194304,16777216,27.136,26.304,33.6,18.308,3.815e-06,,
+flashinfer_single,32,8,64,1,2048,0,cold,0,4194304,16777216,27.232,26.4,30.688,17.987,3.815e-06,,
+flashinfer_paged,32,8,64,1,2048,0,warm,0,4194304,16777216,30.176,29.28,34.72,19.925,3.815e-06,,
+flashinfer_paged,32,8,64,1,2048,0,cold,0,4194304,16777216,31.488,30.368,34.72,20.328,3.815e-06,,
+triton_b,32,8,64,1,2048,0,warm,0,4194304,16777216,73.664,71.072,80.0,59.322,1.192e-07,8,"BLOCK_N: 128, num_warps: 8, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_b,32,8,64,1,2048,0,cold,0,4194304,16777216,73.248,71.232,75.68,59.619,1.192e-07,8,"BLOCK_N: 128, num_warps: 8, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a,32,8,64,16,2048,0,warm,0,67108864,268435456,137.76,136.992,138.592,56.87,1.907e-06,3,"BLOCK_N: 32, num_warps: 4, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a,32,8,64,16,2048,0,cold,0,67108864,268435456,137.216,136.32,138.24,55.948,1.907e-06,3,"BLOCK_N: 32, num_warps: 4, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a_dot16,32,8,64,16,2048,0,warm,0,67108864,268435456,70.496,68.64,79.072,55.665,7.629e-06,3,"BLOCK_N: 64, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot16,32,8,64,16,2048,0,cold,0,67108864,268435456,68.576,67.328,74.592,55.094,7.629e-06,3,"BLOCK_N: 64, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None, ir_override: None"
+triton_a_dot32,32,8,64,16,2048,0,warm,0,67108864,268435456,78.112,75.52,100.448,57.229,1.907e-06,3,"BLOCK_N: 64, num_warps: 2, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_a_dot32,32,8,64,16,2048,0,cold,0,67108864,268435456,75.872,74.72,83.456,55.702,1.907e-06,3,"BLOCK_N: 64, num_warps: 2, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+sdpa_grouped,32,8,64,16,2048,0,warm,0,67108864,268435456,38.016,36.672,43.072,20.524,7.629e-06,,
+sdpa_grouped,32,8,64,16,2048,0,cold,0,67108864,268435456,36.64,35.616,41.856,20.681,7.629e-06,,
+sdpa_expanded,32,8,64,16,2048,0,warm,0,67108864,268435456,67.232,65.728,68.384,21.291,7.629e-06,,
+sdpa_expanded,32,8,64,16,2048,0,cold,0,67108864,268435456,67.104,66.048,69.056,21.753,7.629e-06,,
+flashinfer_paged,32,8,64,16,2048,0,warm,0,67108864,268435456,36.672,35.008,47.36,20.201,7.629e-06,,
+flashinfer_paged,32,8,64,16,2048,0,cold,0,67108864,268435456,37.248,35.648,44.48,20.33,7.629e-06,,
+triton_b,32,8,64,16,2048,0,warm,0,67108864,268435456,140.0,138.88,140.544,58.709,1.907e-06,3,"BLOCK_N: 32, num_warps: 4, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"
+triton_b,32,8,64,16,2048,0,cold,0,67108864,268435456,140.416,139.552,141.344,58.533,1.907e-06,3,"BLOCK_N: 32, num_warps: 4, num_ctas: 1, num_stages: 2, maxnreg: None, ir_override: None"

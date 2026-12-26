@@ -1,0 +1,81 @@
+{
+ "host": "atl1-1-03-020-11-0.pace.gatech.edu",
+ "time": "2026-12-26T01:35:48",
+ "gpu": "NVIDIA H200",
+ "gpu_mem_gb": 139.8,
+ "driver": "620.70.10",
+ "clocks": "33.19, 810 MHz, 79.90 W",
+ "commit": "1169c8425228955fb60d3854cf6224852bfe3f13",
+ "dirty": false,
+ "torch_cuda": "13.2",
+ "packages": {
+  "torch": "2.16.0+cu132",
+  "triton": "3.9.0",
+  "flashinfer-python": "0.7.8"
+ },
+ "job": "17673003",
+ "argv": [
+  "/storage/project/ps-simpliearn-0/avijayakumar41/llm_inference_engine_r2/bench/bench_attn_triton.py",
+  "--smoke",
+  "--out-dir",
+  "bench/results/triton_attn/smoke"
+ ],
+ "ceiling": {
+  "bytes": 1073741824,
+  "copy_us": 527.2319912910461,
+  "copy_GBps": 4073.128496511381,
+  "read_us": 247.1040040254593,
+  "read_GBps": 4345.303218515924
+ },
+ "errors": [],
+ "skips": [
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=512 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=512 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=512 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=512 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=2048 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=2048 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=2048 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=2048 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  }
+ ]
+}

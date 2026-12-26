@@ -215,3 +215,60 @@ the benchmark plan; this run is for correctness only.
 - Still pending on the old commit and now replaced: probes 17665561 (A100), 17665562 (L40S) and
   compile benchmark 17665563 (L40S). Cancelled by ID so the clone could be updated to include
   the `ninja` fix; resubmitted jobs are listed in the next entry.
+
+### 2026-12-26 (later): everything passes on H200; first torch.compile numbers
+
+Jobs resubmitted on H200 at commit 1169c84 after the `ninja` fix: 17673003 (build, all tests,
+benchmark smoke run) and 17673004 (compile benchmark). A third, 17673002 (probe), was cancelled
+by ID before it started because 17673003 runs the same build and tests.
+
+- **Job 17673003** (node `atl1-1-03-020-11-0`, 4 min 15 s): kernel A group 133 passed, kernel B
+  group **187 passed, 0 failed**. The three FlashInfer parity tests now pass, so kernel B
+  agrees with FlashInfer's paged decode within 1e-3 on the same page table.
+- **Benchmark harness smoke run: 0 errors.** Every arm ran, including both FlashInfer arms and
+  `triton_b`. File: `bench/results/triton_attn/smoke/20261226_013548_atl1-1-03-020-11-0_h200_smoke.csv`.
+  Smoke numbers use few repetitions and are not results. One early signal to check in the real
+  sweep: at B = 16, L = 2048 the Triton arms took about 70 us against about 37 us for grouped
+  PyTorch attention and FlashInfer, and their host launch time was about 56 us against 20 us.
+  That points at per-call overhead on the Python side of the Triton launch, which is what
+  prediction P2 is about.
+- **Job 17673004** (node `atl1-1-02-012-2-0`, 7 min 10 s): compile tests 39 passed, 1 skipped.
+  Full run 20 rows, 0 errors. File:
+  `bench/results/compile/20261226_013537_atl1-1-02-012-2-0_h200.json`.
+  **Random weights, H200, batch 1**, median decode-step time in milliseconds, timed with CUDA
+  events at the device boundary (no copy of the logits to the host):
+
+  | Context L | eager | static (not compiled) | compiled, default | compiled, reduce-overhead |
+  |---|---|---|---|---|
+  | 16 | 9.43 (12.51 on recheck) | 12.10 | 3.18 | 1.72 |
+  | 128 | 12.73 | 12.44 | 3.61 | 1.76 |
+  | 512 | 12.83 | 12.75 | 3.57 | 1.78 |
+  | 2048 | 12.69 | 12.22 | 3.55 | 1.91 |
+
+  - GPU kernels launched per step, from `torch.profiler`: eager 891, static 894, compiled 161.
+    Fusion removed about 82% of the launches.
+  - Zero recompiles and zero graph breaks in every compiled row, across 16 steps with the
+    position advancing. The static-shape design did what it was for.
+  - CUDA graphs were used (`cudagraph_skips` 0): the in-place cache writes into module buffers
+    were accepted on PyTorch 2.16. That was the main open risk and it is closed.
+  - Compile time 12 to 19 s per mode.
+  - Outputs: maximum logit difference against eager 0.012 to 0.019 on logits up to about 3.8,
+    and the top token matched in every row.
+  - Rewriting the step without compiling it ("static") changes almost nothing (12.1 to 12.8 ms),
+    so the speedup comes from compiling, not from the rewrite.
+- Reading of these numbers, to be confirmed on the planned GPUs and with real weights: the step
+  is overhead-bound as predicted. Compiling takes it from about 12.7 ms to about 3.5 ms, and
+  CUDA graphs take it to about 1.75 ms, close to the 1.5 ms floor estimated for an A100 from
+  the bytes of weights read per step. The H200 has more bandwidth than an A100, so its own
+  floor is lower than 1.5 ms; do not read 1.75 ms as "at the floor" for this GPU.
+- Two things not yet explained:
+  - The first eager measurement in each process was 9.4 ms; every later eager measurement,
+    including the recheck at the end of the same cell, was about 12.6 ms. Until this is
+    understood, compare compiled rows against the recheck value, which is the less flattering
+    one for eager and so the more conservative for the speedup.
+  - The profiler reports 291 kernels per step under `reduce-overhead`, more than the 161 of
+    default mode, although both run the same compiled code. This is probably how the profiler
+    counts work replayed inside a CUDA graph. Treat the 291 as unverified.
+- Build change: the CUDA kernel is now built once for `sm_80`, `sm_89` and `sm_90` together.
+  Jobs on different GPU types share one build folder, and a per-node build would let one job
+  replace the binary another job is loading.

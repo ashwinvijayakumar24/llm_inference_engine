@@ -1,0 +1,5508 @@
+{
+ "meta": {
+  "host": "atl1-1-02-012-2-0.pace.gatech.edu",
+  "time": "2026-12-26T01:35:37",
+  "device": "cuda:0",
+  "commit": "1169c8425228955fb60d3854cf6224852bfe3f13",
+  "dirty": false,
+  "torch_cuda": "13.2",
+  "packages": {
+   "torch": "2.16.0+cu132",
+   "triton": "3.9.0"
+  },
+  "job": "17673004",
+  "argv": [
+   "/storage/project/ps-simpliearn-0/avijayakumar41/llm_inference_engine_r2/bench/bench_compile.py",
+   "--random-weights"
+  ],
+  "inductor_cache_dir": "/storage/home/hcoda1/6/avijayakumar41/ps-simpliearn-0/.cache/torchinductor",
+  "compiler_config": {
+   "cudagraphs": false,
+   "cudagraph_trees": true,
+   "cudagraph_support_input_mutation": true,
+   "fx_graph_cache": true,
+   "force_disable_caches": false,
+   "inline_inbuilt_nn_modules": true
+  },
+  "gpu": "NVIDIA H200",
+  "gpu_mem_gb": 139.8,
+  "driver": "620.70.10",
+  "clocks": "29.66, 345 MHz, 78.11 W",
+  "weights": "random (seed 0)",
+  "config": {
+   "hidden_size": 2048,
+   "intermediate_size": 8192,
+   "num_hidden_layers": 16,
+   "num_attention_heads": 32,
+   "num_key_value_heads": 8,
+   "head_dim": 64,
+   "vocab_size": 128256,
+   "max_position_embeddings": 131072,
+   "rms_norm_eps": 1e-05,
+   "rope_theta": 500000.0,
+   "initializer_range": 0.02,
+   "tie_word_embeddings": true
+  }
+ },
+ "runs": [
+  {
+   "host": "atl1-1-02-012-2-0.pace.gatech.edu",
+   "time": "2026-12-26T01:35:37",
+   "device": "cuda:0",
+   "commit": "1169c8425228955fb60d3854cf6224852bfe3f13",
+   "dirty": false,
+   "torch_cuda": "13.2",
+   "packages": {
+    "torch": "2.16.0+cu132",
+    "triton": "3.9.0"
+   },
+   "job": "17673004",
+   "argv": [
+    "/storage/project/ps-simpliearn-0/avijayakumar41/llm_inference_engine_r2/bench/bench_compile.py",
+    "--random-weights"
+   ],
+   "inductor_cache_dir": "/storage/home/hcoda1/6/avijayakumar41/ps-simpliearn-0/.cache/torchinductor",
+   "compiler_config": {
+    "cudagraphs": false,
+    "cudagraph_trees": true,
+    "cudagraph_support_input_mutation": true,
+    "fx_graph_cache": true,
+    "force_disable_caches": false,
+    "inline_inbuilt_nn_modules": true
+   },
+   "gpu": "NVIDIA H200",
+   "gpu_mem_gb": 139.8,
+   "driver": "620.70.10",
+   "clocks": "29.66, 345 MHz, 78.11 W",
+   "weights": "random (seed 0)",
+   "config": {
+    "hidden_size": 2048,
+    "intermediate_size": 8192,
+    "num_hidden_layers": 16,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 8,
+    "head_dim": 64,
+    "vocab_size": 128256,
+    "max_position_embeddings": 131072,
+    "rms_norm_eps": 1e-05,
+    "rope_theta": 500000.0,
+    "initializer_range": 0.02,
+    "tie_word_embeddings": true
+   }
+  }
+ ],
+ "rows": [
+  {
+   "L": 16,
+   "mode": "eager",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0108,
+   "first_calls_s": [
+    0.0108,
+    0.0096,
+    0.0096
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.4256,
+     "p10_ms": 9.3388,
+     "p90_ms": 9.4832,
+     "host_launch_ms": 9.3146,
+     "wall_sync_ms": 9.4324,
+     "wall_sync_p10_ms": 9.338,
+     "wall_sync_p90_ms": 9.503
+    },
+    {
+     "median_ms": 9.4395,
+     "p10_ms": 9.3633,
+     "p90_ms": 9.4967,
+     "host_launch_ms": 9.3343,
+     "wall_sync_ms": 9.4507,
+     "wall_sync_p10_ms": 9.3678,
+     "wall_sync_p90_ms": 9.5133
+    },
+    {
+     "median_ms": 9.4181,
+     "p10_ms": 9.3067,
+     "p90_ms": 9.5036,
+     "host_launch_ms": 9.2426,
+     "wall_sync_ms": 9.3589,
+     "wall_sync_p10_ms": 9.2705,
+     "wall_sync_p90_ms": 9.4102
+    }
+   ],
+   "median_ms": 9.4256,
+   "p10_ms": 9.3388,
+   "p90_ms": 9.4967,
+   "host_launch_ms": 9.3146,
+   "wall_sync_ms": 9.4324,
+   "wall_sync_p10_ms": 9.338,
+   "wall_sync_p90_ms": 9.503,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.403,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 891.0,
+    "distinct_kernels": 28,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.9904,
+    "launch_calls_per_step": 891.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3629.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, true, fa",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 5, false, false, 32>(float*, float const*, int, in",
+      16.0
+     ],
+     [
+      "void gemvNSP_kernel<__half, __half, __half, float, 1, 32, 4, 1024, false, cublasGemvParamsEx<int, cublasGemvTensorStride",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      762.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      113.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      611.0
+     ],
+     [
+      "aten::copy_",
+      277.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      161.0
+     ],
+     [
+      "aten::view",
+      161.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::slice",
+      128.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::permute",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::unsqueeze",
+      96.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 16,
+   "mode": "static",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0137,
+   "first_calls_s": [
+    0.0137,
+    0.0122,
+    0.0123
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.009765625,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.1421,
+     "p10_ms": 12.0641,
+     "p90_ms": 12.2014,
+     "host_launch_ms": 12.0345,
+     "wall_sync_ms": 12.1385,
+     "wall_sync_p10_ms": 12.0247,
+     "wall_sync_p90_ms": 12.1903
+    },
+    {
+     "median_ms": 12.0536,
+     "p10_ms": 11.9798,
+     "p90_ms": 12.115,
+     "host_launch_ms": 11.9497,
+     "wall_sync_ms": 12.051,
+     "wall_sync_p10_ms": 11.9525,
+     "wall_sync_p90_ms": 12.1049
+    },
+    {
+     "median_ms": 12.0977,
+     "p10_ms": 11.9795,
+     "p90_ms": 12.8044,
+     "host_launch_ms": 12.3601,
+     "wall_sync_ms": 12.4494,
+     "wall_sync_p10_ms": 12.3063,
+     "wall_sync_p90_ms": 12.6605
+    }
+   ],
+   "median_ms": 12.0977,
+   "p10_ms": 11.9798,
+   "p90_ms": 12.2014,
+   "host_launch_ms": 12.0345,
+   "wall_sync_ms": 12.1385,
+   "wall_sync_p10_ms": 12.0247,
+   "wall_sync_p90_ms": 12.1903,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.01171875,
+   "growth_last_abs_diff": 0.01171875,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.405,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 894.0,
+    "distinct_kernels": 31,
+    "memops_per_step": 19.0,
+    "kernel_busy_ms_per_step": 2.0527,
+    "launch_calls_per_step": 894.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3174.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_put_kernel_impl<at::nat",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "sm80_xmma_gemm_f32f32_f32f32_f32_tn_n_tilesize32x32x8_stage3_warpsize1x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cubla",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda(",
+      16.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::masked",
+      16.0
+     ],
+     [
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 6, false, false, 32>(float*, float const*, int, in",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      2.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::Compar",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      733.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      129.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      32.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      18.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      421.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::copy_",
+      229.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      179.0
+     ],
+     [
+      "aten::view",
+      147.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::permute",
+      129.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::expand",
+      112.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::slice",
+      64.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 16,
+   "mode": "default",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 18.9773,
+   "first_calls_s": [
+    18.9773,
+    0.0036,
+    0.0033
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.011962890625,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 3.2175,
+     "p10_ms": 3.1998,
+     "p90_ms": 3.2363,
+     "host_launch_ms": 3.1055,
+     "wall_sync_ms": 3.2016,
+     "wall_sync_p10_ms": 3.1887,
+     "wall_sync_p90_ms": 3.2185
+    },
+    {
+     "median_ms": 3.1799,
+     "p10_ms": 3.1665,
+     "p90_ms": 3.1979,
+     "host_launch_ms": 3.1078,
+     "wall_sync_ms": 3.2032,
+     "wall_sync_p10_ms": 3.1895,
+     "wall_sync_p90_ms": 3.2217
+    },
+    {
+     "median_ms": 3.1797,
+     "p10_ms": 3.1683,
+     "p90_ms": 3.1988,
+     "host_launch_ms": 3.1043,
+     "wall_sync_ms": 3.2003,
+     "wall_sync_p10_ms": 3.1849,
+     "wall_sync_p90_ms": 3.2168
+    }
+   ],
+   "median_ms": 3.1799,
+   "p10_ms": 3.1683,
+   "p90_ms": 3.1988,
+   "host_launch_ms": 3.1055,
+   "wall_sync_ms": 3.2016,
+   "wall_sync_p10_ms": 3.1887,
+   "wall_sync_p90_ms": 3.2185,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0146484375,
+   "growth_last_abs_diff": 0.0126953125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "pattern_matcher_count": 160,
+    "pattern_matcher_nodes": 240,
+    "fxgraph_cache_miss": 1,
+    "async_compile_cache_miss": 18,
+    "extern_calls": 145,
+    "async_compile_cache_hit": 9,
+    "triton_bundler_save_kernel": 120,
+    "triton_bundler_save_static_autotuner": 1,
+    "benchmarking.InductorBenchmarker.benchmark": 11,
+    "benchmarking.InductorBenchmarker.benchmark_gpu": 11
+   },
+   "peak_mem_gb": 2.432,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 161.0,
+    "distinct_kernels": 9,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.113,
+    "launch_calls_per_step": 290.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 223.0,
+    "top_kernels": [
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      16.0
+     ],
+     [
+      "sm80_xmma_gemm_f32f32_f32f32_f32_tn_n_tilesize32x32x8_stage3_warpsize1x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cubla",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_badd_TNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bx_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cuLaunchKernel",
+      129.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      129.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      32.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::mm",
+      81.0
+     ],
+     [
+      "aten::bmm",
+      32.0
+     ],
+     [
+      "aten::addmm",
+      32.0
+     ],
+     [
+      "aten::squeeze",
+      32.0
+     ],
+     [
+      "aten::as_strided",
+      32.0
+     ],
+     [
+      "aten::empty",
+      2.0
+     ],
+     [
+      "aten::to",
+      2.0
+     ],
+     [
+      "aten::_to_copy",
+      2.0
+     ],
+     [
+      "aten::empty_strided",
+      2.0
+     ],
+     [
+      "aten::copy_",
+      2.0
+     ],
+     [
+      "aten::lift_fresh",
+      2.0
+     ],
+     [
+      "aten::detach_",
+      2.0
+     ]
+    ],
+    "gpu_annotations": [
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_6",
+      31.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_index_put_mul_neg_slice_unsqueeze_view_1",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_mul_neg_slice_unsqueeze_view_2",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_permute_3",
+      16.0
+     ],
+     [
+      "triton_per_fused__softmax__to_copy_bitwise_not_le_masked_fill_mul_prepare_softmax_online_4",
+      16.0
+     ],
+     [
+      "triton_poi_fused_index_put_view_5",
+      16.0
+     ],
+     [
+      "triton_poi_fused_mul_silu_7",
+      16.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_index_mean_mul_pow_sqrt_0",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_8",
+      1.0
+     ]
+    ]
+   }
+  },
+  {
+   "L": 16,
+   "mode": "reduce-overhead",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 15.5342,
+   "first_calls_s": [
+    15.5342,
+    0.0294,
+    0.0021
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.011962890625,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 1.7157,
+     "p10_ms": 1.7085,
+     "p90_ms": 1.7303,
+     "host_launch_ms": 0.431,
+     "wall_sync_ms": 1.7387,
+     "wall_sync_p10_ms": 1.7294,
+     "wall_sync_p90_ms": 1.7556
+    },
+    {
+     "median_ms": 1.7207,
+     "p10_ms": 1.7078,
+     "p90_ms": 1.7342,
+     "host_launch_ms": 0.4289,
+     "wall_sync_ms": 1.7381,
+     "wall_sync_p10_ms": 1.7274,
+     "wall_sync_p90_ms": 1.7532
+    },
+    {
+     "median_ms": 1.7146,
+     "p10_ms": 1.7068,
+     "p90_ms": 1.7299,
+     "host_launch_ms": 0.4306,
+     "wall_sync_ms": 1.7406,
+     "wall_sync_p10_ms": 1.7277,
+     "wall_sync_p90_ms": 1.7533
+    }
+   ],
+   "median_ms": 1.7157,
+   "p10_ms": 1.7078,
+   "p90_ms": 1.7303,
+   "host_launch_ms": 0.4306,
+   "wall_sync_ms": 1.7387,
+   "wall_sync_p10_ms": 1.7277,
+   "wall_sync_p90_ms": 1.7533,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0146484375,
+   "growth_last_abs_diff": 0.0126953125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "pattern_matcher_count": 320,
+    "pattern_matcher_nodes": 480,
+    "fxgraph_cache_miss": 2,
+    "async_compile_cache_miss": 36,
+    "extern_calls": 290,
+    "async_compile_cache_hit": 18,
+    "triton_bundler_save_kernel": 192,
+    "triton_bundler_save_static_autotuner": 2,
+    "benchmarking.InductorBenchmarker.benchmark": 11,
+    "benchmarking.InductorBenchmarker.benchmark_gpu": 11,
+    "cudagraph_recorded_non_static_inputs": 2
+   },
+   "peak_mem_gb": 2.405,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 291.0,
+    "distinct_kernels": 19,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.2933,
+    "launch_calls_per_step": 1.0,
+    "graph_launches_per_step": 1.0,
+    "aten_ops_per_step": 17.0,
+    "top_kernels": [
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_6",
+      31.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_index_put_mul_neg_slice_unsqueeze_view_1",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_mul_neg_slice_unsqueeze_view_2",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_permute_3",
+      16.0
+     ],
+     [
+      "sm80_xmma_gemm_f32f32_f32f32_f32_tn_n_tilesize32x32x8_stage3_warpsize1x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cubla",
+      16.0
+     ],
+     [
+      "triton_per_fused__softmax__to_copy_bitwise_not_le_masked_fill_mul_prepare_softmax_online_4",
+      16.0
+     ],
+     [
+      "triton_poi_fused_index_put_view_5",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_badd_TNT",
+      16.0
+     ],
+     [
+      "triton_poi_fused_mul_silu_7",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bx_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_index_mean_mul_pow_sqrt_0",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_8",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaLaunchKernel",
+      1.0
+     ],
+     [
+      "cudaGraphLaunch",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::empty",
+      2.0
+     ],
+     [
+      "aten::to",
+      2.0
+     ],
+     [
+      "aten::_to_copy",
+      2.0
+     ],
+     [
+      "aten::empty_strided",
+      2.0
+     ],
+     [
+      "aten::copy_",
+      2.0
+     ],
+     [
+      "aten::lift_fresh",
+      2.0
+     ],
+     [
+      "aten::detach_",
+      2.0
+     ],
+     [
+      "aten::_debug_has_internal_overlap",
+      2.0
+     ],
+     [
+      "aten::_foreach_copy_",
+      1.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 16,
+   "mode": "eager_recheck",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0142,
+   "first_calls_s": [
+    0.0142,
+    0.0129,
+    0.0128
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.5078,
+     "p10_ms": 12.4212,
+     "p90_ms": 12.6858,
+     "host_launch_ms": 12.4286,
+     "wall_sync_ms": 12.5464,
+     "wall_sync_p10_ms": 12.4776,
+     "wall_sync_p90_ms": 12.6799
+    },
+    {
+     "median_ms": 12.5002,
+     "p10_ms": 12.4046,
+     "p90_ms": 12.5969,
+     "host_launch_ms": 12.5053,
+     "wall_sync_ms": 12.6236,
+     "wall_sync_p10_ms": 12.5286,
+     "wall_sync_p90_ms": 12.7277
+    },
+    {
+     "median_ms": 12.6528,
+     "p10_ms": 12.5523,
+     "p90_ms": 12.7683,
+     "host_launch_ms": 12.5211,
+     "wall_sync_ms": 12.6386,
+     "wall_sync_p10_ms": 12.5116,
+     "wall_sync_p90_ms": 12.7423
+    }
+   ],
+   "median_ms": 12.5078,
+   "p10_ms": 12.4212,
+   "p90_ms": 12.6858,
+   "host_launch_ms": 12.5053,
+   "wall_sync_ms": 12.6236,
+   "wall_sync_p10_ms": 12.5116,
+   "wall_sync_p90_ms": 12.7277,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.403,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 891.0,
+    "distinct_kernels": 28,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.9909,
+    "launch_calls_per_step": 891.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3629.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, true, fa",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 5, false, false, 32>(float*, float const*, int, in",
+      16.0
+     ],
+     [
+      "void gemvNSP_kernel<__half, __half, __half, float, 1, 32, 4, 1024, false, cublasGemvParamsEx<int, cublasGemvTensorStride",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      762.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      113.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      611.0
+     ],
+     [
+      "aten::copy_",
+      277.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      161.0
+     ],
+     [
+      "aten::view",
+      161.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::slice",
+      128.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::permute",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::unsqueeze",
+      96.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 128,
+   "mode": "eager",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0141,
+   "first_calls_s": [
+    0.0141,
+    0.0128,
+    0.0127
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.726,
+     "p10_ms": 12.5995,
+     "p90_ms": 12.9343,
+     "host_launch_ms": 12.6526,
+     "wall_sync_ms": 12.7675,
+     "wall_sync_p10_ms": 12.6337,
+     "wall_sync_p90_ms": 12.9862
+    },
+    {
+     "median_ms": 12.7702,
+     "p10_ms": 12.6439,
+     "p90_ms": 12.9848,
+     "host_launch_ms": 12.9647,
+     "wall_sync_ms": 13.0781,
+     "wall_sync_p10_ms": 12.6758,
+     "wall_sync_p90_ms": 13.9925
+    },
+    {
+     "median_ms": 12.6677,
+     "p10_ms": 12.5404,
+     "p90_ms": 12.8549,
+     "host_launch_ms": 12.5528,
+     "wall_sync_ms": 12.6705,
+     "wall_sync_p10_ms": 12.5523,
+     "wall_sync_p90_ms": 12.8826
+    }
+   ],
+   "median_ms": 12.726,
+   "p10_ms": 12.5995,
+   "p90_ms": 12.9343,
+   "host_launch_ms": 12.6526,
+   "wall_sync_ms": 12.7675,
+   "wall_sync_p10_ms": 12.6337,
+   "wall_sync_p90_ms": 12.9862,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.41,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 891.0,
+    "distinct_kernels": 28,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 2.0329,
+    "launch_calls_per_step": 891.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3629.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, true, fa",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 8, false, false, 32>(float*, float const*, int, in",
+      16.0
+     ],
+     [
+      "void gemvNSP_kernel<__half, __half, __half, float, 1, 32, 4, 1024, false, cublasGemvParamsEx<int, cublasGemvTensorStride",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      762.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      113.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      611.0
+     ],
+     [
+      "aten::copy_",
+      277.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      161.0
+     ],
+     [
+      "aten::view",
+      161.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::slice",
+      128.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::permute",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::unsqueeze",
+      96.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 128,
+   "mode": "static",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0145,
+   "first_calls_s": [
+    0.0145,
+    0.0129,
+    0.0126
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.01318359375,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.4385,
+     "p10_ms": 12.3198,
+     "p90_ms": 12.6369,
+     "host_launch_ms": 12.3469,
+     "wall_sync_ms": 12.4396,
+     "wall_sync_p10_ms": 12.3457,
+     "wall_sync_p90_ms": 12.5367
+    },
+    {
+     "median_ms": 12.4312,
+     "p10_ms": 12.3265,
+     "p90_ms": 12.5254,
+     "host_launch_ms": 12.3371,
+     "wall_sync_ms": 12.4276,
+     "wall_sync_p10_ms": 12.3409,
+     "wall_sync_p90_ms": 12.524
+    },
+    {
+     "median_ms": 12.4564,
+     "p10_ms": 12.3497,
+     "p90_ms": 12.5602,
+     "host_launch_ms": 12.3575,
+     "wall_sync_ms": 12.4486,
+     "wall_sync_p10_ms": 12.3476,
+     "wall_sync_p90_ms": 12.5446
+    }
+   ],
+   "median_ms": 12.4385,
+   "p10_ms": 12.3265,
+   "p90_ms": 12.5602,
+   "host_launch_ms": 12.3469,
+   "wall_sync_ms": 12.4396,
+   "wall_sync_p10_ms": 12.3457,
+   "wall_sync_p90_ms": 12.5367,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.013671875,
+   "growth_last_abs_diff": 0.0126953125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.414,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 894.0,
+    "distinct_kernels": 31,
+    "memops_per_step": 19.0,
+    "kernel_busy_ms_per_step": 2.0533,
+    "launch_calls_per_step": 894.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3174.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_put_kernel_impl<at::nat",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "sm80_xmma_gemm_f32f32_f32f32_f32_tn_n_tilesize32x32x8_stage3_warpsize1x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cubla",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda(",
+      16.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::masked",
+      16.0
+     ],
+     [
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 8, false, false, 32>(float*, float const*, int, in",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      2.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::Compar",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      733.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      129.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      32.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      18.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      421.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::copy_",
+      229.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      179.0
+     ],
+     [
+      "aten::view",
+      147.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::permute",
+      129.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::expand",
+      112.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::slice",
+      64.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 128,
+   "mode": "default",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 12.4351,
+   "first_calls_s": [
+    12.4351,
+    0.0041,
+    0.0042
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.0146484375,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 3.6716,
+     "p10_ms": 3.568,
+     "p90_ms": 3.804,
+     "host_launch_ms": 3.5803,
+     "wall_sync_ms": 3.66,
+     "wall_sync_p10_ms": 3.5845,
+     "wall_sync_p90_ms": 3.8766
+    },
+    {
+     "median_ms": 3.6141,
+     "p10_ms": 3.5469,
+     "p90_ms": 3.702,
+     "host_launch_ms": 3.5721,
+     "wall_sync_ms": 3.6523,
+     "wall_sync_p10_ms": 3.5705,
+     "wall_sync_p90_ms": 3.7065
+    },
+    {
+     "median_ms": 3.565,
+     "p10_ms": 3.5229,
+     "p90_ms": 3.6641,
+     "host_launch_ms": 3.5285,
+     "wall_sync_ms": 3.6113,
+     "wall_sync_p10_ms": 3.5714,
+     "wall_sync_p90_ms": 3.6732
+    }
+   ],
+   "median_ms": 3.6141,
+   "p10_ms": 3.5469,
+   "p90_ms": 3.702,
+   "host_launch_ms": 3.5721,
+   "wall_sync_ms": 3.6523,
+   "wall_sync_p10_ms": 3.5714,
+   "wall_sync_p90_ms": 3.7065,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.015625,
+   "growth_last_abs_diff": 0.01416015625,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "pattern_matcher_count": 480,
+    "pattern_matcher_nodes": 720,
+    "fxgraph_cache_miss": 3,
+    "async_compile_cache_miss": 54,
+    "extern_calls": 435,
+    "async_compile_cache_hit": 27,
+    "triton_bundler_save_kernel": 288,
+    "triton_bundler_save_static_autotuner": 3,
+    "benchmarking.InductorBenchmarker.benchmark": 17,
+    "benchmarking.InductorBenchmarker.benchmark_gpu": 17,
+    "cudagraph_recorded_non_static_inputs": 2
+   },
+   "peak_mem_gb": 2.441,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 161.0,
+    "distinct_kernels": 9,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.1197,
+    "launch_calls_per_step": 290.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 223.0,
+    "top_kernels": [
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      16.0
+     ],
+     [
+      "sm80_xmma_gemm_f32f32_f32f32_f32_tn_n_tilesize32x32x8_stage3_warpsize1x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cubla",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_badd_TNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bx_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cuLaunchKernel",
+      129.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      129.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      32.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::mm",
+      81.0
+     ],
+     [
+      "aten::bmm",
+      32.0
+     ],
+     [
+      "aten::addmm",
+      32.0
+     ],
+     [
+      "aten::squeeze",
+      32.0
+     ],
+     [
+      "aten::as_strided",
+      32.0
+     ],
+     [
+      "aten::empty",
+      2.0
+     ],
+     [
+      "aten::to",
+      2.0
+     ],
+     [
+      "aten::_to_copy",
+      2.0
+     ],
+     [
+      "aten::empty_strided",
+      2.0
+     ],
+     [
+      "aten::copy_",
+      2.0
+     ],
+     [
+      "aten::lift_fresh",
+      2.0
+     ],
+     [
+      "aten::detach_",
+      2.0
+     ]
+    ],
+    "gpu_annotations": [
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_6",
+      31.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_index_put_mul_neg_slice_unsqueeze_view_1",
+      16.0
+     ],
+     [
+      "triton_poi_fused_index_put_view_2",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_mul_neg_slice_unsqueeze_view_3",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_permute_4",
+      16.0
+     ],
+     [
+      "triton_per_fused__softmax__to_copy_bitwise_not_le_masked_fill_mul_prepare_softmax_online_5",
+      16.0
+     ],
+     [
+      "triton_poi_fused_mul_silu_7",
+      16.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_index_mean_mul_pow_sqrt_0",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_8",
+      1.0
+     ]
+    ]
+   }
+  },
+  {
+   "L": 128,
+   "mode": "reduce-overhead",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 12.4036,
+   "first_calls_s": [
+    12.4036,
+    0.0158,
+    0.0023
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.0146484375,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 1.7575,
+     "p10_ms": 1.7273,
+     "p90_ms": 1.8003,
+     "host_launch_ms": 0.4765,
+     "wall_sync_ms": 1.7898,
+     "wall_sync_p10_ms": 1.7448,
+     "wall_sync_p90_ms": 1.8149
+    },
+    {
+     "median_ms": 1.7616,
+     "p10_ms": 1.7284,
+     "p90_ms": 1.8133,
+     "host_launch_ms": 0.4808,
+     "wall_sync_ms": 1.7952,
+     "wall_sync_p10_ms": 1.7512,
+     "wall_sync_p90_ms": 1.8449
+    },
+    {
+     "median_ms": 1.7525,
+     "p10_ms": 1.7285,
+     "p90_ms": 1.8026,
+     "host_launch_ms": 0.4766,
+     "wall_sync_ms": 1.7907,
+     "wall_sync_p10_ms": 1.7431,
+     "wall_sync_p90_ms": 1.8201
+    }
+   ],
+   "median_ms": 1.7575,
+   "p10_ms": 1.7284,
+   "p90_ms": 1.8026,
+   "host_launch_ms": 0.4766,
+   "wall_sync_ms": 1.7907,
+   "wall_sync_p10_ms": 1.7448,
+   "wall_sync_p90_ms": 1.8201,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.015625,
+   "growth_last_abs_diff": 0.01416015625,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "pattern_matcher_count": 640,
+    "pattern_matcher_nodes": 960,
+    "fxgraph_cache_miss": 4,
+    "async_compile_cache_miss": 72,
+    "extern_calls": 580,
+    "async_compile_cache_hit": 36,
+    "triton_bundler_save_kernel": 360,
+    "triton_bundler_save_static_autotuner": 4,
+    "benchmarking.InductorBenchmarker.benchmark": 17,
+    "benchmarking.InductorBenchmarker.benchmark_gpu": 17,
+    "cudagraph_recorded_non_static_inputs": 4
+   },
+   "peak_mem_gb": 2.414,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 291.0,
+    "distinct_kernels": 19,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.3014,
+    "launch_calls_per_step": 1.0,
+    "graph_launches_per_step": 1.0,
+    "aten_ops_per_step": 17.0,
+    "top_kernels": [
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_6",
+      31.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_index_put_mul_neg_slice_unsqueeze_view_1",
+      16.0
+     ],
+     [
+      "triton_poi_fused_index_put_view_2",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_mul_neg_slice_unsqueeze_view_3",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_permute_4",
+      16.0
+     ],
+     [
+      "sm80_xmma_gemm_f32f32_f32f32_f32_tn_n_tilesize32x32x8_stage3_warpsize1x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cubla",
+      16.0
+     ],
+     [
+      "triton_per_fused__softmax__to_copy_bitwise_not_le_masked_fill_mul_prepare_softmax_online_5",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_badd_TNT",
+      16.0
+     ],
+     [
+      "triton_poi_fused_mul_silu_7",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bx_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_index_mean_mul_pow_sqrt_0",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_8",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaLaunchKernel",
+      1.0
+     ],
+     [
+      "cudaGraphLaunch",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::empty",
+      2.0
+     ],
+     [
+      "aten::to",
+      2.0
+     ],
+     [
+      "aten::_to_copy",
+      2.0
+     ],
+     [
+      "aten::empty_strided",
+      2.0
+     ],
+     [
+      "aten::copy_",
+      2.0
+     ],
+     [
+      "aten::lift_fresh",
+      2.0
+     ],
+     [
+      "aten::detach_",
+      2.0
+     ],
+     [
+      "aten::_debug_has_internal_overlap",
+      2.0
+     ],
+     [
+      "aten::_foreach_copy_",
+      1.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 128,
+   "mode": "eager_recheck",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0151,
+   "first_calls_s": [
+    0.0151,
+    0.0131,
+    0.013
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.7088,
+     "p10_ms": 12.5972,
+     "p90_ms": 12.9014,
+     "host_launch_ms": 12.5211,
+     "wall_sync_ms": 12.6341,
+     "wall_sync_p10_ms": 12.5321,
+     "wall_sync_p90_ms": 12.8262
+    },
+    {
+     "median_ms": 12.6322,
+     "p10_ms": 12.5156,
+     "p90_ms": 12.8273,
+     "host_launch_ms": 12.4914,
+     "wall_sync_ms": 12.6058,
+     "wall_sync_p10_ms": 12.4947,
+     "wall_sync_p90_ms": 12.8089
+    },
+    {
+     "median_ms": 12.6112,
+     "p10_ms": 12.5077,
+     "p90_ms": 12.7819,
+     "host_launch_ms": 12.4677,
+     "wall_sync_ms": 12.5841,
+     "wall_sync_p10_ms": 12.4896,
+     "wall_sync_p90_ms": 12.7937
+    }
+   ],
+   "median_ms": 12.6322,
+   "p10_ms": 12.5156,
+   "p90_ms": 12.8273,
+   "host_launch_ms": 12.4914,
+   "wall_sync_ms": 12.6058,
+   "wall_sync_p10_ms": 12.4947,
+   "wall_sync_p90_ms": 12.8089,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.41,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 891.0,
+    "distinct_kernels": 28,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 2.0307,
+    "launch_calls_per_step": 891.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3629.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, true, fa",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 8, false, false, 32>(float*, float const*, int, in",
+      16.0
+     ],
+     [
+      "void gemvNSP_kernel<__half, __half, __half, float, 1, 32, 4, 1024, false, cublasGemvParamsEx<int, cublasGemvTensorStride",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      762.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      113.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      611.0
+     ],
+     [
+      "aten::copy_",
+      277.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      161.0
+     ],
+     [
+      "aten::view",
+      161.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::slice",
+      128.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::permute",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::unsqueeze",
+      96.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 512,
+   "mode": "eager",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0145,
+   "first_calls_s": [
+    0.0145,
+    0.0129,
+    0.0128
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.8332,
+     "p10_ms": 12.7176,
+     "p90_ms": 12.9834,
+     "host_launch_ms": 12.6546,
+     "wall_sync_ms": 12.7679,
+     "wall_sync_p10_ms": 12.6786,
+     "wall_sync_p90_ms": 12.9665
+    },
+    {
+     "median_ms": 12.8285,
+     "p10_ms": 12.7123,
+     "p90_ms": 13.0942,
+     "host_launch_ms": 12.6609,
+     "wall_sync_ms": 12.7737,
+     "wall_sync_p10_ms": 12.6895,
+     "wall_sync_p90_ms": 12.9433
+    },
+    {
+     "median_ms": 12.7698,
+     "p10_ms": 12.6565,
+     "p90_ms": 13.0873,
+     "host_launch_ms": 12.6616,
+     "wall_sync_ms": 12.7761,
+     "wall_sync_p10_ms": 12.6513,
+     "wall_sync_p90_ms": 12.9109
+    }
+   ],
+   "median_ms": 12.8285,
+   "p10_ms": 12.7123,
+   "p90_ms": 13.0873,
+   "host_launch_ms": 12.6609,
+   "wall_sync_ms": 12.7737,
+   "wall_sync_p10_ms": 12.6786,
+   "wall_sync_p90_ms": 12.9433,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.426,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 891.0,
+    "distinct_kernels": 28,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 2.1804,
+    "launch_calls_per_step": 891.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3629.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, true, fa",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 10, false, false, 32>(float*, float const*, int, i",
+      16.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, false",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      762.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      113.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      611.0
+     ],
+     [
+      "aten::copy_",
+      277.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      161.0
+     ],
+     [
+      "aten::view",
+      161.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::slice",
+      128.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::permute",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::unsqueeze",
+      96.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 512,
+   "mode": "static",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0146,
+   "first_calls_s": [
+    0.0146,
+    0.0131,
+    0.0129
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.01220703125,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.7806,
+     "p10_ms": 12.618,
+     "p90_ms": 13.0361,
+     "host_launch_ms": 12.6646,
+     "wall_sync_ms": 12.7546,
+     "wall_sync_p10_ms": 12.6487,
+     "wall_sync_p90_ms": 12.8894
+    },
+    {
+     "median_ms": 12.7496,
+     "p10_ms": 12.6208,
+     "p90_ms": 12.9225,
+     "host_launch_ms": 12.6471,
+     "wall_sync_ms": 12.7372,
+     "wall_sync_p10_ms": 12.617,
+     "wall_sync_p90_ms": 12.872
+    },
+    {
+     "median_ms": 12.7481,
+     "p10_ms": 12.596,
+     "p90_ms": 12.9059,
+     "host_launch_ms": 12.5862,
+     "wall_sync_ms": 12.6757,
+     "wall_sync_p10_ms": 12.5525,
+     "wall_sync_p90_ms": 12.789
+    }
+   ],
+   "median_ms": 12.7496,
+   "p10_ms": 12.618,
+   "p90_ms": 12.9225,
+   "host_launch_ms": 12.6471,
+   "wall_sync_ms": 12.7372,
+   "wall_sync_p10_ms": 12.617,
+   "wall_sync_p90_ms": 12.872,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.013671875,
+   "growth_last_abs_diff": 0.0126953125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.438,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 894.0,
+    "distinct_kernels": 31,
+    "memops_per_step": 19.0,
+    "kernel_busy_ms_per_step": 2.112,
+    "launch_calls_per_step": 894.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3174.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_put_kernel_impl<at::nat",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "sm80_xmma_gemm_f32f32_f32f32_f32_tn_n_tilesize32x32x8_stage3_warpsize1x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cubla",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda(",
+      16.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::masked",
+      16.0
+     ],
+     [
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 10, false, false, 32>(float*, float const*, int, i",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      2.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::Compar",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      733.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      129.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      32.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      18.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      421.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::copy_",
+      229.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      179.0
+     ],
+     [
+      "aten::view",
+      147.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::permute",
+      129.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::expand",
+      112.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::slice",
+      64.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 512,
+   "mode": "default",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 12.4951,
+   "first_calls_s": [
+    12.4951,
+    0.0042,
+    0.0039
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.0146484375,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 3.5907,
+     "p10_ms": 3.5586,
+     "p90_ms": 3.6701,
+     "host_launch_ms": 3.5096,
+     "wall_sync_ms": 3.6012,
+     "wall_sync_p10_ms": 3.5703,
+     "wall_sync_p90_ms": 3.671
+    },
+    {
+     "median_ms": 3.5724,
+     "p10_ms": 3.5345,
+     "p90_ms": 3.6746,
+     "host_launch_ms": 3.562,
+     "wall_sync_ms": 3.6384,
+     "wall_sync_p10_ms": 3.5661,
+     "wall_sync_p90_ms": 3.6947
+    },
+    {
+     "median_ms": 3.5744,
+     "p10_ms": 3.536,
+     "p90_ms": 3.6531,
+     "host_launch_ms": 3.5304,
+     "wall_sync_ms": 3.612,
+     "wall_sync_p10_ms": 3.5666,
+     "wall_sync_p90_ms": 3.6651
+    }
+   ],
+   "median_ms": 3.5744,
+   "p10_ms": 3.536,
+   "p90_ms": 3.6701,
+   "host_launch_ms": 3.5304,
+   "wall_sync_ms": 3.612,
+   "wall_sync_p10_ms": 3.5666,
+   "wall_sync_p90_ms": 3.671,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0185546875,
+   "growth_last_abs_diff": 0.015625,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "pattern_matcher_count": 800,
+    "pattern_matcher_nodes": 1200,
+    "fxgraph_cache_miss": 5,
+    "async_compile_cache_miss": 90,
+    "extern_calls": 725,
+    "async_compile_cache_hit": 45,
+    "triton_bundler_save_kernel": 456,
+    "triton_bundler_save_static_autotuner": 5,
+    "benchmarking.InductorBenchmarker.benchmark": 23,
+    "benchmarking.InductorBenchmarker.benchmark_gpu": 23,
+    "cudagraph_recorded_non_static_inputs": 4
+   },
+   "peak_mem_gb": 2.465,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 161.0,
+    "distinct_kernels": 9,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.1346,
+    "launch_calls_per_step": 290.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 223.0,
+    "top_kernels": [
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      16.0
+     ],
+     [
+      "sm80_xmma_gemm_f32f32_f32f32_f32_tn_n_tilesize32x32x8_stage3_warpsize1x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cubla",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_badd_TNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bx_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cuLaunchKernel",
+      129.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      129.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      32.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::mm",
+      81.0
+     ],
+     [
+      "aten::bmm",
+      32.0
+     ],
+     [
+      "aten::addmm",
+      32.0
+     ],
+     [
+      "aten::squeeze",
+      32.0
+     ],
+     [
+      "aten::as_strided",
+      32.0
+     ],
+     [
+      "aten::empty",
+      2.0
+     ],
+     [
+      "aten::to",
+      2.0
+     ],
+     [
+      "aten::_to_copy",
+      2.0
+     ],
+     [
+      "aten::empty_strided",
+      2.0
+     ],
+     [
+      "aten::copy_",
+      2.0
+     ],
+     [
+      "aten::lift_fresh",
+      2.0
+     ],
+     [
+      "aten::detach_",
+      2.0
+     ]
+    ],
+    "gpu_annotations": [
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_6",
+      31.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_index_put_mul_neg_slice_unsqueeze_view_1",
+      16.0
+     ],
+     [
+      "triton_poi_fused_index_put_view_2",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_mul_neg_slice_unsqueeze_view_3",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_permute_4",
+      16.0
+     ],
+     [
+      "triton_per_fused__softmax__to_copy_bitwise_not_le_masked_fill_mul_prepare_softmax_online_5",
+      16.0
+     ],
+     [
+      "triton_poi_fused_mul_silu_7",
+      16.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_index_mean_mul_pow_sqrt_0",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_8",
+      1.0
+     ]
+    ]
+   }
+  },
+  {
+   "L": 512,
+   "mode": "reduce-overhead",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 12.4626,
+   "first_calls_s": [
+    12.4626,
+    0.0154,
+    0.0023
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.0146484375,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 1.7936,
+     "p10_ms": 1.7511,
+     "p90_ms": 1.8287,
+     "host_launch_ms": 0.4646,
+     "wall_sync_ms": 1.7971,
+     "wall_sync_p10_ms": 1.771,
+     "wall_sync_p90_ms": 1.8399
+    },
+    {
+     "median_ms": 1.7723,
+     "p10_ms": 1.7461,
+     "p90_ms": 1.8075,
+     "host_launch_ms": 0.4635,
+     "wall_sync_ms": 1.797,
+     "wall_sync_p10_ms": 1.7726,
+     "wall_sync_p90_ms": 1.8343
+    },
+    {
+     "median_ms": 1.7829,
+     "p10_ms": 1.7497,
+     "p90_ms": 1.8272,
+     "host_launch_ms": 0.4427,
+     "wall_sync_ms": 1.776,
+     "wall_sync_p10_ms": 1.7564,
+     "wall_sync_p90_ms": 1.8243
+    }
+   ],
+   "median_ms": 1.7829,
+   "p10_ms": 1.7497,
+   "p90_ms": 1.8272,
+   "host_launch_ms": 0.4635,
+   "wall_sync_ms": 1.797,
+   "wall_sync_p10_ms": 1.771,
+   "wall_sync_p90_ms": 1.8343,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0185546875,
+   "growth_last_abs_diff": 0.015625,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "pattern_matcher_count": 960,
+    "pattern_matcher_nodes": 1440,
+    "fxgraph_cache_miss": 6,
+    "async_compile_cache_miss": 108,
+    "extern_calls": 870,
+    "async_compile_cache_hit": 54,
+    "triton_bundler_save_kernel": 528,
+    "triton_bundler_save_static_autotuner": 6,
+    "benchmarking.InductorBenchmarker.benchmark": 23,
+    "benchmarking.InductorBenchmarker.benchmark_gpu": 23,
+    "cudagraph_recorded_non_static_inputs": 6
+   },
+   "peak_mem_gb": 2.437,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 291.0,
+    "distinct_kernels": 19,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.3244,
+    "launch_calls_per_step": 1.0,
+    "graph_launches_per_step": 1.0,
+    "aten_ops_per_step": 17.0,
+    "top_kernels": [
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_6",
+      31.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_index_put_mul_neg_slice_unsqueeze_view_1",
+      16.0
+     ],
+     [
+      "triton_poi_fused_index_put_view_2",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_mul_neg_slice_unsqueeze_view_3",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_permute_4",
+      16.0
+     ],
+     [
+      "sm80_xmma_gemm_f32f32_f32f32_f32_tn_n_tilesize32x32x8_stage3_warpsize1x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cubla",
+      16.0
+     ],
+     [
+      "triton_per_fused__softmax__to_copy_bitwise_not_le_masked_fill_mul_prepare_softmax_online_5",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_badd_TNT",
+      16.0
+     ],
+     [
+      "triton_poi_fused_mul_silu_7",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bx_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_index_mean_mul_pow_sqrt_0",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_8",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaLaunchKernel",
+      1.0
+     ],
+     [
+      "cudaGraphLaunch",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::empty",
+      2.0
+     ],
+     [
+      "aten::to",
+      2.0
+     ],
+     [
+      "aten::_to_copy",
+      2.0
+     ],
+     [
+      "aten::empty_strided",
+      2.0
+     ],
+     [
+      "aten::copy_",
+      2.0
+     ],
+     [
+      "aten::lift_fresh",
+      2.0
+     ],
+     [
+      "aten::detach_",
+      2.0
+     ],
+     [
+      "aten::_debug_has_internal_overlap",
+      2.0
+     ],
+     [
+      "aten::_foreach_copy_",
+      1.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 512,
+   "mode": "eager_recheck",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.015,
+   "first_calls_s": [
+    0.015,
+    0.013,
+    0.0129
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.7448,
+     "p10_ms": 12.6319,
+     "p90_ms": 12.8877,
+     "host_launch_ms": 12.5976,
+     "wall_sync_ms": 12.7087,
+     "wall_sync_p10_ms": 12.5943,
+     "wall_sync_p90_ms": 12.8227
+    },
+    {
+     "median_ms": 12.7173,
+     "p10_ms": 12.6081,
+     "p90_ms": 12.9572,
+     "host_launch_ms": 12.5696,
+     "wall_sync_ms": 12.6829,
+     "wall_sync_p10_ms": 12.5653,
+     "wall_sync_p90_ms": 12.8593
+    },
+    {
+     "median_ms": 12.7123,
+     "p10_ms": 12.5514,
+     "p90_ms": 12.9777,
+     "host_launch_ms": 12.5682,
+     "wall_sync_ms": 12.682,
+     "wall_sync_p10_ms": 12.5727,
+     "wall_sync_p90_ms": 12.8439
+    }
+   ],
+   "median_ms": 12.7173,
+   "p10_ms": 12.6081,
+   "p90_ms": 12.9572,
+   "host_launch_ms": 12.5696,
+   "wall_sync_ms": 12.6829,
+   "wall_sync_p10_ms": 12.5727,
+   "wall_sync_p90_ms": 12.8439,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.426,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 891.0,
+    "distinct_kernels": 28,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 2.1809,
+    "launch_calls_per_step": 891.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3629.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, true, fa",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void (anonymous namespace)::softmax_warp_forward<float, float, float, 10, false, false, 32>(float*, float const*, int, i",
+      16.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, false",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      762.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      113.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      611.0
+     ],
+     [
+      "aten::copy_",
+      277.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      161.0
+     ],
+     [
+      "aten::view",
+      161.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::slice",
+      128.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::permute",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::unsqueeze",
+      96.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "eager",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0149,
+   "first_calls_s": [
+    0.0149,
+    0.0129,
+    0.0128
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.8633,
+     "p10_ms": 12.7493,
+     "p90_ms": 13.0574,
+     "host_launch_ms": 12.7218,
+     "wall_sync_ms": 12.8378,
+     "wall_sync_p10_ms": 12.711,
+     "wall_sync_p90_ms": 13.0145
+    },
+    {
+     "median_ms": 12.6931,
+     "p10_ms": 12.5691,
+     "p90_ms": 12.8576,
+     "host_launch_ms": 12.5794,
+     "wall_sync_ms": 12.6958,
+     "wall_sync_p10_ms": 12.5875,
+     "wall_sync_p90_ms": 12.8032
+    },
+    {
+     "median_ms": 12.6632,
+     "p10_ms": 12.5537,
+     "p90_ms": 12.8995,
+     "host_launch_ms": 12.5433,
+     "wall_sync_ms": 12.6582,
+     "wall_sync_p10_ms": 12.5624,
+     "wall_sync_p90_ms": 12.7487
+    }
+   ],
+   "median_ms": 12.6931,
+   "p10_ms": 12.5691,
+   "p90_ms": 12.8995,
+   "host_launch_ms": 12.5794,
+   "wall_sync_ms": 12.6958,
+   "wall_sync_p10_ms": 12.5875,
+   "wall_sync_p90_ms": 12.8032,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.499,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 891.0,
+    "distinct_kernels": 28,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 2.4524,
+    "launch_calls_per_step": 891.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3629.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::(anonymous namespace)::maybe_strided_chunk_copy(at::TensorIterat",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, true, fa",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::cunn_SoftMaxForwardReg<float, float, float, at::native::(anonymous namespace)::S",
+      16.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, false",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      762.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      113.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      611.0
+     ],
+     [
+      "aten::copy_",
+      277.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      161.0
+     ],
+     [
+      "aten::view",
+      161.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::slice",
+      128.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::permute",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::unsqueeze",
+      96.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "static",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0141,
+   "first_calls_s": [
+    0.0141,
+    0.0127,
+    0.0124
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.01220703125,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.2608,
+     "p10_ms": 12.1469,
+     "p90_ms": 12.5147,
+     "host_launch_ms": 12.1015,
+     "wall_sync_ms": 12.1907,
+     "wall_sync_p10_ms": 12.0935,
+     "wall_sync_p90_ms": 12.2785
+    },
+    {
+     "median_ms": 12.2093,
+     "p10_ms": 12.0643,
+     "p90_ms": 12.3506,
+     "host_launch_ms": 12.0878,
+     "wall_sync_ms": 12.1802,
+     "wall_sync_p10_ms": 12.0418,
+     "wall_sync_p90_ms": 12.307
+    },
+    {
+     "median_ms": 12.2216,
+     "p10_ms": 12.1022,
+     "p90_ms": 12.3408,
+     "host_launch_ms": 12.0748,
+     "wall_sync_ms": 12.167,
+     "wall_sync_p10_ms": 12.057,
+     "wall_sync_p90_ms": 12.2867
+    }
+   ],
+   "median_ms": 12.2216,
+   "p10_ms": 12.1022,
+   "p90_ms": 12.3506,
+   "host_launch_ms": 12.0878,
+   "wall_sync_ms": 12.1802,
+   "wall_sync_p10_ms": 12.057,
+   "wall_sync_p90_ms": 12.2867,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.01416015625,
+   "growth_last_abs_diff": 0.012939453125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.536,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 894.0,
+    "distinct_kernels": 31,
+    "memops_per_step": 19.0,
+    "kernel_busy_ms_per_step": 2.2251,
+    "launch_calls_per_step": 894.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3174.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_put_kernel_impl<at::nat",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "void gemmSN_TN_kernel<float, 128, 16, 2, 4, 4, 4, true, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStr",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda(",
+      16.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::masked",
+      16.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::cunn_SoftMaxForwardReg<float, float, float, at::native::(anonymous namespace)::S",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      2.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::Compar",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      749.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      129.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      18.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      421.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::copy_",
+      229.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      179.0
+     ],
+     [
+      "aten::view",
+      147.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::permute",
+      129.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::expand",
+      112.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::slice",
+      64.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "default",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 12.6613,
+   "first_calls_s": [
+    12.6613,
+    0.004,
+    0.0037
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.01416015625,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 3.5346,
+     "p10_ms": 3.4825,
+     "p90_ms": 3.679,
+     "host_launch_ms": 3.4709,
+     "wall_sync_ms": 3.5559,
+     "wall_sync_p10_ms": 3.5186,
+     "wall_sync_p90_ms": 3.6297
+    },
+    {
+     "median_ms": 3.5637,
+     "p10_ms": 3.5164,
+     "p90_ms": 3.6092,
+     "host_launch_ms": 3.504,
+     "wall_sync_ms": 3.5808,
+     "wall_sync_p10_ms": 3.5159,
+     "wall_sync_p90_ms": 3.6991
+    },
+    {
+     "median_ms": 3.5473,
+     "p10_ms": 3.4915,
+     "p90_ms": 3.6536,
+     "host_launch_ms": 3.5159,
+     "wall_sync_ms": 3.5955,
+     "wall_sync_p10_ms": 3.54,
+     "wall_sync_p90_ms": 3.6826
+    }
+   ],
+   "median_ms": 3.5473,
+   "p10_ms": 3.4915,
+   "p90_ms": 3.6536,
+   "host_launch_ms": 3.504,
+   "wall_sync_ms": 3.5808,
+   "wall_sync_p10_ms": 3.5186,
+   "wall_sync_p90_ms": 3.6826,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0185546875,
+   "growth_last_abs_diff": 0.015380859375,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "pattern_matcher_count": 1120,
+    "pattern_matcher_nodes": 1680,
+    "fxgraph_cache_miss": 7,
+    "async_compile_cache_miss": 126,
+    "extern_calls": 1015,
+    "async_compile_cache_hit": 63,
+    "triton_bundler_save_kernel": 632,
+    "triton_bundler_save_static_autotuner": 7,
+    "benchmarking.InductorBenchmarker.benchmark": 31,
+    "benchmarking.InductorBenchmarker.benchmark_gpu": 31,
+    "cudagraph_recorded_non_static_inputs": 6
+   },
+   "peak_mem_gb": 2.563,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 161.0,
+    "distinct_kernels": 9,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.2311,
+    "launch_calls_per_step": 290.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 223.0,
+    "top_kernels": [
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      16.0
+     ],
+     [
+      "void gemmSN_TN_kernel<float, 128, 16, 2, 4, 4, 4, true, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStr",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_badd_TNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bx_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cuLaunchKernel",
+      129.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      129.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernel",
+      16.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::mm",
+      81.0
+     ],
+     [
+      "aten::bmm",
+      32.0
+     ],
+     [
+      "aten::addmm",
+      32.0
+     ],
+     [
+      "aten::squeeze",
+      32.0
+     ],
+     [
+      "aten::as_strided",
+      32.0
+     ],
+     [
+      "aten::empty",
+      2.0
+     ],
+     [
+      "aten::to",
+      2.0
+     ],
+     [
+      "aten::_to_copy",
+      2.0
+     ],
+     [
+      "aten::empty_strided",
+      2.0
+     ],
+     [
+      "aten::copy_",
+      2.0
+     ],
+     [
+      "aten::lift_fresh",
+      2.0
+     ],
+     [
+      "aten::detach_",
+      2.0
+     ]
+    ],
+    "gpu_annotations": [
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_6",
+      31.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_index_put_mul_neg_slice_unsqueeze_view_1",
+      16.0
+     ],
+     [
+      "triton_poi_fused_index_put_view_2",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_mul_neg_slice_unsqueeze_view_3",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_permute_4",
+      16.0
+     ],
+     [
+      "triton_red_fused__softmax__to_copy_bitwise_not_le_masked_fill_mul_prepare_softmax_online_5",
+      16.0
+     ],
+     [
+      "triton_poi_fused_mul_silu_7",
+      16.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_index_mean_mul_pow_sqrt_0",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_8",
+      1.0
+     ]
+    ]
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "reduce-overhead",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 12.5521,
+   "first_calls_s": [
+    12.5521,
+    0.0231,
+    0.0024
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.01416015625,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 1.913,
+     "p10_ms": 1.8891,
+     "p90_ms": 2.0126,
+     "host_launch_ms": 0.5054,
+     "wall_sync_ms": 1.9728,
+     "wall_sync_p10_ms": 1.9134,
+     "wall_sync_p90_ms": 2.0201
+    },
+    {
+     "median_ms": 1.9409,
+     "p10_ms": 1.8938,
+     "p90_ms": 2.0121,
+     "host_launch_ms": 0.458,
+     "wall_sync_ms": 1.9286,
+     "wall_sync_p10_ms": 1.894,
+     "wall_sync_p90_ms": 1.9941
+    },
+    {
+     "median_ms": 1.9089,
+     "p10_ms": 1.8799,
+     "p90_ms": 2.0129,
+     "host_launch_ms": 0.4441,
+     "wall_sync_ms": 1.9096,
+     "wall_sync_p10_ms": 1.8903,
+     "wall_sync_p90_ms": 1.9827
+    }
+   ],
+   "median_ms": 1.913,
+   "p10_ms": 1.8891,
+   "p90_ms": 2.0126,
+   "host_launch_ms": 0.458,
+   "wall_sync_ms": 1.9286,
+   "wall_sync_p10_ms": 1.894,
+   "wall_sync_p90_ms": 1.9941,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0185546875,
+   "growth_last_abs_diff": 0.015380859375,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "pattern_matcher_count": 1280,
+    "pattern_matcher_nodes": 1920,
+    "fxgraph_cache_miss": 8,
+    "async_compile_cache_miss": 144,
+    "extern_calls": 1160,
+    "async_compile_cache_hit": 72,
+    "triton_bundler_save_kernel": 704,
+    "triton_bundler_save_static_autotuner": 8,
+    "benchmarking.InductorBenchmarker.benchmark": 31,
+    "benchmarking.InductorBenchmarker.benchmark_gpu": 31,
+    "cudagraph_recorded_non_static_inputs": 8
+   },
+   "peak_mem_gb": 2.536,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 291.0,
+    "distinct_kernels": 19,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 1.4612,
+    "launch_calls_per_step": 1.0,
+    "graph_launches_per_step": 1.0,
+    "aten_ops_per_step": 17.0,
+    "top_kernels": [
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_6",
+      31.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_index_put_mul_neg_slice_unsqueeze_view_1",
+      16.0
+     ],
+     [
+      "triton_poi_fused_index_put_view_2",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_add_cat_index_mul_neg_slice_unsqueeze_view_3",
+      16.0
+     ],
+     [
+      "triton_poi_fused__to_copy_permute_4",
+      16.0
+     ],
+     [
+      "void gemmSN_TN_kernel<float, 128, 16, 2, 4, 4, 4, true, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStr",
+      16.0
+     ],
+     [
+      "triton_red_fused__softmax__to_copy_bitwise_not_le_masked_fill_mul_prepare_softmax_online_5",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_1x1_h_bz_NNT",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_badd_TNT",
+      16.0
+     ],
+     [
+      "triton_poi_fused_mul_silu_7",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bx_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_index_mean_mul_pow_sqrt_0",
+      1.0
+     ],
+     [
+      "triton_red_fused__to_copy_add_div_mean_mul_pow_sqrt_8",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaLaunchKernel",
+      1.0
+     ],
+     [
+      "cudaGraphLaunch",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::empty",
+      2.0
+     ],
+     [
+      "aten::to",
+      2.0
+     ],
+     [
+      "aten::_to_copy",
+      2.0
+     ],
+     [
+      "aten::empty_strided",
+      2.0
+     ],
+     [
+      "aten::copy_",
+      2.0
+     ],
+     [
+      "aten::lift_fresh",
+      2.0
+     ],
+     [
+      "aten::detach_",
+      2.0
+     ],
+     [
+      "aten::_debug_has_internal_overlap",
+      2.0
+     ],
+     [
+      "aten::_foreach_copy_",
+      1.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "eager_recheck",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0154,
+   "first_calls_s": [
+    0.0154,
+    0.0132,
+    0.0131
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 12.6898,
+     "p10_ms": 12.6016,
+     "p90_ms": 12.8856,
+     "host_launch_ms": 12.5434,
+     "wall_sync_ms": 12.6616,
+     "wall_sync_p10_ms": 12.5677,
+     "wall_sync_p90_ms": 12.7332
+    },
+    {
+     "median_ms": 12.709,
+     "p10_ms": 12.581,
+     "p90_ms": 12.9564,
+     "host_launch_ms": 12.5894,
+     "wall_sync_ms": 12.7034,
+     "wall_sync_p10_ms": 12.6034,
+     "wall_sync_p90_ms": 12.8402
+    },
+    {
+     "median_ms": 12.762,
+     "p10_ms": 12.6287,
+     "p90_ms": 13.1197,
+     "host_launch_ms": 12.5933,
+     "wall_sync_ms": 12.7098,
+     "wall_sync_p10_ms": 12.6088,
+     "wall_sync_p90_ms": 12.8613
+    }
+   ],
+   "median_ms": 12.709,
+   "p10_ms": 12.6016,
+   "p90_ms": 12.9564,
+   "host_launch_ms": 12.5894,
+   "wall_sync_ms": 12.7034,
+   "wall_sync_p10_ms": 12.6034,
+   "wall_sync_p90_ms": 12.8402,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.499,
+   "profile": {
+    "profiled_steps": 5,
+    "kernels_per_step": 891.0,
+    "distinct_kernels": 28,
+    "memops_per_step": 35.0,
+    "kernel_busy_ms_per_step": 2.4529,
+    "launch_calls_per_step": 891.0,
+    "graph_launches_per_step": 0.0,
+    "aten_ops_per_step": 3629.0,
+    "top_kernels": [
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::converting_copy_kernel_cuda<c10::Half, float>(at::TensorIt",
+      130.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::converting_copy_kernel_cuda<float, c10::Half>(at::TensorIt",
+      81.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      64.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float",
+      33.0
+     ],
+     [
+      "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::sqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::o",
+      33.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f",
+      33.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_inte",
+      33.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_8x64_64x16_4x1_v_bz_TNN",
+      32.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIte",
+      32.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned ",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int",
+      32.0
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::(anonymous namespace)::maybe_strided_chunk_copy(at::TensorIterat",
+      32.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>, false>",
+      32.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_2x1_v_bz_TNT",
+      32.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, true, fa",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_inte",
+      16.0
+     ],
+     [
+      "void at::native::(anonymous namespace)::cunn_SoftMaxForwardReg<float, float, float, at::native::(anonymous namespace)::S",
+      16.0
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, false",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&",
+      16.0
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native:",
+      16.0
+     ],
+     [
+      "nvjet_sm90_hsh_64x8_64x16_4x1_v_bz_splitK_TNT",
+      16.0
+     ],
+     [
+      "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, __half, false, float, __half, __half, true, false,",
+      16.0
+     ],
+     [
+      "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native:",
+      1.0
+     ],
+     [
+      "nvjet_sm90_hsh_256x8_64x6_2x1_v_bz_TNT",
+      1.0
+     ]
+    ],
+    "runtime_calls": [
+     [
+      "cudaLaunchKernel",
+      762.0
+     ],
+     [
+      "cuLaunchKernelEx",
+      113.0
+     ],
+     [
+      "cudaMemcpyAsync",
+      34.0
+     ],
+     [
+      "cudaLaunchKernelExC",
+      16.0
+     ],
+     [
+      "cudaStreamIsCapturing",
+      2.0
+     ],
+     [
+      "cudaStreamSynchronize",
+      2.0
+     ],
+     [
+      "cudaMemsetAsync",
+      1.0
+     ],
+     [
+      "cudaDeviceSynchronize",
+      0.4
+     ]
+    ],
+    "top_aten_ops": [
+     [
+      "aten::as_strided",
+      611.0
+     ],
+     [
+      "aten::copy_",
+      277.0
+     ],
+     [
+      "aten::to",
+      246.0
+     ],
+     [
+      "aten::_to_copy",
+      213.0
+     ],
+     [
+      "aten::empty_strided",
+      213.0
+     ],
+     [
+      "aten::reshape",
+      161.0
+     ],
+     [
+      "aten::view",
+      161.0
+     ],
+     [
+      "aten::matmul",
+      145.0
+     ],
+     [
+      "aten::mul",
+      129.0
+     ],
+     [
+      "aten::slice",
+      128.0
+     ],
+     [
+      "aten::numpy_T",
+      113.0
+     ],
+     [
+      "aten::permute",
+      113.0
+     ],
+     [
+      "aten::mm",
+      113.0
+     ],
+     [
+      "aten::add",
+      97.0
+     ],
+     [
+      "aten::unsqueeze",
+      96.0
+     ]
+    ],
+    "gpu_annotations": []
+   }
+  }
+ ],
+ "errors": []
+}
