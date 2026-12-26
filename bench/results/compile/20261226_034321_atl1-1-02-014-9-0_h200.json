@@ -1,0 +1,1726 @@
+{
+ "meta": {
+  "host": "atl1-1-02-014-9-0.pace.gatech.edu",
+  "time": "2026-12-26T03:43:21",
+  "device": "cuda:0",
+  "commit": "47cf29ea7c6fedd0f51a3b4d033358dfcd410f95",
+  "dirty": false,
+  "torch_cuda": "13.2",
+  "packages": {
+   "torch": "2.16.0+cu132",
+   "triton": "3.9.0"
+  },
+  "job": "17676640",
+  "argv": [
+   "/storage/project/ps-simpliearn-0/avijayakumar41/lie_h200/bench/bench_compile.py",
+   "--random-weights"
+  ],
+  "inductor_cache_dir": "/storage/home/hcoda1/6/avijayakumar41/ps-simpliearn-0/.cache/torchinductor",
+  "compiler_config": {
+   "cudagraphs": false,
+   "cudagraph_trees": true,
+   "cudagraph_support_input_mutation": true,
+   "fx_graph_cache": true,
+   "force_disable_caches": false,
+   "inline_inbuilt_nn_modules": true
+  },
+  "gpu": "NVIDIA H200",
+  "gpu_mem_gb": 139.8,
+  "driver": "620.70.10",
+  "clocks": "44.72, 345 MHz, 82.25 W",
+  "profiled_run": false,
+  "weights": "random (seed 0)",
+  "config": {
+   "hidden_size": 2048,
+   "intermediate_size": 8192,
+   "num_hidden_layers": 16,
+   "num_attention_heads": 32,
+   "num_key_value_heads": 8,
+   "head_dim": 64,
+   "vocab_size": 128256,
+   "max_position_embeddings": 131072,
+   "rms_norm_eps": 1e-05,
+   "rope_theta": 500000.0,
+   "initializer_range": 0.02,
+   "tie_word_embeddings": true
+  }
+ },
+ "runs": [
+  {
+   "host": "atl1-1-02-014-9-0.pace.gatech.edu",
+   "time": "2026-12-26T03:43:21",
+   "device": "cuda:0",
+   "commit": "47cf29ea7c6fedd0f51a3b4d033358dfcd410f95",
+   "dirty": false,
+   "torch_cuda": "13.2",
+   "packages": {
+    "torch": "2.16.0+cu132",
+    "triton": "3.9.0"
+   },
+   "job": "17676640",
+   "argv": [
+    "/storage/project/ps-simpliearn-0/avijayakumar41/lie_h200/bench/bench_compile.py",
+    "--random-weights"
+   ],
+   "inductor_cache_dir": "/storage/home/hcoda1/6/avijayakumar41/ps-simpliearn-0/.cache/torchinductor",
+   "compiler_config": {
+    "cudagraphs": false,
+    "cudagraph_trees": true,
+    "cudagraph_support_input_mutation": true,
+    "fx_graph_cache": true,
+    "force_disable_caches": false,
+    "inline_inbuilt_nn_modules": true
+   },
+   "gpu": "NVIDIA H200",
+   "gpu_mem_gb": 139.8,
+   "driver": "620.70.10",
+   "clocks": "44.72, 345 MHz, 82.25 W",
+   "profiled_run": false,
+   "weights": "random (seed 0)",
+   "config": {
+    "hidden_size": 2048,
+    "intermediate_size": 8192,
+    "num_hidden_layers": 16,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 8,
+    "head_dim": 64,
+    "vocab_size": 128256,
+    "max_position_embeddings": 131072,
+    "rms_norm_eps": 1e-05,
+    "rope_theta": 500000.0,
+    "initializer_range": 0.02,
+    "tie_word_embeddings": true
+   }
+  }
+ ],
+ "rows": [
+  {
+   "L": 16,
+   "mode": "eager",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0107,
+   "first_calls_s": [
+    0.0107,
+    0.0097,
+    0.0097
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.5257,
+     "p10_ms": 9.4464,
+     "p90_ms": 9.5881,
+     "host_launch_ms": 9.3954,
+     "wall_sync_ms": 9.5163,
+     "wall_sync_p10_ms": 9.4344,
+     "wall_sync_p90_ms": 9.5759
+    },
+    {
+     "median_ms": 9.5049,
+     "p10_ms": 9.4123,
+     "p90_ms": 9.5594,
+     "host_launch_ms": 9.4025,
+     "wall_sync_ms": 9.5197,
+     "wall_sync_p10_ms": 9.4164,
+     "wall_sync_p90_ms": 9.5883
+    },
+    {
+     "median_ms": 9.5019,
+     "p10_ms": 9.4197,
+     "p90_ms": 9.5527,
+     "host_launch_ms": 9.3951,
+     "wall_sync_ms": 9.5152,
+     "wall_sync_p10_ms": 9.4211,
+     "wall_sync_p90_ms": 9.5654
+    }
+   ],
+   "median_ms": 9.5049,
+   "p10_ms": 9.4197,
+   "p90_ms": 9.5594,
+   "host_launch_ms": 9.3954,
+   "wall_sync_ms": 9.5163,
+   "wall_sync_p10_ms": 9.4211,
+   "wall_sync_p90_ms": 9.5759,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.403,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "46.97",
+    "power.draw": "165.32",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 16,
+   "mode": "static",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0105,
+   "first_calls_s": [
+    0.0105,
+    0.0094,
+    0.0095
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.009765625,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.3844,
+     "p10_ms": 9.2948,
+     "p90_ms": 9.4366,
+     "host_launch_ms": 9.2989,
+     "wall_sync_ms": 9.4071,
+     "wall_sync_p10_ms": 9.3256,
+     "wall_sync_p90_ms": 9.458
+    },
+    {
+     "median_ms": 9.392,
+     "p10_ms": 9.3126,
+     "p90_ms": 9.4465,
+     "host_launch_ms": 9.2722,
+     "wall_sync_ms": 9.3809,
+     "wall_sync_p10_ms": 9.286,
+     "wall_sync_p90_ms": 9.4395
+    },
+    {
+     "median_ms": 9.393,
+     "p10_ms": 9.3003,
+     "p90_ms": 9.4422,
+     "host_launch_ms": 9.2872,
+     "wall_sync_ms": 9.3954,
+     "wall_sync_p10_ms": 9.2928,
+     "wall_sync_p90_ms": 9.4621
+    }
+   ],
+   "median_ms": 9.392,
+   "p10_ms": 9.3003,
+   "p90_ms": 9.4422,
+   "host_launch_ms": 9.2872,
+   "wall_sync_ms": 9.3954,
+   "wall_sync_p10_ms": 9.2928,
+   "wall_sync_p90_ms": 9.458,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.01171875,
+   "growth_last_abs_diff": 0.01171875,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.405,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "46.97",
+    "power.draw": "164.98",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 16,
+   "mode": "default",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 3.9705,
+   "first_calls_s": [
+    3.9705,
+    0.0029,
+    0.0027
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.011962890625,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 2.6253,
+     "p10_ms": 2.6118,
+     "p90_ms": 2.6429,
+     "host_launch_ms": 2.5342,
+     "wall_sync_ms": 2.6352,
+     "wall_sync_p10_ms": 2.6217,
+     "wall_sync_p90_ms": 2.6525
+    },
+    {
+     "median_ms": 2.6214,
+     "p10_ms": 2.6101,
+     "p90_ms": 2.6419,
+     "host_launch_ms": 2.5369,
+     "wall_sync_ms": 2.6376,
+     "wall_sync_p10_ms": 2.6238,
+     "wall_sync_p90_ms": 2.6509
+    },
+    {
+     "median_ms": 2.6202,
+     "p10_ms": 2.6089,
+     "p90_ms": 2.6363,
+     "host_launch_ms": 2.5367,
+     "wall_sync_ms": 2.6372,
+     "wall_sync_p10_ms": 2.6221,
+     "wall_sync_p90_ms": 2.6597
+    }
+   ],
+   "median_ms": 2.6214,
+   "p10_ms": 2.6101,
+   "p90_ms": 2.6419,
+   "host_launch_ms": 2.5367,
+   "wall_sync_ms": 2.6372,
+   "wall_sync_p10_ms": 2.6221,
+   "wall_sync_p90_ms": 2.6525,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0146484375,
+   "growth_last_abs_diff": 0.0126953125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "triton_bundler_load_static_autotuner": 9,
+    "async_compile_cache_miss": 27,
+    "async_compile_cache_hit": 18,
+    "pattern_matcher_count": 48,
+    "pattern_matcher_nodes": 128,
+    "extern_calls": 145,
+    "fxgraph_cache_hit": 1
+   },
+   "peak_mem_gb": 2.405,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "48.69",
+    "power.draw": "258.26",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 16,
+   "mode": "reduce-overhead",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 1.2624,
+   "first_calls_s": [
+    1.2624,
+    0.0318,
+    0.0018
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.011962890625,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 1.5106,
+     "p10_ms": 1.506,
+     "p90_ms": 1.5167,
+     "host_launch_ms": 0.2099,
+     "wall_sync_ms": 1.5273,
+     "wall_sync_p10_ms": 1.5223,
+     "wall_sync_p90_ms": 1.5332
+    },
+    {
+     "median_ms": 1.5121,
+     "p10_ms": 1.5084,
+     "p90_ms": 1.5182,
+     "host_launch_ms": 0.2087,
+     "wall_sync_ms": 1.5274,
+     "wall_sync_p10_ms": 1.5227,
+     "wall_sync_p90_ms": 1.5318
+    },
+    {
+     "median_ms": 1.5124,
+     "p10_ms": 1.5087,
+     "p90_ms": 1.5186,
+     "host_launch_ms": 0.2089,
+     "wall_sync_ms": 1.5262,
+     "wall_sync_p10_ms": 1.5218,
+     "wall_sync_p90_ms": 1.5318
+    }
+   ],
+   "median_ms": 1.5121,
+   "p10_ms": 1.5084,
+   "p90_ms": 1.5182,
+   "host_launch_ms": 0.2089,
+   "wall_sync_ms": 1.5273,
+   "wall_sync_p10_ms": 1.5223,
+   "wall_sync_p90_ms": 1.5318,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0146484375,
+   "growth_last_abs_diff": 0.0126953125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "triton_bundler_load_static_autotuner": 18,
+    "async_compile_cache_miss": 54,
+    "async_compile_cache_hit": 36,
+    "pattern_matcher_count": 96,
+    "pattern_matcher_nodes": 256,
+    "extern_calls": 290,
+    "fxgraph_cache_hit": 2,
+    "cudagraph_recorded_non_static_inputs": 2
+   },
+   "peak_mem_gb": 2.405,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "50.28",
+    "power.draw": "346.28",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 16,
+   "mode": "eager_recheck",
+   "max_seq": 64,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0107,
+   "first_calls_s": [
+    0.0107,
+    0.0096,
+    0.0095
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 3.8359375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.4461,
+     "p10_ms": 9.361,
+     "p90_ms": 9.4991,
+     "host_launch_ms": 9.3358,
+     "wall_sync_ms": 9.4547,
+     "wall_sync_p10_ms": 9.3431,
+     "wall_sync_p90_ms": 9.4993
+    },
+    {
+     "median_ms": 9.4459,
+     "p10_ms": 9.3499,
+     "p90_ms": 9.5007,
+     "host_launch_ms": 9.306,
+     "wall_sync_ms": 9.4248,
+     "wall_sync_p10_ms": 9.3388,
+     "wall_sync_p90_ms": 9.4819
+    },
+    {
+     "median_ms": 9.4422,
+     "p10_ms": 9.3595,
+     "p90_ms": 9.5023,
+     "host_launch_ms": 9.2966,
+     "wall_sync_ms": 9.4168,
+     "wall_sync_p10_ms": 9.3254,
+     "wall_sync_p90_ms": 9.489
+    }
+   ],
+   "median_ms": 9.4459,
+   "p10_ms": 9.3595,
+   "p90_ms": 9.5007,
+   "host_launch_ms": 9.306,
+   "wall_sync_ms": 9.4248,
+   "wall_sync_p10_ms": 9.3388,
+   "wall_sync_p90_ms": 9.489,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.403,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.38",
+    "power.draw": "163.84",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 128,
+   "mode": "eager",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0106,
+   "first_calls_s": [
+    0.0106,
+    0.0098,
+    0.0098
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.5719,
+     "p10_ms": 9.4852,
+     "p90_ms": 9.6244,
+     "host_launch_ms": 9.4404,
+     "wall_sync_ms": 9.5643,
+     "wall_sync_p10_ms": 9.4789,
+     "wall_sync_p90_ms": 9.6423
+    },
+    {
+     "median_ms": 9.5663,
+     "p10_ms": 9.4768,
+     "p90_ms": 9.622,
+     "host_launch_ms": 9.4611,
+     "wall_sync_ms": 9.5827,
+     "wall_sync_p10_ms": 9.5033,
+     "wall_sync_p90_ms": 9.639
+    },
+    {
+     "median_ms": 9.5701,
+     "p10_ms": 9.4918,
+     "p90_ms": 9.626,
+     "host_launch_ms": 9.4545,
+     "wall_sync_ms": 9.5756,
+     "wall_sync_p10_ms": 9.4942,
+     "wall_sync_p90_ms": 9.6368
+    }
+   ],
+   "median_ms": 9.5701,
+   "p10_ms": 9.4852,
+   "p90_ms": 9.6244,
+   "host_launch_ms": 9.4545,
+   "wall_sync_ms": 9.5756,
+   "wall_sync_p10_ms": 9.4942,
+   "wall_sync_p90_ms": 9.639,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.41,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.34",
+    "power.draw": "169.12",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 128,
+   "mode": "static",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0106,
+   "first_calls_s": [
+    0.0106,
+    0.0096,
+    0.0093
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.01318359375,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.4064,
+     "p10_ms": 9.3101,
+     "p90_ms": 9.457,
+     "host_launch_ms": 9.2697,
+     "wall_sync_ms": 9.3775,
+     "wall_sync_p10_ms": 9.2671,
+     "wall_sync_p90_ms": 9.442
+    },
+    {
+     "median_ms": 9.3764,
+     "p10_ms": 9.2937,
+     "p90_ms": 9.4354,
+     "host_launch_ms": 9.2734,
+     "wall_sync_ms": 9.3806,
+     "wall_sync_p10_ms": 9.2944,
+     "wall_sync_p90_ms": 9.4272
+    },
+    {
+     "median_ms": 9.3798,
+     "p10_ms": 9.2868,
+     "p90_ms": 9.4236,
+     "host_launch_ms": 9.2777,
+     "wall_sync_ms": 9.3845,
+     "wall_sync_p10_ms": 9.3041,
+     "wall_sync_p90_ms": 9.4348
+    }
+   ],
+   "median_ms": 9.3798,
+   "p10_ms": 9.2937,
+   "p90_ms": 9.4354,
+   "host_launch_ms": 9.2734,
+   "wall_sync_ms": 9.3806,
+   "wall_sync_p10_ms": 9.2944,
+   "wall_sync_p90_ms": 9.4348,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.013671875,
+   "growth_last_abs_diff": 0.0126953125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.414,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.28",
+    "power.draw": "165.27",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 128,
+   "mode": "default",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 1.2935,
+   "first_calls_s": [
+    1.2935,
+    0.0031,
+    0.0031
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.0146484375,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 2.8307,
+     "p10_ms": 2.816,
+     "p90_ms": 2.8537,
+     "host_launch_ms": 2.7395,
+     "wall_sync_ms": 2.8389,
+     "wall_sync_p10_ms": 2.8252,
+     "wall_sync_p90_ms": 2.859
+    },
+    {
+     "median_ms": 2.8302,
+     "p10_ms": 2.817,
+     "p90_ms": 2.8544,
+     "host_launch_ms": 2.7462,
+     "wall_sync_ms": 2.8461,
+     "wall_sync_p10_ms": 2.8307,
+     "wall_sync_p90_ms": 2.863
+    },
+    {
+     "median_ms": 2.8307,
+     "p10_ms": 2.8148,
+     "p90_ms": 2.8538,
+     "host_launch_ms": 2.7429,
+     "wall_sync_ms": 2.8426,
+     "wall_sync_p10_ms": 2.83,
+     "wall_sync_p90_ms": 2.8651
+    }
+   ],
+   "median_ms": 2.8307,
+   "p10_ms": 2.816,
+   "p90_ms": 2.8538,
+   "host_launch_ms": 2.7429,
+   "wall_sync_ms": 2.8426,
+   "wall_sync_p10_ms": 2.83,
+   "wall_sync_p90_ms": 2.863,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.015625,
+   "growth_last_abs_diff": 0.01416015625,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "triton_bundler_load_static_autotuner": 27,
+    "async_compile_cache_miss": 81,
+    "async_compile_cache_hit": 54,
+    "pattern_matcher_count": 144,
+    "pattern_matcher_nodes": 384,
+    "extern_calls": 435,
+    "fxgraph_cache_hit": 3,
+    "cudagraph_recorded_non_static_inputs": 2
+   },
+   "peak_mem_gb": 2.414,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "48.81",
+    "power.draw": "249.71",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 128,
+   "mode": "reduce-overhead",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 1.2599,
+   "first_calls_s": [
+    1.2599,
+    0.0117,
+    0.0017
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.0146484375,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 1.5224,
+     "p10_ms": 1.518,
+     "p90_ms": 1.5285,
+     "host_launch_ms": 0.2133,
+     "wall_sync_ms": 1.5372,
+     "wall_sync_p10_ms": 1.5337,
+     "wall_sync_p90_ms": 1.5445
+    },
+    {
+     "median_ms": 1.5217,
+     "p10_ms": 1.5179,
+     "p90_ms": 1.5275,
+     "host_launch_ms": 0.2133,
+     "wall_sync_ms": 1.5385,
+     "wall_sync_p10_ms": 1.5344,
+     "wall_sync_p90_ms": 1.544
+    },
+    {
+     "median_ms": 1.5228,
+     "p10_ms": 1.5193,
+     "p90_ms": 1.5289,
+     "host_launch_ms": 0.2139,
+     "wall_sync_ms": 1.5379,
+     "wall_sync_p10_ms": 1.5336,
+     "wall_sync_p90_ms": 1.5433
+    }
+   ],
+   "median_ms": 1.5224,
+   "p10_ms": 1.518,
+   "p90_ms": 1.5285,
+   "host_launch_ms": 0.2133,
+   "wall_sync_ms": 1.5379,
+   "wall_sync_p10_ms": 1.5337,
+   "wall_sync_p90_ms": 1.544,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.015625,
+   "growth_last_abs_diff": 0.01416015625,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "triton_bundler_load_static_autotuner": 36,
+    "async_compile_cache_miss": 108,
+    "async_compile_cache_hit": 72,
+    "pattern_matcher_count": 192,
+    "pattern_matcher_nodes": 512,
+    "extern_calls": 580,
+    "fxgraph_cache_hit": 4,
+    "cudagraph_recorded_non_static_inputs": 4
+   },
+   "peak_mem_gb": 2.414,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "50.53",
+    "power.draw": "351.82",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 128,
+   "mode": "eager_recheck",
+   "max_seq": 192,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0108,
+   "first_calls_s": [
+    0.0108,
+    0.0098,
+    0.0097
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.39453125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.527,
+     "p10_ms": 9.4434,
+     "p90_ms": 9.6058,
+     "host_launch_ms": 9.4245,
+     "wall_sync_ms": 9.5453,
+     "wall_sync_p10_ms": 9.4601,
+     "wall_sync_p90_ms": 9.6116
+    },
+    {
+     "median_ms": 9.532,
+     "p10_ms": 9.4508,
+     "p90_ms": 9.5905,
+     "host_launch_ms": 9.411,
+     "wall_sync_ms": 9.5298,
+     "wall_sync_p10_ms": 9.4502,
+     "wall_sync_p90_ms": 9.5888
+    },
+    {
+     "median_ms": 9.5549,
+     "p10_ms": 9.4597,
+     "p90_ms": 9.6106,
+     "host_launch_ms": 9.4344,
+     "wall_sync_ms": 9.5537,
+     "wall_sync_p10_ms": 9.45,
+     "wall_sync_p90_ms": 9.6254
+    }
+   ],
+   "median_ms": 9.532,
+   "p10_ms": 9.4508,
+   "p90_ms": 9.6058,
+   "host_launch_ms": 9.4245,
+   "wall_sync_ms": 9.5453,
+   "wall_sync_p10_ms": 9.4502,
+   "wall_sync_p90_ms": 9.6116,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.41,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.53",
+    "power.draw": "167.14",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 512,
+   "mode": "eager",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0109,
+   "first_calls_s": [
+    0.0109,
+    0.0098,
+    0.0097
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.6298,
+     "p10_ms": 9.5265,
+     "p90_ms": 9.6977,
+     "host_launch_ms": 9.4927,
+     "wall_sync_ms": 9.6134,
+     "wall_sync_p10_ms": 9.522,
+     "wall_sync_p90_ms": 9.7079
+    },
+    {
+     "median_ms": 9.5665,
+     "p10_ms": 9.46,
+     "p90_ms": 9.6475,
+     "host_launch_ms": 9.4093,
+     "wall_sync_ms": 9.5298,
+     "wall_sync_p10_ms": 9.4206,
+     "wall_sync_p90_ms": 9.593
+    },
+    {
+     "median_ms": 9.5487,
+     "p10_ms": 9.4416,
+     "p90_ms": 9.6127,
+     "host_launch_ms": 9.415,
+     "wall_sync_ms": 9.5367,
+     "wall_sync_p10_ms": 9.433,
+     "wall_sync_p90_ms": 9.602
+    }
+   ],
+   "median_ms": 9.5665,
+   "p10_ms": 9.46,
+   "p90_ms": 9.6475,
+   "host_launch_ms": 9.415,
+   "wall_sync_ms": 9.5367,
+   "wall_sync_p10_ms": 9.433,
+   "wall_sync_p90_ms": 9.602,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.426,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.53",
+    "power.draw": "168.56",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 512,
+   "mode": "static",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0106,
+   "first_calls_s": [
+    0.0106,
+    0.0096,
+    0.0096
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.01220703125,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.4564,
+     "p10_ms": 9.3654,
+     "p90_ms": 9.5225,
+     "host_launch_ms": 9.327,
+     "wall_sync_ms": 9.4363,
+     "wall_sync_p10_ms": 9.3369,
+     "wall_sync_p90_ms": 9.517
+    },
+    {
+     "median_ms": 9.4457,
+     "p10_ms": 9.3451,
+     "p90_ms": 9.5077,
+     "host_launch_ms": 9.3669,
+     "wall_sync_ms": 9.4733,
+     "wall_sync_p10_ms": 9.3884,
+     "wall_sync_p90_ms": 9.5529
+    },
+    {
+     "median_ms": 9.4762,
+     "p10_ms": 9.3625,
+     "p90_ms": 9.5395,
+     "host_launch_ms": 9.3655,
+     "wall_sync_ms": 9.4744,
+     "wall_sync_p10_ms": 9.3802,
+     "wall_sync_p90_ms": 9.5418
+    }
+   ],
+   "median_ms": 9.4564,
+   "p10_ms": 9.3625,
+   "p90_ms": 9.5225,
+   "host_launch_ms": 9.3655,
+   "wall_sync_ms": 9.4733,
+   "wall_sync_p10_ms": 9.3802,
+   "wall_sync_p90_ms": 9.5418,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.013671875,
+   "growth_last_abs_diff": 0.0126953125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.438,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.38",
+    "power.draw": "167.78",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 512,
+   "mode": "default",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 1.3114,
+   "first_calls_s": [
+    1.3114,
+    0.0031,
+    0.0029
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.0146484375,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 2.8354,
+     "p10_ms": 2.8216,
+     "p90_ms": 2.859,
+     "host_launch_ms": 2.7454,
+     "wall_sync_ms": 2.8453,
+     "wall_sync_p10_ms": 2.8313,
+     "wall_sync_p90_ms": 2.8711
+    },
+    {
+     "median_ms": 2.8312,
+     "p10_ms": 2.8179,
+     "p90_ms": 2.853,
+     "host_launch_ms": 2.7427,
+     "wall_sync_ms": 2.8427,
+     "wall_sync_p10_ms": 2.8301,
+     "wall_sync_p90_ms": 2.8655
+    },
+    {
+     "median_ms": 2.8297,
+     "p10_ms": 2.8162,
+     "p90_ms": 2.8536,
+     "host_launch_ms": 2.7426,
+     "wall_sync_ms": 2.8424,
+     "wall_sync_p10_ms": 2.8302,
+     "wall_sync_p90_ms": 2.865
+    }
+   ],
+   "median_ms": 2.8312,
+   "p10_ms": 2.8179,
+   "p90_ms": 2.8536,
+   "host_launch_ms": 2.7427,
+   "wall_sync_ms": 2.8427,
+   "wall_sync_p10_ms": 2.8302,
+   "wall_sync_p90_ms": 2.8655,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0185546875,
+   "growth_last_abs_diff": 0.015625,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "triton_bundler_load_static_autotuner": 45,
+    "async_compile_cache_miss": 135,
+    "async_compile_cache_hit": 90,
+    "pattern_matcher_count": 240,
+    "pattern_matcher_nodes": 640,
+    "extern_calls": 725,
+    "fxgraph_cache_hit": 5,
+    "cudagraph_recorded_non_static_inputs": 4
+   },
+   "peak_mem_gb": 2.438,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "48.97",
+    "power.draw": "251.60",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 512,
+   "mode": "reduce-overhead",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 1.2722,
+   "first_calls_s": [
+    1.2722,
+    0.0117,
+    0.0017
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.0146484375,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 1.5465,
+     "p10_ms": 1.5425,
+     "p90_ms": 1.5537,
+     "host_launch_ms": 0.2064,
+     "wall_sync_ms": 1.5604,
+     "wall_sync_p10_ms": 1.5564,
+     "wall_sync_p90_ms": 1.5676
+    },
+    {
+     "median_ms": 1.5457,
+     "p10_ms": 1.5419,
+     "p90_ms": 1.5525,
+     "host_launch_ms": 0.2051,
+     "wall_sync_ms": 1.5589,
+     "wall_sync_p10_ms": 1.5542,
+     "wall_sync_p90_ms": 1.5644
+    },
+    {
+     "median_ms": 1.5452,
+     "p10_ms": 1.5416,
+     "p90_ms": 1.5527,
+     "host_launch_ms": 0.2058,
+     "wall_sync_ms": 1.5588,
+     "wall_sync_p10_ms": 1.5551,
+     "wall_sync_p90_ms": 1.5661
+    }
+   ],
+   "median_ms": 1.5457,
+   "p10_ms": 1.5419,
+   "p90_ms": 1.5527,
+   "host_launch_ms": 0.2058,
+   "wall_sync_ms": 1.5589,
+   "wall_sync_p10_ms": 1.5551,
+   "wall_sync_p90_ms": 1.5661,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0185546875,
+   "growth_last_abs_diff": 0.015625,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "triton_bundler_load_static_autotuner": 54,
+    "async_compile_cache_miss": 162,
+    "async_compile_cache_hit": 108,
+    "pattern_matcher_count": 288,
+    "pattern_matcher_nodes": 768,
+    "extern_calls": 870,
+    "fxgraph_cache_hit": 6,
+    "cudagraph_recorded_non_static_inputs": 6
+   },
+   "peak_mem_gb": 2.437,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "50.62",
+    "power.draw": "352.14",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 512,
+   "mode": "eager_recheck",
+   "max_seq": 576,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0112,
+   "first_calls_s": [
+    0.0112,
+    0.01,
+    0.0097
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.15234375,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.61,
+     "p10_ms": 9.5208,
+     "p90_ms": 9.6819,
+     "host_launch_ms": 9.4458,
+     "wall_sync_ms": 9.5674,
+     "wall_sync_p10_ms": 9.4686,
+     "wall_sync_p90_ms": 9.6407
+    },
+    {
+     "median_ms": 9.5421,
+     "p10_ms": 9.4394,
+     "p90_ms": 9.5988,
+     "host_launch_ms": 9.4128,
+     "wall_sync_ms": 9.5333,
+     "wall_sync_p10_ms": 9.4303,
+     "wall_sync_p90_ms": 9.5773
+    },
+    {
+     "median_ms": 9.5476,
+     "p10_ms": 9.4622,
+     "p90_ms": 9.6131,
+     "host_launch_ms": 9.4135,
+     "wall_sync_ms": 9.535,
+     "wall_sync_p10_ms": 9.459,
+     "wall_sync_p90_ms": 9.6111
+    }
+   ],
+   "median_ms": 9.5476,
+   "p10_ms": 9.4622,
+   "p90_ms": 9.6131,
+   "host_launch_ms": 9.4135,
+   "wall_sync_ms": 9.535,
+   "wall_sync_p10_ms": 9.459,
+   "wall_sync_p90_ms": 9.6111,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.426,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.69",
+    "power.draw": "172.30",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "eager",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0112,
+   "first_calls_s": [
+    0.0112,
+    0.0098,
+    0.0096
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.6345,
+     "p10_ms": 9.5284,
+     "p90_ms": 9.704,
+     "host_launch_ms": 9.508,
+     "wall_sync_ms": 9.6307,
+     "wall_sync_p10_ms": 9.5265,
+     "wall_sync_p90_ms": 9.6982
+    },
+    {
+     "median_ms": 9.6006,
+     "p10_ms": 9.491,
+     "p90_ms": 9.6709,
+     "host_launch_ms": 9.4738,
+     "wall_sync_ms": 9.5962,
+     "wall_sync_p10_ms": 9.4983,
+     "wall_sync_p90_ms": 9.6686
+    },
+    {
+     "median_ms": 9.6108,
+     "p10_ms": 9.5082,
+     "p90_ms": 9.6815,
+     "host_launch_ms": 9.465,
+     "wall_sync_ms": 9.5875,
+     "wall_sync_p10_ms": 9.4956,
+     "wall_sync_p90_ms": 9.6729
+    }
+   ],
+   "median_ms": 9.6108,
+   "p10_ms": 9.5082,
+   "p90_ms": 9.6815,
+   "host_launch_ms": 9.4738,
+   "wall_sync_ms": 9.5962,
+   "wall_sync_p10_ms": 9.4983,
+   "wall_sync_p90_ms": 9.6729,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.499,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.88",
+    "power.draw": "182.27",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "static",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0106,
+   "first_calls_s": [
+    0.0106,
+    0.0094,
+    0.0093
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.01220703125,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.1488,
+     "p10_ms": 9.052,
+     "p90_ms": 9.2066,
+     "host_launch_ms": 9.0406,
+     "wall_sync_ms": 9.15,
+     "wall_sync_p10_ms": 9.023,
+     "wall_sync_p90_ms": 9.2057
+    },
+    {
+     "median_ms": 9.0565,
+     "p10_ms": 8.9636,
+     "p90_ms": 9.131,
+     "host_launch_ms": 8.9395,
+     "wall_sync_ms": 9.0478,
+     "wall_sync_p10_ms": 8.951,
+     "wall_sync_p90_ms": 9.1126
+    },
+    {
+     "median_ms": 9.0631,
+     "p10_ms": 8.9402,
+     "p90_ms": 9.1168,
+     "host_launch_ms": 8.9532,
+     "wall_sync_ms": 9.0632,
+     "wall_sync_p10_ms": 8.9583,
+     "wall_sync_p90_ms": 9.1221
+    }
+   ],
+   "median_ms": 9.0631,
+   "p10_ms": 8.9636,
+   "p90_ms": 9.131,
+   "host_launch_ms": 8.9532,
+   "wall_sync_ms": 9.0632,
+   "wall_sync_p10_ms": 8.9583,
+   "wall_sync_p90_ms": 9.1221,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.01416015625,
+   "growth_last_abs_diff": 0.012939453125,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.536,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.62",
+    "power.draw": "171.63",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "default",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 1.3258,
+   "first_calls_s": [
+    1.3258,
+    0.003,
+    0.0028
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.01416015625,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 2.7487,
+     "p10_ms": 2.7356,
+     "p90_ms": 2.7674,
+     "host_launch_ms": 2.6615,
+     "wall_sync_ms": 2.7616,
+     "wall_sync_p10_ms": 2.7463,
+     "wall_sync_p90_ms": 2.7792
+    },
+    {
+     "median_ms": 2.7442,
+     "p10_ms": 2.7311,
+     "p90_ms": 2.7641,
+     "host_launch_ms": 2.6527,
+     "wall_sync_ms": 2.754,
+     "wall_sync_p10_ms": 2.7395,
+     "wall_sync_p90_ms": 2.768
+    },
+    {
+     "median_ms": 2.721,
+     "p10_ms": 2.7079,
+     "p90_ms": 2.7414,
+     "host_launch_ms": 2.6325,
+     "wall_sync_ms": 2.7335,
+     "wall_sync_p10_ms": 2.7202,
+     "wall_sync_p90_ms": 2.7518
+    }
+   ],
+   "median_ms": 2.7442,
+   "p10_ms": 2.7311,
+   "p90_ms": 2.7641,
+   "host_launch_ms": 2.6527,
+   "wall_sync_ms": 2.754,
+   "wall_sync_p10_ms": 2.7395,
+   "wall_sync_p90_ms": 2.768,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0185546875,
+   "growth_last_abs_diff": 0.015380859375,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "triton_bundler_load_static_autotuner": 63,
+    "async_compile_cache_miss": 189,
+    "async_compile_cache_hit": 126,
+    "pattern_matcher_count": 336,
+    "pattern_matcher_nodes": 896,
+    "extern_calls": 1015,
+    "fxgraph_cache_hit": 7,
+    "cudagraph_recorded_non_static_inputs": 6
+   },
+   "peak_mem_gb": 2.536,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "49.38",
+    "power.draw": "266.01",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "reduce-overhead",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "explain": {
+    "graph_count": 1,
+    "graph_break_count": 0,
+    "op_count": 795,
+    "break_reasons": []
+   },
+   "compile_s": 1.2751,
+   "first_calls_s": [
+    1.2751,
+    0.0121,
+    0.0019
+   ],
+   "graphs_first_calls": 1,
+   "max_abs_diff": 0.01416015625,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 1.6744,
+     "p10_ms": 1.6699,
+     "p90_ms": 1.6805,
+     "host_launch_ms": 0.2077,
+     "wall_sync_ms": 1.69,
+     "wall_sync_p10_ms": 1.6845,
+     "wall_sync_p90_ms": 1.6965
+    },
+    {
+     "median_ms": 1.6731,
+     "p10_ms": 1.669,
+     "p90_ms": 1.6799,
+     "host_launch_ms": 0.2063,
+     "wall_sync_ms": 1.6887,
+     "wall_sync_p10_ms": 1.6837,
+     "wall_sync_p90_ms": 1.696
+    },
+    {
+     "median_ms": 1.6748,
+     "p10_ms": 1.6703,
+     "p90_ms": 1.6818,
+     "host_launch_ms": 0.2076,
+     "wall_sync_ms": 1.6888,
+     "wall_sync_p10_ms": 1.6849,
+     "wall_sync_p90_ms": 1.6951
+    }
+   ],
+   "median_ms": 1.6744,
+   "p10_ms": 1.6699,
+   "p90_ms": 1.6805,
+   "host_launch_ms": 0.2076,
+   "wall_sync_ms": 1.6888,
+   "wall_sync_p10_ms": 1.6845,
+   "wall_sync_p90_ms": 1.696,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0185546875,
+   "growth_last_abs_diff": 0.015380859375,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 1,
+   "frames_compiled": 1,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "inductor_counters": {
+    "triton_bundler_load_static_autotuner": 72,
+    "async_compile_cache_miss": 216,
+    "async_compile_cache_hit": 144,
+    "pattern_matcher_count": 384,
+    "pattern_matcher_nodes": 1024,
+    "extern_calls": 1160,
+    "fxgraph_cache_hit": 8,
+    "cudagraph_recorded_non_static_inputs": 8
+   },
+   "peak_mem_gb": 2.536,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "50.84",
+    "power.draw": "357.34",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  },
+  {
+   "L": 2048,
+   "mode": "eager_recheck",
+   "max_seq": 2112,
+   "reps": 200,
+   "warmup": 50,
+   "compile_s": 0.0112,
+   "first_calls_s": [
+    0.0112,
+    0.0098,
+    0.0096
+   ],
+   "graphs_first_calls": 0,
+   "max_abs_diff": 0.0,
+   "ref_abs_max": 4.05078125,
+   "argmax_match": true,
+   "finite": true,
+   "trials": [
+    {
+     "median_ms": 9.5967,
+     "p10_ms": 9.492,
+     "p90_ms": 9.6748,
+     "host_launch_ms": 9.4764,
+     "wall_sync_ms": 9.5986,
+     "wall_sync_p10_ms": 9.4852,
+     "wall_sync_p90_ms": 9.663
+    },
+    {
+     "median_ms": 9.6061,
+     "p10_ms": 9.4868,
+     "p90_ms": 9.6657,
+     "host_launch_ms": 9.4674,
+     "wall_sync_ms": 9.589,
+     "wall_sync_p10_ms": 9.4793,
+     "wall_sync_p90_ms": 9.6766
+    },
+    {
+     "median_ms": 9.5917,
+     "p10_ms": 9.4793,
+     "p90_ms": 9.6539,
+     "host_launch_ms": 9.4781,
+     "wall_sync_ms": 9.6007,
+     "wall_sync_p10_ms": 9.4948,
+     "wall_sync_p90_ms": 9.655
+    }
+   ],
+   "median_ms": 9.5967,
+   "p10_ms": 9.4868,
+   "p90_ms": 9.6657,
+   "host_launch_ms": 9.4764,
+   "wall_sync_ms": 9.5986,
+   "wall_sync_p10_ms": 9.4852,
+   "wall_sync_p90_ms": 9.663,
+   "growth_steps": 16,
+   "growth_max_abs_diff": 0.0,
+   "growth_last_abs_diff": 0.0,
+   "within_tol": true,
+   "recompiles": 0,
+   "unique_graphs": 0,
+   "frames_compiled": 0,
+   "graph_breaks": 0,
+   "cudagraph_skips": 0,
+   "peak_mem_gb": 2.499,
+   "profile": {
+    "status": "skipped"
+   },
+   "gpu_state": {
+    "temperature.gpu": "47.94",
+    "power.draw": "181.24",
+    "clocks.sm": "1980",
+    "clocks_event_reasons.active": "0x0000000000000000",
+    "clocks_throttle_reasons.active": "0x0000000000000000",
+    "thermal_throttle": false
+   }
+  }
+ ],
+ "errors": []
+}

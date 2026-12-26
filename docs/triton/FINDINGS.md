@@ -537,3 +537,91 @@ Three more H200 runs of the compile benchmark, all random weights, batch 1.
   of the logits to the host) was measured without a profiler, so this finding does not touch
   it. The comparison with the numbers here is not like for like: different GPU, random
   weights, and no host copy.
+
+### 2026-12-26: L40S sweep (first planned GPU) and clean torch.compile numbers on two GPUs
+
+**L40S kernel sweep.** Job 17675974, node `atl1-1-03-004-29-0`, commit 13b085c, 15 minutes,
+0 errors, all tests passed first (kernel B's tests took 188 s here because of first compiles
+for this GPU type). Verdict: clean. Temperature 36 to 65 C, no thermal flag (only the power-cap
+flag `0x4`, also present in the clean H200 run), ceiling identical at start and end.
+File: `bench/results/triton_attn/20261226_031435_atl1-1-03-004-29-0_l40s.csv`.
+
+Measured ceiling: copy 653 GB/s, read 757 GB/s (vendor figure 864 GB/s).
+
+Median microseconds, warm, with GB/s of K and V in brackets:
+
+| B | L | Triton A manual | Triton A fp16 dot | Triton A fp32 dot | Triton B fp16 dot | PyTorch grouped | PyTorch expanded | FlashInfer paged |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2,048 | 75 (56) | 75 (56) | 75 (56) | 77 (55) | 35 (120) | 37 (114) | 31 (137) |
+| 1 | 131,072 | 596 (450) | 362 (741) | 365 (736) | 361 (743) | 375 (716) | 1,436 (187) | 407 (660) |
+| 16 | 8,192 | 558 (481) | 366 (734) | 371 (724) | 372 (722) | 368 (730) | 1,468 (183) | 421 (638) |
+| 64 | 32,768 | 8,409 (511) | 5,656 (759) | 5,675 (757) | 6,048 (710) | 5,762 (745) | n/a | 6,365 (675) |
+| 256 | 8,192 | 7,854 (547) | 5,665 (758) | 5,708 (752) | 6,091 (705) | 5,874 (731) | n/a | 6,368 (674) |
+
+Reading, next to the H200:
+
+- **On the L40S the roofline prediction works.** Both `tl.dot` modes, grouped PyTorch attention
+  and the paged kernel all sit at 710 to 760 GB/s, which is the measured read ceiling. They
+  tie because memory is the limit, exactly what P1 said. Only the manual mode falls short
+  (about 510 GB/s, 1.5 times slower).
+- **The same code on the H200 does not tie**, because the H200 moves memory about six times
+  faster (4,400 against 757 GB/s). With that much bandwidth, only the tensor-core mode keeps
+  up; the manual mode's arithmetic rate (about 550 GB/s worth on both GPUs) becomes the limit.
+  The manual mode runs at nearly the same absolute rate on both GPUs, 510 against 560 GB/s.
+  That is the signature of a compute limit: it does not move when the memory system changes.
+- So P1 is **right on the L40S for the two `tl.dot` modes and wrong on the H200**. The honest
+  statement of the roofline lesson: a kernel is memory-bound only if its arithmetic, as
+  actually compiled, can keep up with the memory system of the specific GPU.
+- **P5 is right on the L40S.** Expanded PyTorch attention reaches 183 to 188 GB/s of K and V,
+  one quarter of the ceiling, because it really moves four times the bytes. It is 3.9 to 4.0
+  times slower than kernel A's `tl.dot` modes. Grouped attention is within 2%.
+- **The paged kernel costs 0 to 7%** against the contiguous one in fp16 mode on the L40S (1 to
+  4% on the H200), and is 5% faster than FlashInfer's paged decode at large sizes here.
+- **Small sizes:** as on the H200, the Triton arms need 54 to 75 us against 28 to 37 us for
+  PyTorch and FlashInfer. This is launch overhead and does not depend on the GPU.
+- **Mid sizes exceed the ceiling** (for example 1,725 GB/s at B = 4, L = 8,192 for FlashInfer).
+  Those cells fit in the GPU's cache when the same data is reused, so "GB/s of K and V" is not
+  DRAM traffic there. The ceiling applies to cells much larger than the cache.
+- **CUDA v3** at B = 1, L = 131,072: 5.6 ms (48 GB/s), 15 times slower than the `tl.dot` modes.
+- **Autotuning on the L40S** logged "out of resource: shared memory, Required: 101392, Hardware
+  limit: 101376" for one or two candidates per shape. The L40S allows slightly less shared
+  memory per block than the H200, so some configurations do not fit. Triton's autotuner skips a
+  candidate that fails to compile, so the sweep is unaffected, but a configuration pinned by
+  hand could fail on this GPU and not on another.
+
+**Mishap.** When I cancelled my pending jobs to update the clone, two of them (17675015 and
+17675018, L40S) had just started and were 4 minutes in. I cancelled running jobs of my own
+without noticing. Nothing was lost except queue time, because the resubmitted jobs ran, but
+the check before a cancel should look at the job state, not only at the ID.
+
+**torch.compile, clean runs without the profiler** (random weights, batch 1, median ms; no
+thermal flag in any row):
+
+| GPU, job | L | eager | static | compiled, default | compiled, reduce-overhead |
+|---|---|---|---|---|---|
+| H200, 17676639 and 17676640 (two nodes, agree within 1.5%) | 16 | 9.4 to 9.5 | 9.2 to 9.4 | 2.62 | 1.51 |
+| | 512 | 9.5 to 9.6 | 9.3 to 9.5 | 2.82 | 1.55 |
+| | 2,048 | 9.5 to 9.6 | 9.0 to 9.1 | 2.73 | 1.67 |
+| L40S, 17676644 | 16 | 10.4 | 10.0 | 4.30 | 4.04 |
+| | 512 | 10.5 | 10.2 | 4.37 | 4.12 |
+| | 2,048 | 10.5 | 10.1 | 4.47 | 4.23 |
+
+Kernel launches per step, from the separate profiled runs: H200 eager 891, compiled 161;
+L40S eager 875, compiled 145. Under reduce-overhead the profiler reports exactly one
+`cudaGraphLaunch` per step on both GPUs, so the whole step really is replayed as one launch;
+the 275 to 291 "kernels" it also lists are the kernels inside the replayed graph plus
+bookkeeping, not separate launches from the host.
+
+Reading:
+
+- **Eager is CPU-bound on both GPUs**: 9.5 ms on the fastest GPU and 10.5 ms on the slowest,
+  although their memory speeds differ six-fold. The nodes have different CPUs, which is the
+  likelier source of the 1 ms gap.
+- **Compiling helps 3.4 times on the H200 and 2.4 times on the L40S.**
+- **CUDA graphs help a further 1.7 times on the H200 and only 1.06 times on the L40S.** A step
+  must read about 2.4 GB of weights. At the measured read ceilings that takes about 0.54 ms on
+  the H200 and about 3.1 ms on the L40S. So on the L40S the compiled step (4.3 ms) is already
+  within 1.4 times of the memory floor, and removing launch overhead has little left to
+  remove. On the H200 the floor is far below, so launch overhead is still most of the 2.7 ms.
+  The same optimisation is worth 70% on one GPU and 6% on the other, and the roofline floor
+  predicts which.
