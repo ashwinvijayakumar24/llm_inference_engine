@@ -660,3 +660,6 @@ Kernel B: 186 passed, 1 failed.
   clone. CMake refuses a cache created in a different folder, so the build step failed
   (exit 1). The tests still ran against the copied binary. A CMake build folder cannot be
   copied between clones; the new clone now builds from scratch.
+
+Job 17677684 (H200, commit ba20a76, fresh build): build exit 0, kernel A 133 passed, kernel B
+188 passed (187 plus the new rejection test). The fp16 `tl.dot` default is verified.
