@@ -14,7 +14,7 @@ cd "$(dirname "$0")/../.."
 source scripts/pace/env.sh
 
 TORCH_VERSION="${TORCH_VERSION:-2.16.0}"
-TORCH_CUDA="${TORCH_CUDA:-cu134}"
+TORCH_CUDA="${TORCH_CUDA:-cu132}"
 FLASHINFER_VERSION="${FLASHINFER_VERSION:-0.7.8}"
 
 if [ -x "$PY" ]; then

@@ -335,5 +335,7 @@ void launch_attention_decode_v3(
     launch_attention_decode_v3_prealloc(
         Q, K, V, out, pm, pl, pa, n_heads, n_kv_heads, kv_seq, head_dim, scale);
 
+    // The launches above are asynchronous; finish them before freeing their scratch.
+    cudaDeviceSynchronize();
     cudaFree(pm); cudaFree(pl); cudaFree(pa);
 }

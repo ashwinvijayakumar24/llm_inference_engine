@@ -15,7 +15,7 @@ SSH="ssh -o BatchMode=yes -o ConnectTimeout=20"
 rsync -az --delete -e "$SSH" \
     --exclude .git --exclude build --exclude weights --exclude teaching --exclude .claude \
     --exclude __pycache__ --exclude '*.egg-info' --exclude logs --exclude dev_out \
-    --exclude bench/logs --exclude .pytest_cache \
+    --exclude bench/logs --exclude bench/results --exclude .pytest_cache \
     ./ "$REMOTE:$DEV/"
 [ "${1:-}" = "--sync-only" ] && { echo synced; exit 0; }
 

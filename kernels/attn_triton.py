@@ -14,7 +14,8 @@ per sequence:
     q:    (B, n_heads, head_dim)        one new query token per sequence
     k, v: (B, n_kv, L, head_dim)        "HND" layout, or
           (B, L, n_kv, head_dim)        "NHD" layout (the engine cache's order)
-    lens: (B,)                          sequence b uses tokens [0, lens[b])
+    lens: (B,)                          sequence b uses tokens [0, lens[b]); every lens[b] >= 1
+                                        (a length of 0 gives 0/0 = NaN; not checked, a check would sync)
     out:  (B, n_heads, head_dim)
 
 fp16 in and out, fp32 accumulation. Query head h reads KV head h // GROUPS.
@@ -49,19 +50,22 @@ import triton.language as tl
 # How the two matrix products are computed. Chosen at compile time.
 DOT_MANUAL = 0   # broadcast multiply + tl.sum, all fp32 (default; mirrors the CUDA kernel)
 DOT_FP16 = 1     # tl.dot on fp16 tiles (tensor cores; p is rounded to fp16)
-DOT_FP32 = 2     # tl.dot on fp32 tiles
+DOT_FP32 = 2     # tl.dot on fp32 tiles, IEEE precision (see the note at the call)
 
 MAX_SPLITS = 16  # tile size of the combine kernel's split axis; a power of two
 
 
-@triton.jit
+# do_not_specialize: by default Triton compiles a separate binary when an integer
+# argument equals 1 or is divisible by 16. chunk and n_splits change from call to
+# call, so that default would only multiply compile time.
+@triton.jit(do_not_specialize=["chunk", "n_splits"])
 def _partial(
     q_ptr, k_ptr, v_ptr, lens_ptr,
     pm_ptr, pl_ptr, pa_ptr,             # scratch for partial states (pass 2 input)
     out_ptr,                            # written only when SINGLE_PASS
     stride_qb, stride_qh,               # q/out strides in ELEMENTS: batch, head
     stride_kb, stride_kh, stride_kn,    # k/v strides in elements: batch, KV head, token
-    scale, chunk, n_splits,             # runtime scalars: no recompile when they change
+    scale, chunk, n_splits,             # runtime scalars (see do_not_specialize above)
     N_KV: tl.constexpr,                 # constexpr = known at compile time. Triton
     GROUPS: tl.constexpr,               # compiles one specialised binary per distinct
     HEAD_DIM: tl.constexpr,             # combination of these values.
@@ -113,7 +117,9 @@ def _partial(
         elif DOT_MODE == 1:
             s = tl.dot(q, k.T)                   # fp16 x fp16 -> fp32
         else:
-            s = tl.dot(q.to(tl.float32), k.to(tl.float32).T)
+            # Without input_precision="ieee" Triton runs an fp32 dot in TF32
+            # (19-bit inputs, truncated), which would not be an fp32 result.
+            s = tl.dot(q.to(tl.float32), k.to(tl.float32).T, input_precision="ieee")
         s = s * scale
         # A masked token loaded K = 0, which would score 0, not "absent".
         s = tl.where(mask_n[None, :], s, float("-inf"))
@@ -133,7 +139,7 @@ def _partial(
         elif DOT_MODE == 1:
             pv = tl.dot(p.to(tl.float16), v)
         else:
-            pv = tl.dot(p, v.to(tl.float32))
+            pv = tl.dot(p, v.to(tl.float32), input_precision="ieee")
         acc = acc * alpha[:, None] + pv
         m = m_new
 
@@ -149,7 +155,7 @@ def _partial(
         tl.store(pa_ptr + row[:, None] * HEAD_DIM + offs_d[None, :], acc)
 
 
-@triton.jit
+@triton.jit(do_not_specialize=["n_splits"])
 def _combine(
     pm_ptr, pl_ptr, pa_ptr, out_ptr,
     stride_ob, stride_oh,
@@ -187,7 +193,12 @@ def _combine(
 
 # ---------------------------------------------------------------------------
 # Autotuning: Triton compiles the kernel once per Config, times each, and keeps
-# the fastest. The search runs the first time a new `key` value is seen.
+# the fastest. The search runs the first time a new `key` value is seen. The key
+# can only name kernel arguments, and batch size and context length are not
+# arguments, so one tuner would reuse whatever won on the FIRST shape it saw for
+# every later shape. The wrapper therefore keeps one tuner per (B, L, n_splits).
+# Compiled binaries are cached on the kernel itself, so extra tuners only cost
+# the timing runs.
 # BLOCK_N    tokens per tile
 # num_warps  warps (groups of 32 threads) per program
 # num_stages software-pipelining depth for the loads in the loop
@@ -201,10 +212,7 @@ AUTOTUNE_CONFIGS = [
     ]
 ]
 
-_partial_autotuned = triton.autotune(
-    configs=AUTOTUNE_CONFIGS,
-    key=["HEAD_DIM", "GROUPS", "DOT_MODE", "SINGLE_PASS"],
-)(_partial)
+AUTOTUNE_KEY = ["HEAD_DIM", "GROUPS", "DOT_MODE", "SINGLE_PASS"]
 
 
 # Streaming multiprocessors per GPU: the hardware units programs are scheduled on.
@@ -251,6 +259,23 @@ class TritonDecodeAttention:
         self.pm = torch.empty(rows, dtype=torch.float32, device=device)
         self.pl = torch.empty(rows, dtype=torch.float32, device=device)
         self.pa = torch.empty(rows * head_dim, dtype=torch.float32, device=device)
+        self._tuners, self._last_tuner = {}, None
+
+    # The two hooks a subclass (the paged kernel) replaces.
+    _jit_kernel = staticmethod(lambda: _partial)
+
+    def _new_tuner(self):
+        return triton.autotune(configs=AUTOTUNE_CONFIGS, key=AUTOTUNE_KEY)(_partial)
+
+    def _kernel_for(self, B, L, S):
+        """The pinned kernel, or the autotuner belonging to this shape."""
+        if self.config is not None:
+            return self._jit_kernel(), self.config
+        shape = (B, L, S)
+        if shape not in self._tuners:
+            self._tuners[shape] = self._new_tuner()
+        self._last_tuner = self._tuners[shape]
+        return self._last_tuner, {}
 
     def choose_splits(self, batch: int, L: int) -> int:
         """
@@ -282,8 +307,7 @@ class TritonDecodeAttention:
         chunk = -(-L // S)
         single = S == 1
 
-        kernel = _partial_autotuned if self.config is None else _partial
-        extra = {} if self.config is None else self.config
+        kernel, extra = self._kernel_for(B, L, S)
         kernel[(B * self.n_kv, S)](
             q, k, v, lens, self.pm, self.pl, self.pa, out,
             q.stride(0), q.stride(1),
@@ -303,5 +327,5 @@ class TritonDecodeAttention:
         return out
 
     def best_config(self):
-        """The configuration autotuning picked, or the pinned one."""
-        return self.config if self.config is not None else _partial_autotuned.best_config
+        """The pinned configuration, or what autotuning picked for the last shape called."""
+        return self.config if self.config is not None else self._last_tuner.best_config

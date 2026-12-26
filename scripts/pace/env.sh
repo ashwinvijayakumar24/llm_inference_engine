@@ -11,7 +11,7 @@ PY="$ENV_DIR/bin/python"
 
 export TRITON_CACHE_DIR="$STORE/.cache/triton"
 export TORCHINDUCTOR_CACHE_DIR="$STORE/.cache/torchinductor"
-export FLASHINFER_WORKSPACE_BASE="$STORE/.cache"     # FlashInfer's JIT cache root (to be confirmed on first run)
+export FLASHINFER_WORKSPACE_BASE="$STORE"     # FlashInfer appends .cache/flashinfer itself (flashinfer/jit/env.py)
 export HF_HOME="$STORE/.hf_cache"
 export PIP_CACHE_DIR="$STORE/.cache/pip"
 export PYTHONUNBUFFERED=1
