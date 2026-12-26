@@ -42,7 +42,7 @@ for impl in triton_a triton_a_dot16 triton_a_dot32; do
         -o "/tmp/ncu_${SLURM_JOB_ID}_$impl" \
         "$PY" -m bench.profile_attn_triton --impl "$impl" --B "$B" --L "$L" --calls 3 2>&1 | tail -8
     echo "<<< ncu exit=$?"
-    ncu --import "/tmp/ncu_${SLURM_JOB_ID}_$impl.ncu-rep" --page details > "$out/$impl.txt" 2>&1
+    ncu --import "/tmp/ncu_${SLURM_JOB_ID}_$impl.ncu-repz" --page details > "$out/$impl.txt" 2>&1
     echo "<<< report exit=$? lines=$(wc -l < "$out/$impl.txt")"
     grep -E "^  [A-Za-z_]|Duration|Memory Throughput|DRAM Throughput|Max Bandwidth|Compute \(SM\)|Executed Ipc|Issue Slot Util|Registers Per Thread|Shared Memory Config|Achieved Occupancy|Theoretical Occupancy|L1/TEX Hit|L2 Hit|Block Size|Grid Size|Threads  |Waves Per SM|Dynamic Shared|Stall|Branch" "$out/$impl.txt" | head -80
 done
