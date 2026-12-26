@@ -202,7 +202,7 @@ class TritonPagedDecodeAttention(TritonDecodeAttention):
     """
 
     def __init__(self, n_heads, n_kv, head_dim, max_batch, device="cuda:0",
-                 dot_mode=DOT_MANUAL, config=None, page_size=PAGE_SIZE):
+                 dot_mode=DOT_FP16, config=None, page_size=PAGE_SIZE):
         super().__init__(n_heads, n_kv, head_dim, max_batch, device=device,
                          dot_mode=dot_mode, config=config, kv_layout="NHD")
         assert page_size >= 1

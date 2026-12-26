@@ -48,8 +48,11 @@ import triton
 import triton.language as tl
 
 # How the two matrix products are computed. Chosen at compile time.
-DOT_MANUAL = 0   # broadcast multiply + tl.sum, all fp32 (default; mirrors the CUDA kernel)
-DOT_FP16 = 1     # tl.dot on fp16 tiles (tensor cores; p is rounded to fp16)
+# Measured (docs/triton/FINDINGS.md, 2026-12-26): DOT_FP16 reaches the memory-bandwidth
+# ceiling on an H200 and an L40S. DOT_MANUAL is 7.6x slower on the H200 and 1.5x on the
+# L40S: it needs 250 registers per thread, which caps occupancy at 12.5%.
+DOT_MANUAL = 0   # broadcast multiply + tl.sum, all fp32 (mirrors the CUDA kernel; the teaching case)
+DOT_FP16 = 1     # tl.dot on fp16 tiles (tensor cores; p is rounded to fp16). The default.
 DOT_FP32 = 2     # tl.dot on fp32 tiles, IEEE precision (see the note at the call)
 
 MAX_SPLITS = 16  # tile size of the combine kernel's split axis; a power of two
@@ -243,7 +246,7 @@ class TritonDecodeAttention:
     """
 
     def __init__(self, n_heads, n_kv, head_dim, max_batch, device="cuda:0",
-                 dot_mode=DOT_MANUAL, config=None, kv_layout="HND"):
+                 dot_mode=DOT_FP16, config=None, kv_layout="HND"):
         groups = n_heads // n_kv
         assert n_heads % n_kv == 0, "n_heads must be a multiple of n_kv"
         # tl.arange needs power-of-two lengths.
