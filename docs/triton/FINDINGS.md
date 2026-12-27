@@ -74,14 +74,14 @@ compute-bound on any of the three GPUs.
 
 | # | Prediction | Result |
 |---|---|---|
-| P1 | The three product modes (manual fp32, `tl.dot` fp16, `tl.dot` fp32) tie within 10% at large B x L, because compute is not the limit. | pending |
-| P2 | At batch 1 and L <= 8192 the time is flat in L (overhead-bound). The crossover to bandwidth-bound is near B x L = 40,000 tokens on the A100, assuming ~50 us of launch overhead. The overhead figure is a guess. | pending |
-| P3 | A large tensor copy reaches 80 to 90% of the vendor bandwidth. At large B x L, kernel A is within 1.5x of the floor computed from that measured bandwidth. | pending |
-| P4 | CUDA v3 at batch 1, L = 131,072 takes 1 to 3 ms against a 173 us floor: it handles one token at a time with a thread barrier per token, so it is limited by that serial loop, not by bandwidth. | pending |
-| P5 | PyTorch attention with K and V expanded to 32 heads reads 4x the bytes and is at least 4x slower than kernel A at large sizes. A grouped call (Q reshaped to `[B, 8, 4, 64]`) is within 2x. | pending |
-| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | pending |
-| P7 | At large sizes the speed order follows bandwidth: H100, A100, L40S, although the L40S has the highest fp32 peak. | pending |
-| P8 | Nsight Compute hardware counters are not available to ordinary cluster users. | pending |
+| P1 | The three product modes (manual fp32, `tl.dot` fp16, `tl.dot` fp32) tie within 10% at large B x L, because compute is not the limit. | **Right on the L40S, wrong on the H200.** L40S: the two `tl.dot` modes tie within 1% at the memory ceiling and manual is 1.5x slower. H200: fp16 `tl.dot` is at the ceiling, fp32 `tl.dot` 3.6x slower, manual 7.5x slower. Compute is the limit whenever the compiled arithmetic cannot keep up with that GPU's memory. A100 and H100 pending. |
+| P2 | At batch 1 and L <= 8192 the time is flat in L (overhead-bound). The crossover to bandwidth-bound is near B x L = 40,000 tokens on the A100, assuming ~50 us of launch overhead. The overhead figure is a guess. | **Flat region right, crossover too low for the fast modes.** Batch 1 is flat in L up to 8,192 on both GPUs (67 to 75 us; the guessed 50 us overhead was close). With fp16 `tl.dot` on the H200 it stays flat to 32,768 tokens. The A100 crossover figure is pending. |
+| P3 | A large tensor copy reaches 80 to 90% of the vendor bandwidth. At large B x L, kernel A is within 1.5x of the floor computed from that measured bandwidth. | **Right on both GPUs measured.** Copy reaches 85% (H200) and 76% (L40S) of the vendor figure; read reaches 93% and 88%. Kernel A in fp16 `tl.dot` mode is within 1.05x of the measured read ceiling at large sizes. Only the copy on the L40S falls just under the predicted 80%. |
+| P4 | CUDA v3 at batch 1, L = 131,072 takes 1 to 3 ms against a 173 us floor: it handles one token at a time with a thread barrier per token, so it is limited by that serial loop, not by bandwidth. | **Right about the cause, too optimistic about the size.** 7.5 ms on the H200 and 5.6 ms on the L40S, against the predicted 1 to 3 ms. It moves K and V at 36 to 48 GB/s on GPUs with 757 and 4,400 GB/s, so the serial loop is the limit. |
+| P5 | PyTorch attention with K and V expanded to 32 heads reads 4x the bytes and is at least 4x slower than kernel A at large sizes. A grouped call (Q reshaped to `[B, 8, 4, 64]`) is within 2x. | **Right on the L40S, wrong on the H200.** L40S: expanded is 3.9 to 4.0x slower than kernel A's `tl.dot` modes and grouped is within 2%. H200: expanded is 3.3 to 4.0x slower than the fp16 mode, but grouped is 1.2 to 1.5x slower at large batch and 15x slower at batch 1, L = 131,072, which I have not explained. |
+| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | Not evaluated yet. The sweep records the chosen split count per cell; the analysis waits for the A100 run that the prediction names. |
+| P7 | At large sizes the speed order follows bandwidth: H100, A100, L40S, although the L40S has the highest fp32 peak. | Pending (needs the A100 and H100). The two GPUs measured do follow bandwidth: the H200 is 5.6x faster than the L40S at large sizes in fp16 `tl.dot` mode, against a measured read-bandwidth ratio of 5.9. |
+| P8 | Nsight Compute hardware counters are not available to ordinary cluster users. | **Wrong.** `ncu --set full` works for ordinary users on compute nodes (job 17674937). |
 
 ## Run log
 
