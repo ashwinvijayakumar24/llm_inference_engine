@@ -8,7 +8,7 @@ replayed many times and the wall time means nothing.
 
 Triton arms run with a PINNED configuration (no autotuning), otherwise the
 profiler would also see the autotuner's timing launches.
-See scripts/pace/ncu_attn.sbatch for how it is driven.
+See scripts/cluster/ncu_attn.sbatch for how it is driven.
 """
 
 import argparse

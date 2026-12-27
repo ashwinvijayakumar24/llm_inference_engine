@@ -15,7 +15,7 @@
 # interactive A100 nodes vary in contention and clocks, so absolute tok/s is
 # only comparable within a single allocation.
 #
-#   sbatch scripts/pace_bench.sbatch
+#   sbatch scripts/cluster_bench.sbatch
 #   squeue -u $USER
 #   tail -f bench/logs/bench_<jobid>.out
 #

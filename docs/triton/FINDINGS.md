@@ -4,7 +4,7 @@ This is the running record of the Triton kernel study: what was predicted, what 
 broke, and every number measured. Entries are appended in date order and are not rewritten
 afterwards. A prediction that turns out wrong stays here, marked wrong.
 
-**Current status (2026-12-25): no GPU code in this study has been run yet.** The Georgia Tech
+**Current status (2026-12-25): no GPU code in this study has been run yet.** The shared Slurm GPU
 cluster was unreachable when the code was written, so the Triton kernel, the new CUDA entry
 points and the cluster scripts are unexecuted. Only the CPU emulation of the algorithm has run
 (49 tests pass).
@@ -17,7 +17,7 @@ points and the cluster scripts are unexecuted. Only the CPU emulation of the alg
 | CPU emulation of the same algorithm | `kernels/attn_tile_emulation.py` | 49 tests pass on CPU |
 | Fair CUDA baseline (no sync, no per-call malloc) | `kernels/bindings.cpp` | written, not compiled |
 | GPU tests | `tests/test_attention_triton.py` | written, not run |
-| Cluster scripts | `scripts/pace/`, `scripts/dev_sync.sh` | written, not run |
+| Cluster scripts | `scripts/cluster/`, `scripts/dev_sync.sh` | written, not run |
 
 ## Facts checked against sources before writing code (2026-12-25)
 
@@ -87,7 +87,7 @@ compute-bound on any of the three GPUs.
 
 ### 2026-12-25: setup, no GPU access
 
-- `ssh` to the cluster login node timed out three times across the session (the university VPN
+- `ssh` to the cluster login node timed out three times across the session (the VPN
   was not connected). Nothing could be checked or run there: driver version, modules, GPU
   variants, Nsight Compute permissions are all unknown.
 - Wrote the fair CUDA entry points, the CPU emulation, kernel A, its tests and the cluster
@@ -100,7 +100,7 @@ compute-bound on any of the three GPUs.
   - the manual product mode builds a `[GROUPS, BLOCK_N, 64]` intermediate, which may compile
     slowly or run badly at `BLOCK_N = 128`;
   - the CUDA kernel is built with the 12.9 toolkit while PyTorch 2.16 carries CUDA 13 libraries;
-  - `FLASHINFER_WORKSPACE_BASE` in `scripts/pace/env.sh` is an unconfirmed guess at how to move
+  - `FLASHINFER_WORKSPACE_BASE` in `scripts/cluster/env.sh` is an unconfirmed guess at how to move
     FlashInfer's kernel cache out of the home folder.
 
 ### 2026-12-25 (later): cluster reachable, environment built, first node facts
@@ -176,7 +176,7 @@ avoidable errors.
   cache writes on 2.16 is the main open risk.
 - Jobs replaced so that they test this code. Cancelled by ID: old probes 17657283 and 17657284
   (they would have tested commit 424f698, before the fixes above). Fresh clone on the cluster at
-  `~/ps-simpliearn-0/llm_inference_engine_r2`, commit 3fa8dae. Submitted from it on the free
+  `$STORE/llm_inference_engine_r2`, commit 3fa8dae. Submitted from it on the preemptible
   queue: probe 17665561 (A100, 1 h), probe 17665562 (L40S, 1 h), compile benchmark 17665563
   (L40S, random weights, 1 h). Driver checks 17657024 (A100) and 17657026 (H100) still pending.
 
@@ -276,10 +276,10 @@ by ID before it started because 17673003 runs the same build and tests.
   files just committed also existed there untracked, and my command did not stop on the error.
   Seven jobs (17673306 to 17673312) were submitted at the old commit 1169c84. All were still
   pending; cancelled by ID. I moved the clone's result folder aside (kept, not deleted, in
-  `~/ps-simpliearn-0/lie-r2-results-dup`), pulled, and restored the tracked files. Lesson:
+  `$STORE/lie-r2-results-dup`), pulled, and restored the tracked files. Lesson:
   cluster command chains use `set -e`, and results are copied off the cluster before the
   commit that adds them is pulled there.
-- Sweep submitted at commit 26b9d91, all on the free queue. Kernel benchmark: 17673315 (H200),
+- Sweep submitted at commit 26b9d91, all on the preemptible queue. Kernel benchmark: 17673315 (H200),
   17673316 (A100), 17673317 (H100), 17673318 (L40S). Compile benchmark, random weights:
   17673319 (A100), 17673320 (H100), 17673321 (L40S).
 
@@ -321,7 +321,7 @@ What the table says:
   efficiently the generated code reaches them. The flaw in my reasoning before the run was to
   treat "below the ridge point" as "the arithmetic is free". It is only free if the compiler
   produces arithmetic that runs near the hardware's peak, and the broadcast multiply-and-sum
-  evidently does not. A profiling job (`scripts/pace/ncu_attn.sbatch`) is queued to find out
+  evidently does not. A profiling job (`scripts/cluster/ncu_attn.sbatch`) is queued to find out
   where the manual mode's time goes.
 - **The fp16 `tl.dot` mode reaches 1,600 to 2,500 GB/s**, about 40 to 60% of the measured
   ceiling. That is the only arm for which "approaching bandwidth-bound" is a fair description.

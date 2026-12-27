@@ -43,7 +43,7 @@ docs/TASKS.md
 docs/MODEL.md
 docs/model_config.md
 docs/tensor_dump.txt
-docs/PACE_RUNBOOK.md
+docs/CLUSTER_RUNBOOK.md
 CLAIMS_AUDIT.md
 SERVING_INTERFACE.md
 ENGINE_INTERVIEW_DRILL.md

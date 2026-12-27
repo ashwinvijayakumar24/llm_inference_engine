@@ -5,7 +5,7 @@ Benchmark harness: TTFT, decode tok/s, p50/p99 inter-token latency.
 Usage (Mac CPU):
     python bench/harness.py --max-tokens 128 --n-runs 3
 
-Usage (PACE A100 — after model_gpu.py is implemented):
+Usage (cluster A100 — after model_gpu.py is implemented):
     python bench/harness.py --backend gpu --max-tokens 128 --n-runs 5
 
 Output: bench/results/<timestamp>_<host>_<backend>.{json,csv}

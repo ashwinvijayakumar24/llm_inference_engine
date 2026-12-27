@@ -1,9 +1,9 @@
 #!/bin/bash
-# Build the Python environment for the Triton study. Run on the PACE LOGIN node
+# Build the Python environment for the Triton study. Run on the cluster LOGIN node
 # (downloads only; nothing heavy executes here).
 #
-#   bash scripts/pace/setup_env.sh              # torch from the default CUDA build
-#   TORCH_CUDA=cu134 bash scripts/pace/setup_env.sh
+#   bash scripts/cluster/setup_env.sh              # torch from the default CUDA build
+#   TORCH_CUDA=cu134 bash scripts/cluster/setup_env.sh
 #
 # Pins: torch 2.16.0 pins triton 3.9.0, the version kernels/attn_triton.py was
 # written against. If the node driver is too old for CUDA 13.x wheels (the probe
@@ -11,7 +11,7 @@
 # re-check the Triton API notes in docs/triton/FINDINGS.md.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-source scripts/pace/env.sh
+source scripts/cluster/env.sh
 
 TORCH_VERSION="${TORCH_VERSION:-2.16.0}"
 TORCH_CUDA="${TORCH_CUDA:-cu132}"

@@ -1,6 +1,6 @@
-# Shared settings for every PACE script in the Triton study. Source it; do not run it.
+# Shared settings for every cluster script in the Triton study. Source it; do not run it.
 #
-#   source scripts/pace/env.sh
+#   source scripts/cluster/env.sh
 #
 # Caches are pointed at project storage on purpose: Triton's default
 # (~/.triton/cache) and torch.compile's both live in the 20 GB home folder.

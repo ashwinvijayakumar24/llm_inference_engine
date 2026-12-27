@@ -3,13 +3,13 @@
 #
 # One GPU job sits in the DEV folder and waits. Each time the file
 # dev_out/trigger changes, it runs the target named inside it (a name from
-# scripts/pace/targets.sh) and writes dev_out/<n>.log, then dev_out/<n>.done
+# scripts/cluster/targets.sh) and writes dev_out/<n>.log, then dev_out/<n>.done
 # holding the exit code. scripts/dev_sync.sh on the Mac drives it.
 #
 # The job gives the GPU back after IDLE_LIMIT seconds without a trigger.
 # Submit from the dev folder, never from the clone that benchmark jobs use:
 #
-#   cd ~/ps-simpliearn-0/lie-dev && mkdir -p logs dev_out && sbatch scripts/pace/dev_watch.sbatch
+#   cd $STORE/lie-dev && mkdir -p logs dev_out && sbatch scripts/cluster/dev_watch.sbatch
 #
 #SBATCH --job-name=triton-dev
 #SBATCH --account=paceship-simpliearn
@@ -39,7 +39,7 @@ while true; do
         last="$cur"; idle=0
         n="${cur%% *}"; target="${cur#* }"
         echo "[$(date +%T)] run $n: $target"
-        bash scripts/pace/targets.sh "$target" > "dev_out/$n.log" 2>&1
+        bash scripts/cluster/targets.sh "$target" > "dev_out/$n.log" 2>&1
         echo $? > "dev_out/$n.done"
     else
         sleep 2; idle=$((idle + 2))

@@ -4,9 +4,9 @@
 # modes at one size, and saves the full text report next to the benchmark
 # results. Settles prediction P8 (can an ordinary user read the counters?).
 #
-#   mkdir -p logs && sbatch scripts/pace/ncu_attn.sbatch                     # A100
-#   sbatch --partition=gpu-h200 --gres=gpu:h200:1 scripts/pace/ncu_attn.sbatch
-#   NCU_B=64 NCU_L=8192 sbatch --export=ALL scripts/pace/ncu_attn.sbatch
+#   mkdir -p logs && sbatch scripts/cluster/ncu_attn.sbatch                     # A100
+#   sbatch --partition=gpu-h200 --gres=gpu:h200:1 scripts/cluster/ncu_attn.sbatch
+#   NCU_B=64 NCU_L=8192 sbatch --export=ALL scripts/cluster/ncu_attn.sbatch
 #
 #SBATCH --job-name=triton-ncu
 #SBATCH --account=paceship-simpliearn
@@ -23,7 +23,7 @@
 set -uo pipefail
 module load cuda/12.9.1
 cd "$SLURM_SUBMIT_DIR"
-source scripts/pace/env.sh
+source scripts/cluster/env.sh
 echo "job $SLURM_JOB_ID qos ${SLURM_JOB_QOS:-?} code $(git rev-parse HEAD) dirty=$(git status --porcelain -uno | wc -l)"
 nvidia-smi --query-gpu=name,compute_cap,memory.total,driver_version --format=csv
 ncu --version | head -2

@@ -5,7 +5,7 @@ Times v1/v2/v3 kernels and PyTorch SDPA on decode-shaped inputs (one query token
 varying kv_seq), using CUDA events for accurate GPU timing. Writes a CSV row per
 (version, kv_seq).
 
-Usage (PACE):
+Usage (cluster):
     python -m bench.bench_attn_kernel
 """
 

@@ -9,8 +9,8 @@
 #     squeue -u $USER
 #     tail -f logs/gpu_oracle_<jobid>.out
 #
-# QOS is `embers`: free and preemptible. Correct for a correctness run, since no
-# published number comes from it. Benchmarks use `inferno`.
+# The job runs on the preemptible queue. Correct for a correctness run, since no
+# published number comes from it. Benchmarks use the non-preemptible queue.
 #
 #SBATCH --job-name=gpu_oracle
 #SBATCH --account=paceship-simpliearn

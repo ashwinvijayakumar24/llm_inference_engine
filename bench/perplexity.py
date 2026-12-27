@@ -9,7 +9,7 @@ Teacher forcing: run one no-cache forward over the whole token sequence, read th
 log-prob the model assigned to each actual next token, average the negative
 log-probs, exponentiate.
 
-Usage (PACE):
+Usage (cluster):
     python -m bench.perplexity --mode fp16
     python -m bench.perplexity --mode int8
     python -m bench.perplexity --mode int4 --group-size 128

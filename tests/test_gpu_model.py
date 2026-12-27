@@ -1,6 +1,6 @@
 """
 End-to-end GPU model tests — require real weights and CUDA.
-Marked @slow: run once on PACE to validate, not in daily loop.
+Marked @slow: run once on the cluster to validate, not in daily loop.
 
     pytest tests/test_gpu_model.py -v -m slow
 

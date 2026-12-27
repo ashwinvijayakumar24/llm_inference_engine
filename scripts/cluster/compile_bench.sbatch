@@ -4,15 +4,15 @@
 # from the dev folder), so every result names its code. Every arm runs in THIS
 # job on THIS node: numbers from different nodes are not comparable.
 #
-#   mkdir -p logs && sbatch scripts/pace/compile_bench.sbatch                       # A100
-#   sbatch --partition=gpu-h100 --gres=gpu:h100:1 scripts/pace/compile_bench.sbatch
-#   sbatch --partition=gpu-l40s --gres=gpu:l40s:1 scripts/pace/compile_bench.sbatch
+#   mkdir -p logs && sbatch scripts/cluster/compile_bench.sbatch                       # A100
+#   sbatch --partition=gpu-h100 --gres=gpu:h100:1 scripts/cluster/compile_bench.sbatch
+#   sbatch --partition=gpu-l40s --gres=gpu:l40s:1 scripts/cluster/compile_bench.sbatch
 #
 # The benchmark runs with random weights unless told otherwise, so it needs no
 # Hugging Face login. COMPILE_BENCH_ARGS replaces the arguments entirely:
-#   COMPILE_BENCH_ARGS="" sbatch --export=ALL scripts/pace/compile_bench.sbatch                    # real weights in ./weights
-#   COMPILE_BENCH_ARGS="--random-weights --dump-code --L 128" sbatch --export=ALL scripts/pace/compile_bench.sbatch
-#   COMPILE_BENCH_ARGS="--random-weights --resume bench/results/compile/<file>.json" sbatch --export=ALL scripts/pace/compile_bench.sbatch
+#   COMPILE_BENCH_ARGS="" sbatch --export=ALL scripts/cluster/compile_bench.sbatch                    # real weights in ./weights
+#   COMPILE_BENCH_ARGS="--random-weights --dump-code --L 128" sbatch --export=ALL scripts/cluster/compile_bench.sbatch
+#   COMPILE_BENCH_ARGS="--random-weights --resume bench/results/compile/<file>.json" sbatch --export=ALL scripts/cluster/compile_bench.sbatch
 #
 #SBATCH --job-name=compile-bench
 #SBATCH --account=paceship-simpliearn
@@ -29,7 +29,7 @@
 set -uo pipefail          # not -e: a failing stage must not hide the later ones
 module load cuda/12.9.1
 cd "$SLURM_SUBMIT_DIR"
-source scripts/pace/env.sh
+source scripts/cluster/env.sh
 echo "job $SLURM_JOB_ID qos ${SLURM_JOB_QOS:-?} code $(git rev-parse HEAD) dirty=$(git status --porcelain -uno | wc -l)"
 nvidia-smi --query-gpu=name,compute_cap,memory.total,driver_version --format=csv
 

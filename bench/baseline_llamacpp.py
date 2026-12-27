@@ -1,17 +1,17 @@
 """
-llama.cpp baseline — run on PACE A100 (Phase 3.4).
+llama.cpp baseline — run on a cluster A100 (Phase 3.4).
 
 Uses llama-bench (llama.cpp's purpose-built benchmark tool) with CSV output.
 llama-bench runs non-interactively and reports prefill (pp) and decode (tg)
 tokens/sec directly — no fragile stdout parsing of the chat CLI.
 
-Usage (PACE only):
+Usage (cluster only):
     python -m bench.baseline_llamacpp \\
         --gguf-path weights/model.gguf \\
         --llama-bench-bin ../llama.cpp/build/bin/llama-bench \\
         --max-tokens 128
 
-Prerequisites (do once on PACE):
+Prerequisites (do once on the cluster):
     git clone https://github.com/ggerganov/llama.cpp
     cd llama.cpp
     cmake -B build -DGGML_CUDA=ON && cmake --build build -j4

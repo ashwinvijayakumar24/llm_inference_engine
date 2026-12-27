@@ -8,13 +8,13 @@ These are working notes from June 2026. [BENCHMARKS.md](../BENCHMARKS.md) is the
 
 ## 📊 Results Summary — All Numbers in One Place
 
-Everything accomplished and every benchmark number. All measured on **NVIDIA A100 40GB** (GT PACE Phoenix), Llama 3.2 1B Instruct, fp16 unless noted. Detailed methodology in the per-phase sections below.
+Everything accomplished and every benchmark number. All measured on **NVIDIA A100 40GB** (shared Slurm GPU cluster), Llama 3.2 1B Instruct, fp16 unless noted. Detailed methodology in the per-phase sections below.
 
 ### What was accomplished
 
 | Phase | Deliverable | Status |
 |-------|-------------|--------|
-| 0 | Repo, weights, tokenizer, PACE A100 + CUDA 12.9.1 + nanobind toolchain | ✅ |
+| 0 | Repo, weights, tokenizer, cluster A100 + CUDA 12.9.1 + nanobind toolchain | ✅ |
 | 1 | From-scratch forward pass (RoPE, GQA, RMSNorm, SwiGLU) — HF-validated | ✅ |
 | 2 | KV cache, sampling (greedy/temp/top-k/top-p), CLI, OpenAI-compatible server | ✅ |
 | 3 | GPU port (PyTorch fp16), benchmark harness, baselines vs HF + llama.cpp | ✅ |
@@ -116,7 +116,7 @@ Stub modules (all currently `raise NotImplementedError`) exist so the import gra
 | `safetensors` | Load model weights | Memory-mapped, safe (no pickle exploit surface), standard for modern HF models. |
 | `tokenizers` | Tokenize prompts | Rust-backed Hugging Face library — fast, correct, handles Llama's BPE + chat template. Per PRD: tokenizer is a library boundary, not from-scratch. |
 | `transformers` | HuggingFace oracle for correctness validation | The reference implementation we diff against in Phase 1. Not used in the engine's hot path. |
-| `torch` | GPU tensor operations (Phase 3+) and oracle forward passes | Needed for the HF oracle and for the PACE GPU path. On Mac: CPU/MPS only. |
+| `torch` | GPU tensor operations (Phase 3+) and oracle forward passes | Needed for the HF oracle and for the cluster GPU path. On Mac: CPU/MPS only. |
 | `fastapi` + `uvicorn` | OpenAI-compatible HTTP serving | FastAPI gives typed request/response models and automatic `/docs`. Uvicorn is the ASGI server behind it. |
 | `huggingface_hub` | Downloading model weights | Standard HF snapshot download; handles sharded safetensors and auth tokens. |
 | `pytest` | Test runner | Standard Python test framework. Every acceptance criterion in TASKS.md maps to a test. |
@@ -224,7 +224,7 @@ The system turn is injected automatically by the template (with a "Cutting Knowl
 
 ---
 
-## Phase 0.4 — PACE Environment Bootstrap ✅
+## Phase 0.4 — Cluster Environment Bootstrap ✅
 
 **Completed:** 2026-06-05
 
@@ -232,17 +232,17 @@ The system turn is injected automatically by the template (with a "Cutting Knowl
 
 | Step | Result |
 |------|--------|
-| SSH into Phoenix, confirmed `paceship-simpliearn` account active | ✅ |
+| SSH into the cluster, confirmed the `<account>` Slurm account active | ✅ |
 | `salloc --partition=interactive-cpu2 --gres=gpu:a100:1` — A100 visible in `nvidia-smi` | ✅ |
 | `module load cuda/12.9.1` — `nvcc --version` confirmed | ✅ |
 | Compiled and ran `kernels/hello.cu` — 2 blocks × 4 threads printed from device | ✅ |
-| `~/ps-simpliearn-0` writable — used as persistent project storage | ✅ |
+| `$STORE` writable — used as persistent project storage | ✅ |
 
 #### Environment notes
 
 - **CUDA version:** 12.9.1 (highest 12.x available; CUDA 13 skipped — too new, less ecosystem support)
-- **Python:** loaded via `module load anaconda3` → `conda create -n llm python=3.11` — the PACE Python 3.11 module ships without pip, so conda is required
-- **Storage:** code and weights live in `~/ps-simpliearn-0/llm_inference_engine` (persistent project storage, 1 TB). Never use `/scratch/` — auto-deleted after 60 days.
+- **Python:** loaded via `module load anaconda3` → `conda create -n llm python=3.11` — the cluster's Python 3.11 module ships without pip, so conda is required
+- **Storage:** code and weights live in `$STORE/llm_inference_engine` (persistent project storage, 1 TB). Never use `/scratch/` — auto-deleted after 60 days.
 
 #### hello.cu output (confirms GPU alive)
 ```
@@ -319,7 +319,7 @@ The key insight: nanobind gives direct access to the NumPy buffer's raw pointer 
 
 #### Phase 0 milestone ✅
 - Mac toolchain: loads Llama 3.2 1B weights, tokenizes, full forward pass matches HF oracle, 45/45 tests passing
-- PACE toolchain: A100 visible, CUDA 12.9.1 loaded, `nvcc` compiles, nanobind round-trips NumPy through a CUDA kernel correctly
+- Cluster toolchain: A100 visible, CUDA 12.9.1 loaded, `nvcc` compiles, nanobind round-trips NumPy through a CUDA kernel correctly
 
 ---
 
@@ -840,7 +840,7 @@ return ((x32 / rms) * weight.float()).half()
 
 #### Build and environment issues
 
-**`module load anaconda3` required before `conda activate llm`.** The PACE Python 3.11 module ships without pip. Conda env `llm` created with `conda create -n llm python=3.11`. Must load anaconda3 module first each session.
+**`module load anaconda3` required before `conda activate llm`.** The cluster's Python 3.11 module ships without pip. Conda env `llm` created with `conda create -n llm python=3.11`. Must load anaconda3 module first each session.
 
 **`pip install accelerate` required for `device_map` in transformers.** `AutoModelForCausalLM.from_pretrained(..., device_map="cuda:0")` requires the `accelerate` package as a backend for device placement. Not listed as a transformers dependency in older versions.
 
@@ -926,7 +926,7 @@ Both are cosmetic. The `torch_dtype` deprecation is a transformers version diffe
 |------|---------|
 | `bench/baseline_llamacpp.py` | Runs `llama-bench` via subprocess, parses CSV output, writes results row |
 
-#### Setup steps (one-time on PACE)
+#### Setup steps (one-time on the cluster)
 
 ```bash
 git clone https://github.com/ggerganov/llama.cpp
@@ -1033,7 +1033,7 @@ Scope decision: **3 of 5 features**. Quantization → custom CUDA kernel → con
 | `engine/model_gpu.py` | `forward_all()` — all-position logits (no cache) for perplexity eval |
 | `bench/perplexity.py` + `bench/computing_history.txt` | teacher-forcing perplexity for fp16/int8/int4 |
 | `bench/harness.py` | `--quant none\|int8\|int4` flag, `weight_mem_mb` column |
-| `tests/test_quant.py` | 10 fast tests (Mac CPU) + 1 slow (PACE: int8 argmax matches fp16) |
+| `tests/test_quant.py` | 10 fast tests (Mac CPU) + 1 slow (cluster GPU: int8 argmax matches fp16) |
 
 #### What quantization is
 
@@ -1072,7 +1072,7 @@ Quantizing computes the scale in fp32 but stores it as fp16. If quant rounds wit
 
 #### Tests
 - **Fast (Mac CPU, no weights):** int8/int4 round-trip error bounded; int4 pack/unpack exact identity; `linear()` bit-identical to `x @ w.T` for plain fp16; quantized `linear` matches `x @ dequant(W).T`; memory ordering int4 < int8 < fp16; zero-row produces no NaN.
-- **Slow (PACE, real weights):** int8 model prefill → finite logits, first-token argmax matches fp16 (catches wrong-scale-axis bug). Loads one model at a time (`del` + `empty_cache`) to avoid OOM.
+- **Slow (cluster GPU, real weights):** int8 model prefill → finite logits, first-token argmax matches fp16 (catches wrong-scale-axis bug). Loads one model at a time (`del` + `empty_cache`) to avoid OOM.
 
 ---
 
@@ -1144,11 +1144,11 @@ The kernel does not beat SDPA at any length. The v1→v2→v3 deltas demonstrate
 
 **+4% end-to-end — and the small size is the important lesson (Amdahl's law).** At these context lengths attention is a *minor fraction* of each decode step; the time is dominated by the **linear GEMMs** (Q/K/V/O projections + the 2048→8192→2048 FFN), which load ~2.4 GB of weights every step and which the attention kernel does not touch. Speeding up ~15% of the work caps the end-to-end gain at ~15%. The kernel's real win is visible in the microbenchmark and grows with context length (where attention's share rises).
 
-> Benchmarking caveat: the off/on comparison above is on the **same node** back-to-back (valid). An earlier Phase 3 run measured ~79 tok/s on a *different* PACE node — interactive A100 nodes vary in GPU contention and clocks, so cross-session absolute tok/s are not directly comparable. Always compare configs measured in the same session.
+> Benchmarking caveat: the off/on comparison above is on the **same node** back-to-back (valid). An earlier Phase 3 run measured ~79 tok/s on a *different* node — interactive A100 nodes vary in GPU contention and clocks, so cross-session absolute tok/s are not directly comparable. Always compare configs measured in the same session.
 
 #### Correctness
 
-- **21 fast tests** (`@cuda_only`, synthetic, run on PACE): per-version (v1/v2/v3) diff vs torch reference across `kv_seq ∈ {1,7,64,333,2048}`; the 100-random-input hard gate (< 1e-3); GQA mapping (head `h` reads KV head `h//4`).
+- **21 fast tests** (`@cuda_only`, synthetic, run on the cluster): per-version (v1/v2/v3) diff vs torch reference across `kv_seq ∈ {1,7,64,333,2048}`; the 100-random-input hard gate (< 1e-3); GQA mapping (head `h` reads KV head `h//4`).
 - **1 slow test:** end-to-end greedy generation with kernel **on** produces **identical tokens** to kernel **off** on the real model (20 tokens). Both models share one weights dict to avoid OOM.
 
 #### Key lessons

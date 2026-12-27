@@ -1,9 +1,9 @@
 #!/bin/bash
 # First job of the Triton study: record what the node actually is, build the
-# CUDA kernel, and run every kernel test. Free queue, single GPU.
+# CUDA kernel, and run every kernel test. Preemptible queue, single GPU.
 #
-#   mkdir -p logs && sbatch scripts/pace/probe.sbatch
-#   sbatch --partition=gpu-h100 --gres=gpu:h100:1 scripts/pace/probe.sbatch
+#   mkdir -p logs && sbatch scripts/cluster/probe.sbatch
+#   sbatch --partition=gpu-h100 --gres=gpu:h100:1 scripts/cluster/probe.sbatch
 #
 #SBATCH --job-name=triton-probe
 #SBATCH --account=paceship-simpliearn
@@ -24,6 +24,6 @@ echo "job $SLURM_JOB_ID qos ${SLURM_JOB_QOS:-?} code $(git rev-parse --short HEA
 
 for t in probe build test-all; do
     echo; echo "########## $t ##########"
-    bash scripts/pace/targets.sh "$t"; echo "<<< $t exit=$?"
+    bash scripts/cluster/targets.sh "$t"; echo "<<< $t exit=$?"
 done
 echo JOB_DONE

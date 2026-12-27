@@ -1,10 +1,10 @@
 #!/bin/bash
 # Build the custom CUDA decode-attention kernels.
-# Run from repo root on PACE after: module load cuda/12.9.1
+# Run from repo root on the cluster after: module load cuda/12.9.1
 #
 # CUDA_ARCH selects the target compute capability. It was hardcoded to 80 (A100),
-# which silently produces a binary that will not run on anything else — and PACE
-# Phoenix has far more than A100s available:
+# which silently produces a binary that will not run on anything else — and the
+# cluster has far more than A100s available:
 #
 #     sm_80  A100          gpu-a100        (2/node, one node with 8)
 #     sm_89  L40S          gpu-l40s        (8/node, 0.78x the A100 SU rate)

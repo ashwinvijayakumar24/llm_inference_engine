@@ -2,10 +2,10 @@
 # Named things a GPU job can run. Used by probe.sbatch and by dev_watch.sbatch.
 # A fixed list, so the watcher only ever runs a command written in this file.
 #
-#   bash scripts/pace/targets.sh <target>
+#   bash scripts/cluster/targets.sh <target>
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-source scripts/pace/env.sh
+source scripts/cluster/env.sh
 
 target="${1:-}"
 case "$target" in

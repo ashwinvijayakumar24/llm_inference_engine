@@ -4,7 +4,7 @@ Quantization tests.
 Fast tests — pure torch, run on CPU (Mac) or GPU. No real weights. Validate the
 quant MATH and the linear() chokepoint.
 
-Slow tests (@slow) — real 2.4GB weights on CUDA (PACE). Validate that a quantized
+Slow tests (@slow) — real 2.4GB weights on CUDA (cluster). Validate that a quantized
 model produces sane output. Run with: pytest tests/test_quant.py -v -m slow
 """
 
@@ -174,7 +174,7 @@ def test_linear_quantweight_matches_dequant():
 
 
 # ---------------------------------------------------------------------------
-# Slow — real weights on CUDA (PACE)
+# Slow — real weights on CUDA (cluster)
 # ---------------------------------------------------------------------------
 
 @cuda_only

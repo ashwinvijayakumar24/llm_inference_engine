@@ -3,7 +3,7 @@
 Every measured number in this project, with the methodology and the command that produces it.
 Source of record for all figures quoted in `README.md`.
 
-**Hardware:** NVIDIA A100 40GB on Georgia Tech's PACE Phoenix cluster, CUDA 12.9.1, fp16 unless stated. The one exception is node `-11-0`, which has an 80GB A100; it was used for the confirmation run in Benchmark 1 and the repeat perplexity run in Benchmark 4.
+**Hardware:** NVIDIA A100 40GB on a shared Slurm GPU cluster, CUDA 12.9.1, fp16 unless stated. The one exception is node `-11-0`, which has an 80GB A100; it was used for the confirmation run in Benchmark 1 and the repeat perplexity run in Benchmark 4.
 Correctness development on Apple M4 (CPU/NumPy); all performance numbers on A100.
 
 Benchmarks 5 and 6 are the exception: they ran on H200 and L40S nodes of the same cluster, PyTorch 2.16.0 (CUDA 13.2 build), Triton 3.9.0, FlashInfer 0.7.8. The A100 and H100 runs of those two benchmarks were still waiting in the queue when this was written.
@@ -16,7 +16,7 @@ Benchmarks 5 and 6 are the exception: they ran on H200 and L40S nodes of the sam
 
 Two caveats that apply to everything below. They are here rather than in a footnote because they change how the numbers should be read.
 
-**1. Cross-session absolute throughput is not comparable.** The same code ran at different speeds on different PACE A100 nodes, and I did not isolate why. The Phase 3 baselines (~79 tok/s) ran on node `-33-0`; the kernel off/on pair (59.5 → 62.0 tok/s) ran on `-31-0`. The node ID is in every result filename, so this is checkable rather than asserted. Only same-node comparisons are used, and each table marks which comparison it supports.
+**1. Cross-session absolute throughput is not comparable.** The same code ran at different speeds on different A100 nodes of the cluster, and I did not isolate why. The Phase 3 baselines (~79 tok/s) ran on node `-33-0`; the kernel off/on pair (59.5 → 62.0 tok/s) ran on `-31-0`. The node ID is in every result filename, so this is checkable rather than asserted. Only same-node comparisons are used, and each table marks which comparison it supports.
 
 **2. Everything is batch 1, single request.** No claim here describes behaviour under concurrent load.
 
@@ -296,9 +296,9 @@ The broadcast product holds a 4 × 64 × 64 fp32 tile in registers: 250 per thre
 ### Reproduce
 
 ```bash
-bash scripts/pace/setup_env.sh                    # environment: torch 2.16, triton 3.9, flashinfer 0.7.8
-sbatch scripts/pace/bench.sbatch                  # build, tests, then the sweep
-sbatch scripts/pace/ncu_attn.sbatch               # hardware counters for the three modes
+bash scripts/cluster/setup_env.sh                    # environment: torch 2.16, triton 3.9, flashinfer 0.7.8
+sbatch scripts/cluster/bench.sbatch                  # build, tests, then the sweep
+sbatch scripts/cluster/ncu_attn.sbatch               # hardware counters for the three modes
 ```
 
 Files: `bench/results/triton_attn/20261226_025153_atl1-1-02-012-23-0_h200.csv` (H200, clean), `20261226_022011_..._h200.csv` (H200, clean, repeat), `20261226_031435_atl1-1-03-004-29-0_l40s.csv` (L40S), `bench/results/triton_attn/ncu/` (counters). The full record, including eight predictions written before the runs and which were wrong, is [`docs/triton/FINDINGS.md`](docs/triton/FINDINGS.md).
@@ -340,7 +340,7 @@ The engine's own step slices the KV cache by a Python integer that grows every t
 ### Reproduce
 
 ```bash
-sbatch scripts/pace/compile_bench.sbatch          # random weights; timings, then kernel counts in a second process
+sbatch scripts/cluster/compile_bench.sbatch          # random weights; timings, then kernel counts in a second process
 ```
 
 Files: `bench/results/compile/20261226_034216_atl1-1-03-018-14-0_h200.json`, `20261226_034321_atl1-1-02-014-9-0_h200.json` (H200, two nodes, agree within 1.5%), `20261226_033938_atl1-1-01-004-33-0_l40s.json` (L40S), and `bench/results/compile/profiled/` for the kernel counts.

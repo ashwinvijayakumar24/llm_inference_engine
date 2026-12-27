@@ -1,10 +1,10 @@
 """
-HuggingFace transformers baseline — run on PACE A100 (Phase 3.3).
+HuggingFace transformers baseline — run on a cluster A100 (Phase 3.3).
 
 Loads Llama 3.2 1B via AutoModelForCausalLM in fp16 on cuda:0,
 runs same prompts as harness.py, writes CSV row with backend="hf_transformers".
 
-Usage (PACE only):
+Usage (cluster only):
     python -m bench.baseline_hf --max-tokens 128 --n-runs 3 --weights weights
     python bench/baseline_hf.py --max-tokens 128 --n-runs 3   # also works
 """

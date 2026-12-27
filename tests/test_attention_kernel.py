@@ -4,7 +4,7 @@ CUDA decode-attention kernel tests.
 HARD GATE (task 4.4.3): 100 random inputs, varying kv_seq, max-abs-diff < 1e-3
 vs the torch reference. Do not optimize past a stage until this is green.
 
-Runs on PACE (needs CUDA + the built engine_kernels module). Skips cleanly
+Runs on the cluster (needs CUDA + the built engine_kernels module). Skips cleanly
 elsewhere. Build first: bash scripts/build_kernels.sh
 """
 

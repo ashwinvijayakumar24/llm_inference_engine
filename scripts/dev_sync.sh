@@ -1,10 +1,10 @@
 #!/bin/bash
-# Mac side of the edit-and-run loop (see scripts/pace/dev_watch.sbatch).
+# Mac side of the edit-and-run loop (see scripts/cluster/dev_watch.sbatch).
 #
 #   scripts/dev_sync.sh test-triton     # copy the working tree, run a target, print its log
 #   scripts/dev_sync.sh --sync-only     # copy only
 #
-# Copies the working tree to a DEV-ONLY folder on PACE. Recorded benchmarks never
+# Copies the working tree to a DEV-ONLY folder on the cluster. Recorded benchmarks never
 # run from that folder; they run from a git clone at a pushed commit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
