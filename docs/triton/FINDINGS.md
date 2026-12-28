@@ -80,7 +80,7 @@ compute-bound on any of the three GPUs.
 | P4 | CUDA v3 at batch 1, L = 131,072 takes 1 to 3 ms against a 173 us floor: it handles one token at a time with a thread barrier per token, so it is limited by that serial loop, not by bandwidth. | **Right about the cause, too optimistic about the size.** 7.5 ms on the H200 and 5.6 ms on the L40S, against the predicted 1 to 3 ms. It moves K and V at 36 to 48 GB/s on GPUs with 757 and 4,400 GB/s, so the serial loop is the limit. |
 | P5 | PyTorch attention with K and V expanded to 32 heads reads 4x the bytes and is at least 4x slower than kernel A at large sizes. A grouped call (Q reshaped to `[B, 8, 4, 64]`) is within 2x. | **Right on the L40S, wrong on the H200.** L40S: expanded is 3.9 to 4.0x slower than kernel A's `tl.dot` modes and grouped is within 2%. H200: expanded is 3.3 to 4.0x slower than the fp16 mode, but grouped is 1.2 to 1.5x slower at large batch and 15x slower at batch 1, L = 131,072, which I have not explained. |
 | P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | Not evaluated yet. The sweep records the chosen split count per cell; the analysis waits for the A100 run that the prediction names. |
-| P7 | At large sizes the speed order follows bandwidth: H100, A100, L40S, although the L40S has the highest fp32 peak. | Pending (needs the A100 and H100). The two GPUs measured do follow bandwidth: the H200 is 5.6x faster than the L40S at large sizes in fp16 `tl.dot` mode, against a measured read-bandwidth ratio of 5.9. |
+| P7 | At large sizes the speed order follows bandwidth: H100, A100, L40S, although the L40S has the highest fp32 peak. | **Holds for the three GPUs measured** (H200, H100, L40S, in order of bandwidth; see the 2026-12-28 entry). The A100 is pending. The first two GPUs measured follow bandwidth: the H200 is 5.6x faster than the L40S at large sizes in fp16 `tl.dot` mode, against a measured read-bandwidth ratio of 5.9. |
 | P8 | Nsight Compute hardware counters are not available to ordinary cluster users. | **Wrong.** `ncu --set full` works for ordinary users on compute nodes (job 17674937). |
 
 ## Run log
@@ -663,3 +663,76 @@ Kernel B: 186 passed, 1 failed.
 
 Job 17677684 (H200, commit ba20a76, fresh build): build exit 0, kernel A 133 passed, kernel B
 188 passed (187 plus the new rejection test). The fp16 `tl.dot` default is verified.
+
+### 2026-12-28: H100 sweep and torch.compile (third GPU type)
+
+The H100 jobs started after about 53 hours in the queue. Both ran on node
+`atl1-1-03-008-27-0` (H100 80GB HBM3; the result files are tagged `hbm3`).
+
+**Kernel sweep.** Job 17675973, commit 13b085c, 9 minutes, 133 + 187 tests passed, 0 errors.
+Verdict: clean. Temperature 63 to 72 C, no thermal flag (only the power-cap flag `0x4`),
+ceiling identical at start and end. File:
+`bench/results/triton_attn/20261228_082335_atl1-1-03-008-27-0_hbm3.csv`.
+
+Measured ceiling: copy 2,989 GB/s, read 3,177 GB/s (vendor figure 3,350 GB/s, so 89% and 95%).
+
+Median microseconds, warm, with GB/s of K and V in brackets:
+
+| B | L | Triton A manual | Triton A fp16 dot | Triton A fp32 dot | Triton B fp16 dot | PyTorch grouped | PyTorch expanded | FlashInfer paged |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2,048 | 67 (62) | 67 (62) | 67 (62) | 69 (60) | 34 (123) | 33 (128) | 28 (151) |
+| 1 | 131,072 | 507 (529) | 96 (2,797) | 261 (1,029) | 117 (2,285) | 1,103 (243) | 344 (779) | 104 (2,574) |
+| 16 | 8,192 | 507 (530) | 97 (2,767) | 246 (1,092) | 97 (2,756) | 96 (2,786) | 343 (783) | 104 (2,570) |
+| 64 | 8,192 | 1,915 (561) | 346 (3,106) | 921 (1,166) | 348 (3,083) | 389 (2,759) | 1,347 (797) | 499 (2,150) |
+| 64 | 32,768 | 7,595 (565) | 1,353 (3,174) | 3,605 (1,192) | 1,360 (3,158) | 1,489 (2,885) | n/a | 1,943 (2,210) |
+| 256 | 8,192 | 7,321 (587) | 1,344 (3,195) | 3,606 (1,191) | 1,403 (3,062) | 1,573 (2,730) | n/a | 1,917 (2,241) |
+
+Reading:
+
+- **The fp16 `tl.dot` mode is at the read ceiling again**: 3,174 GB/s against 3,177. It is
+  1.1 times faster than grouped PyTorch attention and 1.4 times faster than FlashInfer's paged
+  decode at B = 64, L = 32,768. The lead is smaller than on the H200 (1.5 and 1.8 times)
+  because the H100's memory is slower, so the baselines are closer to the ceiling.
+- **The two compute-bound modes run at the same speed on the H100 and the H200**, to within
+  1%: manual 7,595 against 7,596 us, fp32 `tl.dot` 3,605 against 3,626 us. The two GPUs have
+  the same processor design and differ in memory. A mode that is limited by arithmetic cannot
+  tell them apart; a mode limited by memory can (1,353 against 1,007 us). This is the cleanest
+  evidence in the project for which mode is bound by what.
+- **Three GPUs, one picture.** The manual mode moves K and V at 511, 565 and 565 GB/s on the
+  L40S, H100 and H200, whose read ceilings are 757, 3,177 and 4,476 GB/s. The fp16 `tl.dot`
+  mode moves it at 759, 3,174 and 4,265 GB/s: always the ceiling.
+- **P7 holds for the three GPUs measured**: the order at large sizes is H200, H100, L40S, the
+  order of memory bandwidth. The A100 is still needed for the prediction as written.
+- **P5 on the H100:** expanded PyTorch attention is 3.5 to 3.9 times slower than the fp16
+  mode; grouped is within 1.2 times at large batch, and again slow at batch 1 with a long
+  context (1,103 us at L = 131,072).
+- **The paged kernel costs 0 to 4%** against the contiguous one in fp16 mode at batch 16 and
+  above, and 22% at B = 1, L = 131,072 (117 against 96 us).
+- **Small sizes** are unchanged: 50 to 67 us for the Triton arms against 25 to 34 us for
+  PyTorch and FlashInfer.
+- **CUDA v3** at B = 1, L = 131,072: 7.7 ms (35 GB/s), the same as on the H200.
+
+**torch.compile.** Job 17676642, commit 47cf29e, 39 tests passed, 0 errors, 0 recompiles, no
+thermal flag (44 to 49 C). Random weights, batch 1, median ms. File:
+`bench/results/compile/20261228_082529_atl1-1-03-008-27-0_hbm3.json`.
+
+| L | eager | static | compiled, default | compiled, reduce-overhead |
+|---|---|---|---|---|
+| 16 | 9.48 | 9.35 | 2.67 | 1.70 |
+| 128 | 9.56 | 9.34 | 2.88 | 1.72 |
+| 512 | 9.61 | 9.52 | 2.90 | 1.74 |
+| 2,048 | 9.64 | 9.16 | 2.80 | 1.87 |
+
+Kernels per step from the separate profiled run
+(`bench/results/compile/profiled/20261228_082957_..._hbm3.json`): eager 891, compiled 161,
+reduce-overhead one graph launch. These are the H200's counts exactly.
+
+Reading: compiling gives 3.3 times and CUDA graphs a further 1.6 times. The memory floor of a
+step on this GPU is about 2.4 GB / 3,177 GB/s = 0.76 ms, so the pattern across three GPUs is
+consistent: the further the compiled step is above its floor, the more CUDA graphs help
+(L40S: floor 3.1 ms, compiled 4.4, gain 6%; H100: floor 0.76, compiled 2.9, gain 1.6 times;
+H200: floor 0.54, compiled 2.8, gain 1.8 times). The profiled run again shows the profiler's
+side effect: eager is 9.5 ms in its first cell and 12.8 ms in every later one.
+
+**Old driver-check jobs.** 17657024 (A100) and 17657026 (H100), submitted on 2026-12-25 from
+the first clone, also finished (5 and 3 seconds). They were superseded long ago.
