@@ -736,3 +736,35 @@ side effect: eager is 9.5 ms in its first cell and 12.8 ms in every later one.
 
 **Old driver-check jobs.** 17657024 (A100) and 17657026 (H100), submitted on 2026-12-25 from
 the first clone, also finished (5 and 3 seconds). They were superseded long ago.
+
+### 2026-12-30: hardware counters on the A100 (first A100 result)
+
+Job 17675971 started after about 4.4 days in the queue and ran 71 seconds on node
+`atl1-1-01-002-10-0` (A100 80GB PCIe; files are tagged `pcie`). Exit 0 for all three modes.
+Same case as the H200 run: B = 16, L = 8,192, BLOCK_N 64, 4 warps, one launch under
+`ncu --set full`. Reports: `bench/results/triton_attn/ncu/20261230_105341_pcie_B16_L8192/`.
+
+| Counter (partial kernel) | Manual fp32 | `tl.dot` fp32 | `tl.dot` fp16 |
+|---|---|---|---|
+| Duration under the profiler | 1,450 us | 734 us | 174 us |
+| DRAM throughput, share of peak | 9.7% | 19.1% | 80.4% |
+| Registers per thread | 253 | 168 | 60 |
+| Theoretical occupancy | 12.5% | 18.75% | 50% |
+
+Reading:
+
+- **The same picture as on the H200**, counter for counter: the manual mode needs about 250
+  registers per thread and reaches 12.5% occupancy; the fp16 `tl.dot` mode needs 60 and
+  reaches 50%. The compiled code is the same shape on both GPU generations.
+- **The fp16 mode uses 80% of the A100's DRAM transfer rate**, against 73% on the H200. It is
+  memory-bound on the A100 too.
+- **The manual mode is 8 times slower than the fp16 mode even on the A100**, and uses under
+  10% of the DRAM rate. So on the A100 the three modes do not tie either. P1 named the A100
+  and is wrong there, unless the timing sweep (still queued) disagrees with the profiler's
+  single-launch durations. Durations under the profiler are not benchmark numbers; the sweep
+  gives those.
+- The manual mode is 2.4 times slower on the A100 than on the H200 (1,450 against 609 us
+  under the profiler). It is compute-bound on both, and the A100 is the older, slower
+  processor.
+
+The A100 sweep (17675972) and the A100 torch.compile run (17676641) are still pending.
