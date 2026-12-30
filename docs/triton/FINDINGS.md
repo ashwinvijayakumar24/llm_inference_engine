@@ -74,13 +74,13 @@ compute-bound on any of the three GPUs.
 
 | # | Prediction | Result |
 |---|---|---|
-| P1 | The three product modes (manual fp32, `tl.dot` fp16, `tl.dot` fp32) tie within 10% at large B x L, because compute is not the limit. | **Right on the L40S, wrong on the H200.** L40S: the two `tl.dot` modes tie within 1% at the memory ceiling and manual is 1.5x slower. H200: fp16 `tl.dot` is at the ceiling, fp32 `tl.dot` 3.6x slower, manual 7.5x slower. Compute is the limit whenever the compiled arithmetic cannot keep up with that GPU's memory. A100 and H100 pending. |
-| P2 | At batch 1 and L <= 8192 the time is flat in L (overhead-bound). The crossover to bandwidth-bound is near B x L = 40,000 tokens on the A100, assuming ~50 us of launch overhead. The overhead figure is a guess. | **Flat region right, crossover too low for the fast modes.** Batch 1 is flat in L up to 8,192 on both GPUs (67 to 75 us; the guessed 50 us overhead was close). With fp16 `tl.dot` on the H200 it stays flat to 32,768 tokens. The A100 crossover figure is pending. |
+| P1 | The three product modes (manual fp32, `tl.dot` fp16, `tl.dot` fp32) tie within 10% at large B x L, because compute is not the limit. | **Right on the L40S, wrong on the H200.** L40S: the two `tl.dot` modes tie within 1% at the memory ceiling and manual is 1.5x slower. H200: fp16 `tl.dot` is at the ceiling, fp32 `tl.dot` 3.6x slower, manual 7.5x slower. Compute is the limit whenever the compiled arithmetic cannot keep up with that GPU's memory. **Final: wrong on the A100, H100 and H200; right only on the L40S** (see the 2026-12-28 and 2026-12-30 entries). |
+| P2 | At batch 1 and L <= 8192 the time is flat in L (overhead-bound). The crossover to bandwidth-bound is near B x L = 40,000 tokens on the A100, assuming ~50 us of launch overhead. The overhead figure is a guess. | **Flat region right, crossover too low for the fast modes.** Batch 1 is flat in L up to 8,192 on both GPUs (67 to 75 us; the guessed 50 us overhead was close). With fp16 `tl.dot` on the H200 it stays flat to 32,768 tokens. **Final: roughly right.** On the A100 the overhead is 78 us and the crossover is near 67,000 tokens, not 40,000. |
 | P3 | A large tensor copy reaches 80 to 90% of the vendor bandwidth. At large B x L, kernel A is within 1.5x of the floor computed from that measured bandwidth. | **Right on both GPUs measured.** Copy reaches 85% (H200) and 76% (L40S) of the vendor figure; read reaches 93% and 88%. Kernel A in fp16 `tl.dot` mode is within 1.05x of the measured read ceiling at large sizes. Only the copy on the L40S falls just under the predicted 80%. |
 | P4 | CUDA v3 at batch 1, L = 131,072 takes 1 to 3 ms against a 173 us floor: it handles one token at a time with a thread barrier per token, so it is limited by that serial loop, not by bandwidth. | **Right about the cause, too optimistic about the size.** 7.5 ms on the H200 and 5.6 ms on the L40S, against the predicted 1 to 3 ms. It moves K and V at 36 to 48 GB/s on GPUs with 757 and 4,400 GB/s, so the serial loop is the limit. |
 | P5 | PyTorch attention with K and V expanded to 32 heads reads 4x the bytes and is at least 4x slower than kernel A at large sizes. A grouped call (Q reshaped to `[B, 8, 4, 64]`) is within 2x. | **Right on the L40S, wrong on the H200.** L40S: expanded is 3.9 to 4.0x slower than kernel A's `tl.dot` modes and grouped is within 2%. H200: expanded is 3.3 to 4.0x slower than the fp16 mode, but grouped is 1.2 to 1.5x slower at large batch and 15x slower at batch 1, L = 131,072, which I have not explained. |
-| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | Not evaluated yet. The sweep records the chosen split count per cell; the analysis waits for the A100 run that the prediction names. |
-| P7 | At large sizes the speed order follows bandwidth: H100, A100, L40S, although the L40S has the highest fp32 peak. | **Holds for the three GPUs measured** (H200, H100, L40S, in order of bandwidth; see the 2026-12-28 entry). The A100 is pending. The first two GPUs measured follow bandwidth: the H200 is 5.6x faster than the L40S at large sizes in fp16 `tl.dot` mode, against a measured read-bandwidth ratio of 5.9. |
+| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | **Not tested.** The sweep uses the wrapper's own split rule, which encodes this prediction, so it cannot check it. Left open. |
+| P7 | At large sizes the speed order follows bandwidth: H100, A100, L40S, although the L40S has the highest fp32 peak. | **Holds for the three GPUs measured** (H200, H100, L40S, in order of bandwidth; see the 2026-12-28 entry). **Final: right** with the A100 included (H200, H100, A100, L40S). The first two GPUs measured follow bandwidth: the H200 is 5.6x faster than the L40S at large sizes in fp16 `tl.dot` mode, against a measured read-bandwidth ratio of 5.9. |
 | P8 | Nsight Compute hardware counters are not available to ordinary cluster users. | **Wrong.** `ncu --set full` works for ordinary users on compute nodes (job 17674937). |
 
 ## Run log
@@ -768,3 +768,71 @@ Reading:
   processor.
 
 The A100 sweep (17675972) and the A100 torch.compile run (17676641) are still pending.
+
+### 2026-12-30: A100 sweep (fourth GPU type; the kernel sweep is now complete)
+
+Job 17675972, node `atl1-1-01-002-18-0` (A100 80GB PCIe; files tagged `pcie`), commit 13b085c,
+17 minutes after about 4.5 days in the queue. 133 + 187 tests passed, 0 errors. Verdict:
+clean. Temperature 41 to 72 C, no throttle flag of any kind, ceiling identical at start and
+end. File: `bench/results/triton_attn/20261230_151702_atl1-1-01-002-18-0_pcie.csv`.
+
+Measured ceiling: copy 1,677 GB/s, read 1,753 GB/s (vendor figure for the 80 GB card
+2,039 GB/s, so 82% and 86%).
+
+Median microseconds, warm, with GB/s of K and V in brackets:
+
+| B | L | Triton A manual | Triton A fp16 dot | Triton A fp32 dot | Triton B fp16 dot | PyTorch grouped | PyTorch expanded | FlashInfer paged |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2,048 | 77 (55) | 78 (54) | 78 (54) | 81 (52) | 49 (85) | 53 (79) | 48 (87) |
+| 1 | 32,768 | 343 (196) | 86 (780) | 181 (370) | 88 (762) | 66 (1,024) | 185 (362) | 61 (1,092) |
+| 1 | 131,072 | 1,333 (201) | 179 (1,498) | 685 (392) | 191 (1,402) | 191 (1,402) | 677 (397) | 187 (1,432) |
+| 16 | 8,192 | 1,046 (257) | 172 (1,560) | 514 (522) | 178 (1,507) | 183 (1,464) | 1,057 (254) | 198 (1,358) |
+| 64 | 8,192 | 3,323 (323) | 630 (1,705) | 1,726 (622) | 650 (1,651) | 1,071 (1,002) | 4,027 (267) | 771 (1,393) |
+| 64 | 32,768 | 13,252 (324) | 2,485 (1,728) | 6,846 (627) | 2,573 (1,669) | 4,145 (1,036) | n/a | 3,012 (1,426) |
+| 256 | 8,192 | 12,355 (348) | 2,402 (1,788) | 6,328 (679) | 2,487 (1,727) | 4,020 (1,068) | n/a | 2,928 (1,467) |
+
+Reading:
+
+- **The fp16 `tl.dot` mode is at the read ceiling on the A100 as well**: 1,728 to 1,788 GB/s
+  against 1,753. At batch 64 and above it is 1.7 times faster than grouped PyTorch attention
+  and 1.2 times faster than FlashInfer's paged decode. At batch 16 and below the three are
+  within 20%.
+- **P1 is wrong on the A100, the GPU it named.** The modes do not tie: manual is 5.3 times
+  slower than fp16 `tl.dot` and fp32 `tl.dot` is 2.8 times slower. The timing sweep confirms
+  what the hardware counters showed this morning.
+- **The compute-bound modes are slower on the A100 than on the H100 and H200** (manual 324
+  against 565 GB/s; fp32 `tl.dot` 627 against 1,190). That is the older processor. Across the
+  four GPUs the manual mode's rate is 324, 511, 565, 565 GB/s (A100, L40S, H100, H200) while
+  the read ceiling is 1,753, 757, 3,177, 4,476: the manual rate follows the processor, not the
+  memory. The fp16 mode's rate is 1,728, 759, 3,174, 4,265: the memory, every time.
+- **The L40S is the only GPU where the manual mode comes close to the ceiling**, and it is the
+  one with the slowest memory and a high fp32 peak. That is why P1 looked right
+  there.
+- **Small sizes cost more on the A100 node**: 57 to 78 us for the Triton arms and 43 to 49 us
+  for PyTorch and FlashInfer (25 to 34 us on the other nodes). Launch overhead is host work,
+  so this is probably the node's CPU. The gap between Triton and the others (about 30 us) is
+  the same as elsewhere.
+- **The paged kernel costs 3 to 7%** against the contiguous one in fp16 mode.
+- **CUDA v3** at B = 1, L = 131,072: 9.3 ms (29 GB/s).
+
+**The remaining predictions, settled.**
+
+- **P2 (overhead-bound region and crossover on the A100): roughly right.** Batch 1 is flat at
+  77 to 78 us from L = 512 to 8,192; the guessed overhead of 50 us was low by half. With
+  78 us of overhead and the measured ceiling, the time to read K and V equals the overhead at
+  about 67,000 tokens (78 us x 1,753 GB/s / 2,048 bytes per token). The prediction said
+  40,000. In the data, the time has risen 10% at 32,768 tokens and 2.3 times at 131,072.
+- **P3: right on all four GPUs.** Copy reaches 76 to 89% of the vendor figure and read 86 to
+  95%. Kernel A in fp16 mode is within 1.05 times of the measured read ceiling everywhere.
+- **P4: cause right, size wrong.** 9.3 ms on the A100 against a predicted 1 to 3 ms and a
+  floor of 153 us.
+- **P5 on the A100: right.** Expanded attention is 6.1 to 6.7 times slower than the fp16 mode
+  at large sizes (more than the 4 times its extra bytes explain), and grouped is within 1.7
+  times.
+- **P6 (splitting helps only below about B = 13 on the A100): not tested.** The sweep lets the
+  wrapper choose the split count by a rule built on the same reasoning (16 splits at B = 1, 7
+  at B = 4, 2 at B = 16, 1 from B = 64), so it cannot confirm or refute the rule. A sweep over
+  split counts at fixed sizes would. It is the one prediction this study leaves open.
+- **P7: right.** At B = 64, L = 32,768 in fp16 mode: H200 1,007 us, H100 1,353, A100 2,485,
+  L40S 5,656. That is the order of memory bandwidth, and the L40S is last although it has the
+  highest fp32 peak of the three GPUs the prediction named.

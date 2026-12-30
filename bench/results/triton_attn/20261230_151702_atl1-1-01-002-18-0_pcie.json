@@ -1,0 +1,1020 @@
+{
+ "host": "atl1-1-01-002-18-0.pace.gatech.edu",
+ "time": "2026-12-30T15:17:02",
+ "gpu": "NVIDIA A100 80GB PCIe",
+ "gpu_mem_gb": 79.3,
+ "driver": "615.71.10",
+ "clocks": "39, 495 MHz, 46.84 W",
+ "commit": "13b085c12720bf1b378699f1770be109dc6a6eb2",
+ "dirty": false,
+ "torch_cuda": "13.2",
+ "packages": {
+  "torch": "2.16.0+cu132",
+  "triton": "3.9.0",
+  "flashinfer-python": "0.7.8"
+ },
+ "job": "17675972",
+ "argv": [
+  "/storage/project/ps-simpliearn-0/avijayakumar41/llm_inference_engine_r2/bench/bench_attn_triton.py"
+ ],
+ "ceiling": {
+  "bytes": 4294967296,
+  "copy_us": 5122.047901153564,
+  "copy_GBps": 1677.050812052229,
+  "read_us": 2450.432062149048,
+  "read_GBps": 1752.7387771090787
+ },
+ "ceiling_end": {
+  "bytes": 4294967296,
+  "copy_us": 5136.384010314941,
+  "copy_GBps": 1672.370012590492,
+  "read_us": 2450.432062149048,
+  "read_GBps": 1752.7387771090787
+ },
+ "verdict": {
+  "throttle_flags_seen": "0x0",
+  "max_temp_c": 72.0,
+  "ceiling_end_over_start": 1.0,
+  "throttled": false
+ },
+ "health": [
+  {
+   "at": "before B=1 L=128 ragged=0",
+   "time": "2026-12-30T15:17:03",
+   "temperature.gpu": "41",
+   "power.draw": "119.21",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "100",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    622.6,
+    629.8
+   ]
+  },
+  {
+   "at": "before B=4 L=128 ragged=0",
+   "time": "2026-12-30T15:17:49",
+   "temperature.gpu": "42",
+   "power.draw": "71.50",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "19",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    623.6,
+    630.8
+   ]
+  },
+  {
+   "at": "before B=16 L=128 ragged=0",
+   "time": "2026-12-30T15:17:59",
+   "temperature.gpu": "44",
+   "power.draw": "74.70",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "22",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    619.5,
+    629.8
+   ]
+  },
+  {
+   "at": "before B=64 L=128 ragged=0",
+   "time": "2026-12-30T15:18:09",
+   "temperature.gpu": "47",
+   "power.draw": "76.55",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "30",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    622.6,
+    629.8
+   ]
+  },
+  {
+   "at": "before B=256 L=128 ragged=0",
+   "time": "2026-12-30T15:18:19",
+   "temperature.gpu": "49",
+   "power.draw": "77.25",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "22",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    621.6,
+    632.8
+   ]
+  },
+  {
+   "at": "before B=1 L=512 ragged=0",
+   "time": "2026-12-30T15:18:31",
+   "temperature.gpu": "55",
+   "power.draw": "200.93",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "68",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    621.6,
+    632.8
+   ]
+  },
+  {
+   "at": "before B=4 L=512 ragged=0",
+   "time": "2026-12-30T15:19:05",
+   "temperature.gpu": "50",
+   "power.draw": "78.71",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "26",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    621.6,
+    630.8
+   ]
+  },
+  {
+   "at": "before B=16 L=512 ragged=0",
+   "time": "2026-12-30T15:19:15",
+   "temperature.gpu": "52",
+   "power.draw": "88.56",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "28",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    621.6,
+    629.8
+   ]
+  },
+  {
+   "at": "before B=64 L=512 ragged=0",
+   "time": "2026-12-30T15:19:25",
+   "temperature.gpu": "53",
+   "power.draw": "81.62",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "39",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    620.5,
+    628.7
+   ]
+  },
+  {
+   "at": "before B=256 L=512 ragged=0",
+   "time": "2026-12-30T15:19:37",
+   "temperature.gpu": "55",
+   "power.draw": "83.15",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "22",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    622.6,
+    629.8
+   ]
+  },
+  {
+   "at": "before B=1 L=2048 ragged=0",
+   "time": "2026-12-30T15:19:51",
+   "temperature.gpu": "61",
+   "power.draw": "236.67",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "93",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    620.5,
+    628.7
+   ]
+  },
+  {
+   "at": "before B=4 L=2048 ragged=0",
+   "time": "2026-12-30T15:20:02",
+   "temperature.gpu": "59",
+   "power.draw": "91.31",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "40",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1713.4,
+   "sentinel_p10_p90_us": [
+    623.6,
+    630.8
+   ]
+  },
+  {
+   "at": "before B=16 L=2048 ragged=0",
+   "time": "2026-12-30T15:20:13",
+   "temperature.gpu": "60",
+   "power.draw": "123.55",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "63",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1713.4,
+   "sentinel_p10_p90_us": [
+    621.6,
+    631.8
+   ]
+  },
+  {
+   "at": "before B=16 L=2048 ragged=1",
+   "time": "2026-12-30T15:20:25",
+   "temperature.gpu": "62",
+   "power.draw": "156.57",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "78",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1721.8,
+   "sentinel_p10_p90_us": [
+    620.5,
+    631.8
+   ]
+  },
+  {
+   "at": "before B=64 L=2048 ragged=0",
+   "time": "2026-12-30T15:20:29",
+   "temperature.gpu": "62",
+   "power.draw": "92.18",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "74",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    621.6,
+    629.8
+   ]
+  },
+  {
+   "at": "before B=64 L=2048 ragged=1",
+   "time": "2026-12-30T15:20:43",
+   "temperature.gpu": "64",
+   "power.draw": "93.65",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "75",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    621.6,
+    628.7
+   ]
+  },
+  {
+   "at": "before B=256 L=2048 ragged=0",
+   "time": "2026-12-30T15:20:48",
+   "temperature.gpu": "64",
+   "power.draw": "94.92",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "31",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    623.6,
+    628.7
+   ]
+  },
+  {
+   "at": "before B=1 L=8192 ragged=0",
+   "time": "2026-12-30T15:21:17",
+   "temperature.gpu": "72",
+   "power.draw": "261.10",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "98",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    620.5,
+    632.8
+   ]
+  },
+  {
+   "at": "before B=4 L=8192 ragged=0",
+   "time": "2026-12-30T15:21:29",
+   "temperature.gpu": "67",
+   "power.draw": "110.00",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "53",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    622.6,
+    630.8
+   ]
+  },
+  {
+   "at": "before B=16 L=8192 ragged=0",
+   "time": "2026-12-30T15:21:42",
+   "temperature.gpu": "67",
+   "power.draw": "197.07",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "81",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    621.6,
+    632.8
+   ]
+  },
+  {
+   "at": "before B=64 L=8192 ragged=0",
+   "time": "2026-12-30T15:21:57",
+   "temperature.gpu": "66",
+   "power.draw": "104.32",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "73",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1721.8,
+   "sentinel_p10_p90_us": [
+    621.6,
+    628.7
+   ]
+  },
+  {
+   "at": "before B=64 L=8192 ragged=1",
+   "time": "2026-12-30T15:22:26",
+   "temperature.gpu": "67",
+   "power.draw": "106.51",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "96",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    621.6,
+    627.7
+   ]
+  },
+  {
+   "at": "before B=256 L=8192 ragged=0",
+   "time": "2026-12-30T15:22:43",
+   "temperature.gpu": "67",
+   "power.draw": "105.01",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "33",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1719.0,
+   "sentinel_p10_p90_us": [
+    622.6,
+    629.8
+   ]
+  },
+  {
+   "at": "before B=1 L=32768 ragged=0",
+   "time": "2026-12-30T15:23:53",
+   "temperature.gpu": "69",
+   "power.draw": "265.26",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "99",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1721.8,
+   "sentinel_p10_p90_us": [
+    620.5,
+    628.7
+   ]
+  },
+  {
+   "at": "before B=4 L=32768 ragged=0",
+   "time": "2026-12-30T15:24:15",
+   "temperature.gpu": "61",
+   "power.draw": "175.71",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "96",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    623.6,
+    630.8
+   ]
+  },
+  {
+   "at": "before B=16 L=32768 ragged=0",
+   "time": "2026-12-30T15:24:30",
+   "temperature.gpu": "61",
+   "power.draw": "153.65",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "98",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    622.6,
+    634.9
+   ]
+  },
+  {
+   "at": "before B=64 L=32768 ragged=0",
+   "time": "2026-12-30T15:25:02",
+   "temperature.gpu": "60",
+   "power.draw": "126.87",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "88",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    622.6,
+    629.8
+   ]
+  },
+  {
+   "at": "before B=1 L=131072 ragged=0",
+   "time": "2026-12-30T15:26:16",
+   "temperature.gpu": "64",
+   "power.draw": "242.51",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "99",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    622.6,
+    630.8
+   ]
+  },
+  {
+   "at": "before B=4 L=131072 ragged=0",
+   "time": "2026-12-30T15:26:51",
+   "temperature.gpu": "57",
+   "power.draw": "106.79",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "98",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1615.7,
+   "sentinel_p10_p90_us": [
+    660.5,
+    672.8
+   ]
+  },
+  {
+   "at": "before B=16 L=131072 ragged=0",
+   "time": "2026-12-30T15:27:24",
+   "temperature.gpu": "59",
+   "power.draw": "194.41",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "98",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1716.2,
+   "sentinel_p10_p90_us": [
+    620.5,
+    629.8
+   ]
+  },
+  {
+   "at": "end",
+   "time": "2026-12-30T15:28:47",
+   "temperature.gpu": "65",
+   "power.draw": "217.85",
+   "enforced.power.limit": "300.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "1512",
+   "utilization.gpu": "99",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 1713.4,
+   "sentinel_p10_p90_us": [
+    622.6,
+    629.8
+   ]
+  }
+ ],
+ "errors": [],
+ "skips": [
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=128 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=128 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=128 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=128 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=128 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=128 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=128 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=128 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=128 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=128 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=128 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=128 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=64 L=128 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=64 L=128 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=64 L=128 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=64 L=128 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=64 L=128 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=64 L=128 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=256 L=128 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=256 L=128 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=256 L=128 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=256 L=128 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=256 L=128 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=256 L=128 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=512 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=512 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=512 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=512 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=512 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=512 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=512 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=512 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=64 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=64 L=512 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=64 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=64 L=512 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=64 L=512 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=64 L=512 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=256 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=256 L=512 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=256 L=512 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=2048 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=2048 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=2048 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=2048 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=2048 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=2048 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=2048 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=2048 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=2048 ragged=1 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=2048 ragged=1 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=2048 ragged=1 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=2048 ragged=1 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=2048 ragged=1 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=2048 ragged=1 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_paged 32,8,64 B=16 L=2048 ragged=1 warm t0",
+   "why": "paged: L must be a multiple of the page size, full length"
+  },
+  {
+   "cell": "flashinfer_paged 32,8,64 B=16 L=2048 ragged=1 cold t0",
+   "why": "paged: L must be a multiple of the page size, full length"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=64 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=64 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=64 L=2048 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=64 L=2048 ragged=1 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=64 L=2048 ragged=1 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=64 L=2048 ragged=1 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_paged 32,8,64 B=64 L=2048 ragged=1 warm t0",
+   "why": "paged: L must be a multiple of the page size, full length"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=256 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=256 L=2048 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=256 L=2048 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=8192 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=8192 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=8192 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=8192 ragged=0 cold t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=8192 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=8192 ragged=0 cold t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=8192 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=8192 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=8192 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=64 L=8192 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=64 L=8192 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=64 L=8192 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=64 L=8192 ragged=1 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=64 L=8192 ragged=1 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=64 L=8192 ragged=1 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "flashinfer_paged 32,8,64 B=64 L=8192 ragged=1 warm t0",
+   "why": "paged: L must be a multiple of the page size, full length"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=256 L=8192 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=256 L=8192 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "sdpa_expanded 32,8,64 B=256 L=8192 ragged=0 warm t0",
+   "why": "expanded K/V would exceed 12 GB"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=256 L=8192 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=32768 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=32768 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=32768 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=32768 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=32768 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=32768 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=64 L=32768 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=64 L=32768 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "sdpa_expanded 32,8,64 B=64 L=32768 ragged=0 warm t0",
+   "why": "expanded K/V would exceed 12 GB"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=64 L=32768 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=4 L=131072 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=4 L=131072 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=4 L=131072 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  },
+  {
+   "cell": "cuda_v3 32,8,64 B=16 L=131072 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "cuda_v3_fair 32,8,64 B=16 L=131072 ragged=0 warm t0",
+   "why": "CUDA kernel: batch 1, full length, head_dim 64 or 128 only"
+  },
+  {
+   "cell": "sdpa_expanded 32,8,64 B=16 L=131072 ragged=0 warm t0",
+   "why": "expanded K/V would exceed 12 GB"
+  },
+  {
+   "cell": "flashinfer_single 32,8,64 B=16 L=131072 ragged=0 warm t0",
+   "why": "single decode: batch 1, full length only"
+  }
+ ]
+}

@@ -6,7 +6,7 @@ Source of record for all figures quoted in `README.md`.
 **Hardware:** NVIDIA A100 40GB on a shared Slurm GPU cluster, CUDA 12.9.1, fp16 unless stated. The one exception is node `-11-0`, which has an 80GB A100; it was used for the confirmation run in Benchmark 1 and the repeat perplexity run in Benchmark 4.
 Correctness development on Apple M4 (CPU/NumPy); all performance numbers on A100.
 
-Benchmarks 5 and 6 are the exception: they ran on H200, H100 and L40S nodes of the same cluster, PyTorch 2.16.0 (CUDA 13.2 build), Triton 3.9.0, FlashInfer 0.7.8. The A100 runs of those two benchmarks were still waiting in the queue when this was written.
+Benchmarks 5 and 6 are the exception: they ran on H200, H100, A100 (80GB) and L40S nodes of the same cluster, PyTorch 2.16.0 (CUDA 13.2 build), Triton 3.9.0, FlashInfer 0.7.8. The A100 run of Benchmark 6 was still waiting in the queue when this was written.
 
 **Artifacts:** every figure below is backed by a committed file in `bench/results/` — CSV and JSON, stamped with hostname, GPU, and library versions. [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) is the per-phase build log with the original reasoning and the bugs hit along the way.
 
@@ -247,6 +247,9 @@ Median per-call latency in microseconds, 32 query heads / 8 KV heads / head_dim 
 | H100 (3,177 GB/s) | 16 | 8,192 | 507 (530) | 97 (2,767) | 246 (1,092) | 97 (2,756) | 96 (2,786) | 104 (2,570) |
 | H100 | 64 | 32,768 | 7,595 (565) | 1,353 (3,174) | 3,605 (1,192) | 1,360 (3,158) | 1,489 (2,885) | 1,943 (2,210) |
 | H100 | 256 | 8,192 | 7,321 (587) | 1,344 (3,195) | 3,606 (1,191) | 1,403 (3,062) | 1,573 (2,730) | 1,917 (2,241) |
+| A100 (1,753 GB/s) | 16 | 8,192 | 1,046 (257) | 172 (1,560) | 514 (522) | 178 (1,507) | 183 (1,464) | 198 (1,358) |
+| A100 | 64 | 32,768 | 13,252 (324) | 2,485 (1,728) | 6,846 (627) | 2,573 (1,669) | 4,145 (1,036) | 3,012 (1,426) |
+| A100 | 256 | 8,192 | 12,355 (348) | 2,402 (1,788) | 6,328 (679) | 2,487 (1,727) | 4,020 (1,068) | 2,928 (1,467) |
 | L40S (757 GB/s) | 16 | 8,192 | 558 (481) | 366 (734) | 371 (724) | 372 (722) | 368 (730) | 421 (638) |
 | L40S | 64 | 32,768 | 8,409 (511) | 5,656 (759) | 5,675 (757) | 6,048 (710) | 5,762 (745) | 6,365 (675) |
 | L40S | 256 | 8,192 | 7,854 (547) | 5,665 (758) | 5,708 (752) | 6,091 (705) | 5,874 (731) | 6,368 (674) |
@@ -254,6 +257,8 @@ Median per-call latency in microseconds, 32 query heads / 8 KV heads / head_dim 
 **On the H200 the fp16 `tl.dot` mode reaches the memory ceiling and is 1.5 times faster than grouped SDPA and 1.8 times faster than FlashInfer's paged decode at these sizes.** The manual mode is 7.5 times slower than the fp16 mode.
 
 **On the H100 the fp16 mode is also at the ceiling, with a smaller lead**: 1.1 times over grouped SDPA and 1.4 times over FlashInfer's paged decode, because slower memory brings the baselines closer to the ceiling. The manual and fp32 `tl.dot` modes take the same time on the H100 as on the H200 to within 1% (7,595 against 7,596 µs; 3,605 against 3,626 µs). Those two GPUs share a processor design and differ in memory, so a compute-bound mode cannot tell them apart.
+
+**On the A100 the fp16 mode is at the ceiling too.** At batch 64 and above it is 1.7 times faster than grouped SDPA and 1.2 times faster than FlashInfer's paged decode; at batch 16 the three are within 20%. The manual mode is 5.3 times slower than the fp16 mode.
 
 **On the L40S almost everything ties at the memory ceiling.** The fp16 mode is within 2% of grouped SDPA and about 12% faster than FlashInfer's paged decode. Only the manual mode falls behind, by 1.5 times.
 
@@ -277,9 +282,9 @@ The CUDA v3 kernel from Benchmark 2 is 100 times slower than the fp16 Triton mod
 
 ### What limits each mode
 
-I predicted, before any run, that the three product modes would tie within 10% because the kernel's arithmetic intensity (4 operations per byte) is far below every GPU's ridge point. **That prediction was right on the L40S and wrong on the H100 and H200.**
+I predicted, before any run, that the three product modes would tie within 10% because the kernel's arithmetic intensity (4 operations per byte) is far below every GPU's ridge point. **That prediction was right on the L40S and wrong on the A100, H100 and H200.**
 
-The manual mode moves K and V at about 510 GB/s on the L40S and 565 GB/s on both the H100 and the H200. Memory gets four and then six times faster and the manual mode does not speed up, which is the signature of a compute limit. The fp16 mode moves it at 759, 3,174 and 4,265 GB/s: the ceiling each time. Nsight Compute on the H200 (B=16, L=8,192, one launch) shows why:
+The manual mode moves K and V at about 510 GB/s on the L40S and 565 GB/s on both the H100 and the H200. Memory gets four and then six times faster and the manual mode does not speed up, which is the signature of a compute limit. The fp16 mode moves it at 759, 3,174 and 4,265 GB/s: the ceiling each time. On the A100, an older processor, the manual mode reaches 324 GB/s and the fp16 mode 1,728 against a ceiling of 1,753. The manual mode's rate follows the processor; the fp16 mode's rate follows the memory. Nsight Compute on the H200 (B=16, L=8,192, one launch) shows why:
 
 | | Manual fp32 | `tl.dot` fp32 | `tl.dot` fp16 |
 |---|---|---|---|
@@ -306,7 +311,7 @@ sbatch scripts/cluster/bench.sbatch                  # build, tests, then the sw
 sbatch scripts/cluster/ncu_attn.sbatch               # hardware counters for the three modes
 ```
 
-Files: `bench/results/triton_attn/20261226_025153_atl1-1-02-012-23-0_h200.csv` (H200, clean), `20261226_022011_..._h200.csv` (H200, clean, repeat), `20261228_082335_atl1-1-03-008-27-0_hbm3.csv` (H100), `20261226_031435_atl1-1-03-004-29-0_l40s.csv` (L40S), `bench/results/triton_attn/ncu/` (counters). The full record, including eight predictions written before the runs and which were wrong, is [`docs/triton/FINDINGS.md`](docs/triton/FINDINGS.md).
+Files: `bench/results/triton_attn/20261226_025153_atl1-1-02-012-23-0_h200.csv` (H200, clean), `20261226_022011_..._h200.csv` (H200, clean, repeat), `20261228_082335_atl1-1-03-008-27-0_hbm3.csv` (H100), `20261230_151702_atl1-1-01-002-18-0_pcie.csv` (A100), `20261226_031435_atl1-1-03-004-29-0_l40s.csv` (L40S), `bench/results/triton_attn/ncu/` (counters). The full record, including eight predictions written before the runs and which were wrong, is [`docs/triton/FINDINGS.md`](docs/triton/FINDINGS.md).
 
 ---
 
@@ -390,4 +395,4 @@ Stated here rather than discovered by a reader.
 1. **`bench/harness.py` reports host RSS as `peak_mem_mb` while `bench/baseline_hf.py` reports `torch.cuda.max_memory_allocated()`** — same column name, different quantity. Do not compare those two rows. The weight-memory figures in Benchmark 4 are a separate, reliable measurement.
 2. **Everything in Benchmarks 1 to 4 is batch 1.** There is no batch dimension in the engine's tensors, the KV cache, the causal mask, or the CUDA kernel. The Triton kernels in Benchmark 5 are batched, but they are measured standalone. No claim in this document describes behaviour under concurrent load.
 3. **The kernel end-to-end split is unmeasured.** Benchmark 3 names two causes for the ~4% gain but does not quantify their relative contribution.
-4. **Benchmarks 5 and 6 have no A100 numbers yet**, and Benchmark 6 uses random weights. The Triton kernels are not wired into the engine's decode loop; they are measured as standalone kernels.
+4. **Benchmark 6 has no A100 numbers yet**, and Benchmark 6 uses random weights. The Triton kernels are not wired into the engine's decode loop; they are measured as standalone kernels.
