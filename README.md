@@ -26,7 +26,7 @@ has the method and commands, and the raw output is in [bench/results](bench/resu
 | Correctness against Hugging Face, CPU path | Logits within 1e-3, and the same 32 greedy tokens |
 | CUDA attention kernel | Within 3% of PyTorch's SDPA (its built-in attention) at 512 to 2,048 cached tokens. At 128 tokens it takes 63% longer. |
 | Same kernel in full generation | About 4% more tokens/s than this engine's own PyTorch attention (59.6 to 62.0) |
-| Triton attention kernel, large batches | At the GPU's memory-bandwidth ceiling on all four GPUs tested. Against PyTorch SDPA at batch 64: 1.7× faster on an A100, 1.5× on an H200, 1.1× on an H100, level on an L40S. At one short sequence it is about 2× slower (launch overhead). |
+| Triton attention kernel, large batches | At the GPU's memory-bandwidth ceiling on all four GPUs tested. Against PyTorch SDPA at batch 64: 1.7× faster on an A100, 1.5× on an H200, 1.1× on an H100, level on an L40S. At one short sequence it is slower than PyTorch (launch overhead). |
 | `torch.compile` on the decode step | 9.5 → 2.7 ms on an H200, 1.5 ms with CUDA graphs; 9.6 → 2.9 → 1.7 ms on an H100; 13.8 → 4.0 → 3.1 ms on an A100 (40GB); 10.5 → 4.3 → 4.1 ms on an L40S. Opt-in path; random weights, confirmed with the real checkpoint on the H200. |
 | int8 weights | 39% less weight memory, +0.04 perplexity, but decode drops from 79 to 45 tokens/s |
 | int4 weights | 58% less weight memory, but +4.45 perplexity and 22 tokens/s |

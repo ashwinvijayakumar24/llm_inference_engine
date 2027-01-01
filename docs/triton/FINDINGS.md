@@ -79,7 +79,7 @@ compute-bound on any of the three GPUs.
 | P3 | A large tensor copy reaches 80 to 90% of the vendor bandwidth. At large B x L, kernel A is within 1.5x of the floor computed from that measured bandwidth. | **Right on both GPUs measured.** Copy reaches 85% (H200) and 76% (L40S) of the vendor figure; read reaches 93% and 88%. Kernel A in fp16 `tl.dot` mode is within 1.05x of the measured read ceiling at large sizes. Only the copy on the L40S falls just under the predicted 80%. |
 | P4 | CUDA v3 at batch 1, L = 131,072 takes 1 to 3 ms against a 173 us floor: it handles one token at a time with a thread barrier per token, so it is limited by that serial loop, not by bandwidth. | **Right about the cause, too optimistic about the size.** 7.5 ms on the H200 and 5.6 ms on the L40S, against the predicted 1 to 3 ms. It moves K and V at 36 to 48 GB/s on GPUs with 757 and 4,400 GB/s, so the serial loop is the limit. |
 | P5 | PyTorch attention with K and V expanded to 32 heads reads 4x the bytes and is at least 4x slower than kernel A at large sizes. A grouped call (Q reshaped to `[B, 8, 4, 64]`) is within 2x. | **Right on the L40S, wrong on the H200.** L40S: expanded is 3.9 to 4.0x slower than kernel A's `tl.dot` modes and grouped is within 2%. H200: expanded is 3.3 to 4.0x slower than the fp16 mode, but grouped is 1.2 to 1.5x slower at large batch and 15x slower at batch 1, L = 131,072, which I have not explained. |
-| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | **Right on the H100, threshold wrong on the A100** (separate split-count sweep, 2026-12-31). On the H100 the gain is large at B = 8 and gone at B = 16 in both modes, as predicted. On the A100: The gain does fade as B grows, but not at the SM count: the memory-bound fp16 mode stops gaining at about B = 8 (64 programs), and the compute-bound manual mode still gains 1.65x at B = 16 and 1.27x at B = 32. Splitting a short context (L = 2,048) costs 19%. |
+| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | **Right where the kernel is compute-bound, wrong where it is memory-bound** (split-count sweeps on four GPUs, 2026-12-31 and 2027-01-01). Splitting helps until one program per SM or memory saturation, whichever comes first. On the H100 and H200 the SMs fill first and the threshold holds (gain at B = 8, none at B = 16). In fp16 mode the L40S saturates memory at B = 2 and the 40 GB A100 at about B = 8. Unexplained: the manual mode on the A100 still gains 1.65x at B = 16. Splitting a context under 16,384 tokens costs 11 to 23 us in fp16 mode; the wrapper's rule was changed. |
 | P7 | At large sizes the speed order follows bandwidth: H100, A100, L40S, although the L40S has the highest fp32 peak. | **Holds for the three GPUs measured** (H200, H100, L40S, in order of bandwidth; see the 2026-12-28 entry). **Final: right** with the A100 included (H200, H100, A100, L40S). The first two GPUs measured follow bandwidth: the H200 is 5.6x faster than the L40S at large sizes in fp16 `tl.dot` mode, against a measured read-bandwidth ratio of 5.9. |
 | P8 | Nsight Compute hardware counters are not available to ordinary cluster users. | **Wrong.** `ncu --set full` works for ordinary users on compute nodes (job 17674937). |
 
@@ -1088,3 +1088,48 @@ and 8,192 is 1 in every cell, and it equals the measured best.
 
 Not measured: where exactly between 8,192 and 16,384 the crossover is, and whether it sits
 at the same place on the A100 and L40S.
+
+### 2027-01-01: split-count sweep on an L40S; P6 settled on four GPUs
+
+Job 17984984, commit eb26c53, node `atl1-1-01-004-33-0`, L40S (142 SMs). 63 tests passed, 0
+errors, 43 to 71 C, power-cap flag only, read ceiling 757 GB/s. Files:
+`bench/results/triton_attn/splits/20270101_041302_atl1-1-01-004-33-0_l40s.csv` and `.json`.
+
+L = 32,768, median us:
+
+| B | fp16, 1 split | fp16, best | gain | manual, 1 split | manual, best | gain |
+|---|---|---|---|---|---|---|
+| 1 | 189 | 73 (8 splits) | 2.6x | 2,191 | 145 (16) | 15.1x |
+| 2 | 191 | 185 (2) | 1.03x | 2,266 | 277 (16) | 8.2x |
+| 4 | 360 | 360 (1) | none | 2,268 | 545 (16) | 4.2x |
+| 8 | 714 | 714 (1) | none | 2,274 | 1,071 (16) | 2.1x |
+| 16 | 1,425 | 1,425 (1) | none | 2,393 | 2,051 (16) | 1.17x |
+
+Short contexts, fp16 mode: one split wins again (55 against 72 us at L = 2,048; 61 against
+71 us at L = 8,192, B = 1), so the new rule is right on this GPU too.
+
+**The L40S explains the A100.** In fp16 mode splitting stops helping at B = 2 here, far below
+the predicted B of about 17. Two sequences with one split each move K and V at 706 GB/s, and
+the ceiling is 757: the memory is already full with 16 programs. The manual mode on the same
+GPU follows the prediction (2.1 times at B = 8, 1.17 times at B = 16).
+
+**P6, final.** The prediction assumed that filling the SMs is what matters. That is true only
+while the kernel is limited by arithmetic. The complete rule from the four sweeps:
+
+- Splitting helps until whichever comes first: **one program per SM, or the memory is
+  saturated.**
+- On fast memory (H100, H200) the SMs fill first, so the prediction's threshold holds in
+  both modes: gain at B = 8, none at B = 16.
+- On slower memory the fp16 mode saturates memory first: at B = 2 on the L40S (757 GB/s) and
+  at about B = 8 on the 40 GB A100 (1,483 GB/s).
+- The manual mode is limited by arithmetic everywhere, so it follows the SM threshold on the
+  L40S, H100 and H200.
+- **One thing stays unexplained:** the manual mode on the A100 still gains 1.65 times at
+  B = 16 and 1.27 times at B = 32, past one program per SM. No other GPU does this.
+
+So P6 is **right where the kernel is compute-bound and wrong where it is memory-bound**, and
+the same roofline split that decided P1 decides this one.
+
+**Open items now closed.** P6 is tested; the real-weight `torch.compile` run is done; the 40 GB
+A100 ceiling is measured. Still not done: a long free-running generation compared token by
+token between eager and compiled, and the cause of the A100 manual-mode behaviour above.

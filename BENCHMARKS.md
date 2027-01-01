@@ -280,6 +280,29 @@ Batch 1, H200, microseconds:
 
 The CUDA v3 kernel from Benchmark 2 is 100 times slower than the fp16 Triton mode at 131,072 tokens. It handles one token per loop step with a thread barrier each time.
 
+**Part of that small-size gap was a wrong split rule, since fixed.** The table above was measured while the wrapper split short contexts into 8 to 16 slices, which adds the combine launch and gains nothing. With one split the fp16 mode takes 54 µs at 2,048 tokens and 59 µs at 8,192 on the H200, not 67. The wrapper now uses one split below 16,384 tokens in fp16 mode. PyTorch and FlashInfer are still faster at these sizes.
+
+### When splitting the context helps
+
+A separate sweep forces 1, 2, 4, 8 and 16 splits at fixed sizes (`bench/bench_splits.py`). Gain of the best split count over one split, 32,768 tokens:
+
+| GPU (SMs) | Mode | B = 1 | B = 4 | B = 8 | B = 16 |
+|---|---|---|---|---|---|
+| H200 (132) | fp16 | 3.4× | 3.1× | 1.7× | 1.08× |
+| H200 | manual | 14.8× | 4.1× | 2.1× | 1.07× |
+| H100 (132) | fp16 | 2.4× | 2.1× | 1.2× | none |
+| H100 | manual | 14.6× | 4.1× | 2.0× | 1.04× |
+| A100 40GB (108) | fp16 | 3.7× | 1.5× | 1.05× | 1.06× |
+| A100 40GB | manual | 8.7× | 3.4× | 1.7× | 1.65× |
+| L40S (142) | fp16 | 2.6× | none | none | none |
+| L40S | manual | 15.1× | 4.2× | 2.1× | 1.17× |
+
+**Splitting helps until one program per SM (streaming multiprocessor) or until memory is saturated, whichever comes first.** Each sequence launches 8 programs per split, so the SMs fill at about B = 16. On the H100 and H200 that is where the gain ends in both modes. In fp16 mode on slower memory the gain ends sooner: two sequences already move K and V at 706 GB/s on the L40S, whose ceiling is 757. I had predicted the SM threshold alone; it holds only where the kernel is compute-bound. One result is unexplained: the manual mode on the A100 still gains 1.65 times at B = 16.
+
+In fp16 mode, splitting a context shorter than 16,384 tokens costs 11 to 23 µs on every GPU, because the combine step is a second kernel launch. At 16,384 tokens it wins by 1.6 to 1.8 times on the H200 up to B = 8.
+
+Files: `bench/results/triton_attn/splits/` (one CSV and JSON per GPU; `20270101_014103_..._h200.csv` is the run that checks the changed rule).
+
 ### What limits each mode
 
 I predicted, before any run, that the three product modes would tie within 10% because the kernel's arithmetic intensity (4 operations per byte) is far below every GPU's ridge point. **That prediction was right on the L40S and wrong on the A100, H100 and H200.**
