@@ -200,6 +200,17 @@ def test_autotuned_path_and_default_splits():
     print(f"\n  autotune picked: {attn.best_config()}")
 
 
+def test_short_context_is_not_split_in_fp16_mode():
+    # Measured: the combine launch costs more than splitting saves below 16,384 tokens
+    # in DOT_FP16 mode. The manual mode gains from splitting at every length measured.
+    from attn_triton import DOT_FP16, DOT_MANUAL, MIN_SPLIT_CONTEXT_FP16
+    fp16, manual = _attn(dot_mode=DOT_FP16), _attn(dot_mode=DOT_MANUAL)
+    assert fp16.choose_splits(1, MIN_SPLIT_CONTEXT_FP16 - 1) == 1
+    assert fp16.choose_splits(1, MIN_SPLIT_CONTEXT_FP16) > 1
+    assert manual.choose_splits(1, 2048) > 1
+    assert fp16.choose_splits(8, 1 << 17) >= 1 and fp16.choose_splits(64, 1 << 17) == 1
+
+
 @pytest.mark.parametrize("n_heads,n_kv,d", [(32, 32, 64), (32, 8, 128), (64, 8, 64)])
 def test_other_head_layouts(n_heads, n_kv, d):
     q, k, v, lens = _inputs(2, 300, seed=9, n_heads=n_heads, n_kv=n_kv, d=d)

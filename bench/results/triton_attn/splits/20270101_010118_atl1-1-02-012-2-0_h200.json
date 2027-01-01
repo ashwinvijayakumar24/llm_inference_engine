@@ -1,0 +1,764 @@
+{
+ "meta": {
+  "host": "atl1-1-02-012-2-0.pace.gatech.edu",
+  "time": "2027-01-01T01:01:18",
+  "gpu": "NVIDIA H200",
+  "gpu_mem_gb": 139.8,
+  "driver": "620.70.10",
+  "clocks": "34.28, 810 MHz, 78.73 W",
+  "commit": "eb26c538a925d7aba6b3465a6b07daeeb0a7a42f",
+  "dirty": false,
+  "torch_cuda": "13.2",
+  "packages": {
+   "torch": "2.16.0+cu132",
+   "triton": "3.9.0",
+   "flashinfer-python": "0.7.8"
+  },
+  "job": "17984982",
+  "argv": [
+   "/storage/project/ps-simpliearn-0/avijayakumar41/lie_dev/bench/bench_splits.py"
+  ],
+  "ceiling": {
+   "bytes": 4294967296,
+   "copy_us": 2101.439952850342,
+   "copy_GBps": 4087.642180947794,
+   "read_us": 939.4879937171936,
+   "read_GBps": 4571.604240525163
+  },
+  "n_sm": 132
+ },
+ "errors": [],
+ "health": [
+  {
+   "at": "start",
+   "time": "2027-01-01T01:01:18",
+   "temperature.gpu": "37.44",
+   "power.draw": "162.76",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "70",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4429.0,
+   "sentinel_p10_p90_us": [
+    241.2,
+    245.2
+   ]
+  },
+  {
+   "at": "dot16 B=1 L=2048",
+   "time": "2027-01-01T01:01:27",
+   "temperature.gpu": "42.88",
+   "power.draw": "404.22",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "0",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4434.3,
+   "sentinel_p10_p90_us": [
+    240.6,
+    245.6
+   ]
+  },
+  {
+   "at": "dot16 B=1 L=8192",
+   "time": "2027-01-01T01:01:34",
+   "temperature.gpu": "43.78",
+   "power.draw": "396.91",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "16",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4430.2,
+   "sentinel_p10_p90_us": [
+    240.5,
+    246.8
+   ]
+  },
+  {
+   "at": "dot16 B=1 L=32768",
+   "time": "2027-01-01T01:01:43",
+   "temperature.gpu": "44.28",
+   "power.draw": "424.99",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "15",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4438.4,
+   "sentinel_p10_p90_us": [
+    240.8,
+    245.0
+   ]
+  },
+  {
+   "at": "dot16 B=2 L=2048",
+   "time": "2027-01-01T01:01:50",
+   "temperature.gpu": "45.03",
+   "power.draw": "406.86",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "50",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4423.8,
+   "sentinel_p10_p90_us": [
+    241.3,
+    244.5
+   ]
+  },
+  {
+   "at": "dot16 B=2 L=8192",
+   "time": "2027-01-01T01:01:58",
+   "temperature.gpu": "42.12",
+   "power.draw": "426.14",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "74",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4445.5,
+   "sentinel_p10_p90_us": [
+    240.2,
+    245.7
+   ]
+  },
+  {
+   "at": "dot16 B=2 L=32768",
+   "time": "2027-01-01T01:02:06",
+   "temperature.gpu": "43.81",
+   "power.draw": "483.44",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "79",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4431.4,
+   "sentinel_p10_p90_us": [
+    240.6,
+    244.7
+   ]
+  },
+  {
+   "at": "dot16 B=4 L=2048",
+   "time": "2027-01-01T01:02:14",
+   "temperature.gpu": "44.56",
+   "power.draw": "408.00",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "2",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4431.4,
+   "sentinel_p10_p90_us": [
+    241.3,
+    245.9
+   ]
+  },
+  {
+   "at": "dot16 B=4 L=8192",
+   "time": "2027-01-01T01:02:21",
+   "temperature.gpu": "42.78",
+   "power.draw": "454.80",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "67",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4427.9,
+   "sentinel_p10_p90_us": [
+    241.3,
+    245.0
+   ]
+  },
+  {
+   "at": "dot16 B=4 L=32768",
+   "time": "2027-01-01T01:02:30",
+   "temperature.gpu": "47.94",
+   "power.draw": "563.62",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1965",
+   "clocks.mem": "3201",
+   "utilization.gpu": "97",
+   "clocks_event_reasons.active": "0x0000000000000004",
+   "clocks_throttle_reasons.active": "0x0000000000000004",
+   "sentinel_read_GBps": 4425.5,
+   "sentinel_p10_p90_us": [
+    241.4,
+    246.3
+   ]
+  },
+  {
+   "at": "dot16 B=8 L=2048",
+   "time": "2027-01-01T01:02:37",
+   "temperature.gpu": "46.12",
+   "power.draw": "419.07",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "0",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4430.8,
+   "sentinel_p10_p90_us": [
+    240.5,
+    245.1
+   ]
+  },
+  {
+   "at": "dot16 B=8 L=8192",
+   "time": "2027-01-01T01:02:45",
+   "temperature.gpu": "47.03",
+   "power.draw": "502.41",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "95",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4430.8,
+   "sentinel_p10_p90_us": [
+    240.4,
+    245.5
+   ]
+  },
+  {
+   "at": "dot16 B=8 L=32768",
+   "time": "2027-01-01T01:02:54",
+   "temperature.gpu": "48.19",
+   "power.draw": "555.82",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1935",
+   "clocks.mem": "3201",
+   "utilization.gpu": "70",
+   "clocks_event_reasons.active": "0x0000000000000004",
+   "clocks_throttle_reasons.active": "0x0000000000000004",
+   "sentinel_read_GBps": 4425.5,
+   "sentinel_p10_p90_us": [
+    241.5,
+    245.0
+   ]
+  },
+  {
+   "at": "dot16 B=16 L=2048",
+   "time": "2027-01-01T01:03:01",
+   "temperature.gpu": "45.38",
+   "power.draw": "459.76",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "57",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4428.5,
+   "sentinel_p10_p90_us": [
+    240.6,
+    244.8
+   ]
+  },
+  {
+   "at": "dot16 B=16 L=8192",
+   "time": "2027-01-01T01:03:09",
+   "temperature.gpu": "49.91",
+   "power.draw": "549.34",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1965",
+   "clocks.mem": "3201",
+   "utilization.gpu": "54",
+   "clocks_event_reasons.active": "0x0000000000000004",
+   "clocks_throttle_reasons.active": "0x0000000000000004",
+   "sentinel_read_GBps": 4429.6,
+   "sentinel_p10_p90_us": [
+    241.1,
+    244.9
+   ]
+  },
+  {
+   "at": "dot16 B=16 L=32768",
+   "time": "2027-01-01T01:03:18",
+   "temperature.gpu": "49.12",
+   "power.draw": "546.44",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1680",
+   "clocks.mem": "3201",
+   "utilization.gpu": "39",
+   "clocks_event_reasons.active": "0x0000000000000004",
+   "clocks_throttle_reasons.active": "0x0000000000000004",
+   "sentinel_read_GBps": 4432.6,
+   "sentinel_p10_p90_us": [
+    240.6,
+    243.7
+   ]
+  },
+  {
+   "at": "dot16 B=32 L=2048",
+   "time": "2027-01-01T01:03:26",
+   "temperature.gpu": "50.16",
+   "power.draw": "516.53",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "80",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4416.8,
+   "sentinel_p10_p90_us": [
+    240.7,
+    246.0
+   ]
+  },
+  {
+   "at": "dot16 B=32 L=8192",
+   "time": "2027-01-01T01:03:34",
+   "temperature.gpu": "49.34",
+   "power.draw": "552.12",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1725",
+   "clocks.mem": "3201",
+   "utilization.gpu": "48",
+   "clocks_event_reasons.active": "0x0000000000000004",
+   "clocks_throttle_reasons.active": "0x0000000000000004",
+   "sentinel_read_GBps": 4423.8,
+   "sentinel_p10_p90_us": [
+    240.8,
+    244.6
+   ]
+  },
+  {
+   "at": "dot16 B=32 L=32768",
+   "time": "2027-01-01T01:03:45",
+   "temperature.gpu": "48.97",
+   "power.draw": "555.83",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1830",
+   "clocks.mem": "3201",
+   "utilization.gpu": "97",
+   "clocks_event_reasons.active": "0x0000000000000004",
+   "clocks_throttle_reasons.active": "0x0000000000000004",
+   "sentinel_read_GBps": 4424.4,
+   "sentinel_p10_p90_us": [
+    241.7,
+    244.5
+   ]
+  },
+  {
+   "at": "dot16 B=64 L=2048",
+   "time": "2027-01-01T01:03:53",
+   "temperature.gpu": "51.12",
+   "power.draw": "550.19",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1920",
+   "clocks.mem": "3201",
+   "utilization.gpu": "92",
+   "clocks_event_reasons.active": "0x0000000000000004",
+   "clocks_throttle_reasons.active": "0x0000000000000004",
+   "sentinel_read_GBps": 4439.0,
+   "sentinel_p10_p90_us": [
+    241.2,
+    245.3
+   ]
+  },
+  {
+   "at": "dot16 B=64 L=8192",
+   "time": "2027-01-01T01:04:02",
+   "temperature.gpu": "49.66",
+   "power.draw": "556.29",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1800",
+   "clocks.mem": "3201",
+   "utilization.gpu": "94",
+   "clocks_event_reasons.active": "0x0000000000000004",
+   "clocks_throttle_reasons.active": "0x0000000000000004",
+   "sentinel_read_GBps": 4440.8,
+   "sentinel_p10_p90_us": [
+    240.8,
+    244.7
+   ]
+  },
+  {
+   "at": "dot16 B=64 L=32768",
+   "time": "2027-01-01T01:04:15",
+   "temperature.gpu": "49.47",
+   "power.draw": "553.68",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1410",
+   "clocks.mem": "3201",
+   "utilization.gpu": "94",
+   "clocks_event_reasons.active": "0x0000000000000004",
+   "clocks_throttle_reasons.active": "0x0000000000000004",
+   "sentinel_read_GBps": 4427.9,
+   "sentinel_p10_p90_us": [
+    240.8,
+    245.3
+   ]
+  },
+  {
+   "at": "manual B=1 L=2048",
+   "time": "2027-01-01T01:04:23",
+   "temperature.gpu": "46.59",
+   "power.draw": "391.96",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "65",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4439.6,
+   "sentinel_p10_p90_us": [
+    241.1,
+    246.0
+   ]
+  },
+  {
+   "at": "manual B=1 L=8192",
+   "time": "2027-01-01T01:04:32",
+   "temperature.gpu": "45.22",
+   "power.draw": "368.70",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "68",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4425.0,
+   "sentinel_p10_p90_us": [
+    241.4,
+    246.0
+   ]
+  },
+  {
+   "at": "manual B=1 L=32768",
+   "time": "2027-01-01T01:04:45",
+   "temperature.gpu": "44.22",
+   "power.draw": "361.78",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "26",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4429.6,
+   "sentinel_p10_p90_us": [
+    241.0,
+    244.8
+   ]
+  },
+  {
+   "at": "manual B=2 L=2048",
+   "time": "2027-01-01T01:04:53",
+   "temperature.gpu": "44.88",
+   "power.draw": "395.15",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "47",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4425.0,
+   "sentinel_p10_p90_us": [
+    241.2,
+    244.5
+   ]
+  },
+  {
+   "at": "manual B=2 L=8192",
+   "time": "2027-01-01T01:05:02",
+   "temperature.gpu": "45.56",
+   "power.draw": "402.31",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "91",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4424.4,
+   "sentinel_p10_p90_us": [
+    240.9,
+    245.1
+   ]
+  },
+  {
+   "at": "manual B=2 L=32768",
+   "time": "2027-01-01T01:05:14",
+   "temperature.gpu": "46.16",
+   "power.draw": "407.62",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "46",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4429.6,
+   "sentinel_p10_p90_us": [
+    241.0,
+    243.5
+   ]
+  },
+  {
+   "at": "manual B=4 L=2048",
+   "time": "2027-01-01T01:05:22",
+   "temperature.gpu": "44.38",
+   "power.draw": "414.35",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "95",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4427.9,
+   "sentinel_p10_p90_us": [
+    240.9,
+    244.4
+   ]
+  },
+  {
+   "at": "manual B=4 L=8192",
+   "time": "2027-01-01T01:05:32",
+   "temperature.gpu": "45.91",
+   "power.draw": "418.58",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "90",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4429.6,
+   "sentinel_p10_p90_us": [
+    241.2,
+    244.9
+   ]
+  },
+  {
+   "at": "manual B=4 L=32768",
+   "time": "2027-01-01T01:05:45",
+   "temperature.gpu": "46.78",
+   "power.draw": "428.66",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "65",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4435.5,
+   "sentinel_p10_p90_us": [
+    240.5,
+    243.1
+   ]
+  },
+  {
+   "at": "manual B=8 L=2048",
+   "time": "2027-01-01T01:05:53",
+   "temperature.gpu": "45.88",
+   "power.draw": "406.31",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "78",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4440.2,
+   "sentinel_p10_p90_us": [
+    240.9,
+    245.5
+   ]
+  },
+  {
+   "at": "manual B=8 L=8192",
+   "time": "2027-01-01T01:06:03",
+   "temperature.gpu": "47.88",
+   "power.draw": "435.52",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "95",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4432.0,
+   "sentinel_p10_p90_us": [
+    241.5,
+    244.7
+   ]
+  },
+  {
+   "at": "manual B=8 L=32768",
+   "time": "2027-01-01T01:06:18",
+   "temperature.gpu": "48.34",
+   "power.draw": "438.90",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "96",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4430.8,
+   "sentinel_p10_p90_us": [
+    241.0,
+    245.3
+   ]
+  },
+  {
+   "at": "manual B=16 L=2048",
+   "time": "2027-01-01T01:06:27",
+   "temperature.gpu": "46.62",
+   "power.draw": "431.89",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "38",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4425.0,
+   "sentinel_p10_p90_us": [
+    241.2,
+    244.8
+   ]
+  },
+  {
+   "at": "manual B=16 L=8192",
+   "time": "2027-01-01T01:06:37",
+   "temperature.gpu": "46.91",
+   "power.draw": "438.02",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "53",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4419.1,
+   "sentinel_p10_p90_us": [
+    240.5,
+    244.5
+   ]
+  },
+  {
+   "at": "manual B=16 L=32768",
+   "time": "2027-01-01T01:06:57",
+   "temperature.gpu": "46.88",
+   "power.draw": "446.80",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "48",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4432.6,
+   "sentinel_p10_p90_us": [
+    240.4,
+    245.3
+   ]
+  },
+  {
+   "at": "manual B=32 L=2048",
+   "time": "2027-01-01T01:07:07",
+   "temperature.gpu": "46.00",
+   "power.draw": "447.18",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "88",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4437.8,
+   "sentinel_p10_p90_us": [
+    241.2,
+    244.3
+   ]
+  },
+  {
+   "at": "manual B=32 L=8192",
+   "time": "2027-01-01T01:07:20",
+   "temperature.gpu": "46.97",
+   "power.draw": "443.35",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "96",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4426.1,
+   "sentinel_p10_p90_us": [
+    241.2,
+    244.7
+   ]
+  },
+  {
+   "at": "manual B=32 L=32768",
+   "time": "2027-01-01T01:07:52",
+   "temperature.gpu": "47.28",
+   "power.draw": "457.61",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "99",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4420.9,
+   "sentinel_p10_p90_us": [
+    241.2,
+    246.0
+   ]
+  },
+  {
+   "at": "manual B=64 L=2048",
+   "time": "2027-01-01T01:08:02",
+   "temperature.gpu": "46.59",
+   "power.draw": "432.27",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "50",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4418.5,
+   "sentinel_p10_p90_us": [
+    241.4,
+    244.6
+   ]
+  },
+  {
+   "at": "manual B=64 L=8192",
+   "time": "2027-01-01T01:08:22",
+   "temperature.gpu": "47.19",
+   "power.draw": "451.07",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "48",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4432.6,
+   "sentinel_p10_p90_us": [
+    241.1,
+    244.0
+   ]
+  },
+  {
+   "at": "manual B=64 L=32768",
+   "time": "2027-01-01T01:09:16",
+   "temperature.gpu": "47.66",
+   "power.draw": "465.77",
+   "enforced.power.limit": "560.00",
+   "clocks.sm": "1980",
+   "clocks.mem": "3201",
+   "utilization.gpu": "32",
+   "clocks_event_reasons.active": "0x0000000000000000",
+   "clocks_throttle_reasons.active": "0x0000000000000000",
+   "sentinel_read_GBps": 4430.8,
+   "sentinel_p10_p90_us": [
+    241.2,
+    243.3
+   ]
+  }
+ ]
+}

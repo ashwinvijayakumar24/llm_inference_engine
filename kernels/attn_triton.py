@@ -56,6 +56,12 @@ DOT_FP16 = 1     # tl.dot on fp16 tiles (tensor cores; p is rounded to fp16). Th
 DOT_FP32 = 2     # tl.dot on fp32 tiles, IEEE precision (see the note at the call)
 
 MAX_SPLITS = 16  # tile size of the combine kernel's split axis; a power of two
+# In DOT_FP16 mode a context shorter than this is not split. Measured on an A100, H100 and
+# H200 (docs/triton/FINDINGS.md, split-count sweep): the combine launch costs 11 to 23 us,
+# and a single program reads 8,192 tokens in about that time, so splitting loses up to 25%
+# at L = 2,048 and 8,192 and wins 2 to 3.7x at L = 32,768. The manual mode is slower per
+# token and gains from splitting at every length measured, so it keeps the old rule.
+MIN_SPLIT_CONTEXT_FP16 = 16384
 
 
 # do_not_specialize: by default Triton compiles a separate binary when an integer
@@ -289,8 +295,11 @@ class TritonDecodeAttention:
         """
         Enough programs to keep every SM busy (about two each), but no split
         shorter than 256 tokens. A large batch already fills the GPU, so it gets
-        one split and skips the combine launch entirely.
+        one split and skips the combine launch entirely. So does a short context
+        in DOT_FP16 mode (see MIN_SPLIT_CONTEXT_FP16).
         """
+        if self.dot_mode == DOT_FP16 and L < MIN_SPLIT_CONTEXT_FP16:
+            return 1
         want = -(-2 * self.n_sm // (batch * self.n_kv))          # ceil
         return max(1, min(want, MAX_SPLITS, -(-L // 256)))
 

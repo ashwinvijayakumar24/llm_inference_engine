@@ -6,6 +6,7 @@
 #   sbatch --partition=gpu-h200 --gres=gpu:h200:1 scripts/cluster/splits.sbatch
 #   sbatch --partition=gpu-h100 --gres=gpu:h100:1 scripts/cluster/splits.sbatch
 #   sbatch --partition=gpu-l40s --gres=gpu:l40s:1 scripts/cluster/splits.sbatch
+#   SPLITS_ARGS="--L 8192 16384 32768 --modes dot16" sbatch --export=ALL scripts/cluster/splits.sbatch
 #
 #SBATCH --job-name=triton-splits
 #SBATCH --account=paceship-simpliearn
@@ -25,6 +26,7 @@ cd "$SLURM_SUBMIT_DIR"
 echo "job $SLURM_JOB_ID qos ${SLURM_JOB_QOS:-?} code $(git rev-parse HEAD) dirty=$(git status --porcelain -uno | wc -l)"
 nvidia-smi --query-gpu=name,compute_cap,memory.total,driver_version --format=csv
 bash scripts/cluster/targets.sh test-triton || echo "TESTS FAILED: numbers below are not to be published"
+bash scripts/cluster/targets.sh test-paged || echo "PAGED TESTS FAILED"
 bash scripts/cluster/targets.sh splits-smoke; echo "<<< smoke exit=$?"
 bash scripts/cluster/targets.sh splits; echo "<<< splits exit=$?"
 echo JOB_DONE
