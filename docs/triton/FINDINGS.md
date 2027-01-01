@@ -1020,3 +1020,48 @@ Reading:
 - **What this does not show:** a long free-running generation compared token by token. The
   check covers one decode step per cell plus 16 following steps fed the same inputs as eager.
 - Kernels per step from the profiled run are unchanged: 891 eager, 161 compiled.
+
+### 2026-12-31: split-count sweep on an H200, and the split rule changed
+
+Job 17984982, commit eb26c53, node `atl1-1-02-012-2-0`, H200 (132 SMs). 63 tests passed, 0
+errors, 37 to 51 C, power-cap flag only, read ceiling 4,572 GB/s. Files:
+`bench/results/triton_attn/splits/20270101_010118_atl1-1-02-012-2-0_h200.csv` and `.json`.
+
+L = 32,768, median us:
+
+| B | fp16, 1 split | fp16, best | gain | manual, 1 split | manual, best | gain |
+|---|---|---|---|---|---|---|
+| 1 | 220 | 65 (16 splits) | 3.4x | 2,006 | 136 (16) | 14.8x |
+| 4 | 221 | 72 (16) | 3.1x | 2,013 | 487 (16) | 4.1x |
+| 8 | 223 | 129 (4) | 1.7x | 2,008 | 949 (16) | 2.1x |
+| 16 | 269 | 250 (4) | 1.08x | 2,002 | 1,862 (16) | 1.07x |
+| 32 | 519 | 499 (8) | 1.04x | 3,892 | 3,646 (16) | 1.07x |
+
+- **P6 is right on the H200 too.** The gain is large at B = 8 and nearly gone at B = 16, the
+  batch at which B x 8 reaches the 132 SMs. The manual-mode times equal the H100's to within
+  2%, as they did in the main sweep.
+- **Verdict on P6 with three GPUs in: right on the H100 and H200; on the A100 the threshold
+  is off** (earlier in fp16 mode, later in manual mode), cause unknown.
+
+**Short contexts, fp16 mode, one split against the best of 2 to 16 splits (us):**
+
+| GPU | L = 2,048 | L = 8,192, B = 1 | L = 8,192, B = 8 |
+|---|---|---|---|
+| H200 | 54 against 65 | 59 against 65 | 61 against 72 |
+| H100 | 69 against 91 | 78 against 91 | 79 against 102 |
+| A100 (40 GB) | 64 against 75 | 81 against 75 | 106 against 108 |
+
+One split wins in every cell but one (A100, L = 8,192, B = 1, where 4 or more splits are 8%
+faster). The old rule chose 8 to 16 splits in these cells.
+
+**Change made (commit dd93514).** `choose_splits` now returns 1 in fp16 mode when the context
+is shorter than 16,384 tokens (`MIN_SPLIT_CONTEXT_FP16`). The manual mode keeps the old rule,
+because it gains from splitting at every length measured (1.9 times at L = 2,048 on the
+H200). The threshold of 16,384 is an interpolation: the sweep measured 8,192 (one split wins)
+and 32,768 (splitting wins 2 to 3.7 times) and nothing between. Job 17986822 (H200) reruns
+the fp16 sweep with L = 16,384 added to check it. The fp32 `tl.dot` mode was not in the
+sweep and keeps the old rule.
+
+**What this changes in recorded numbers.** The main sweep's small-size fp16 cells (batch up
+to 16 at L of 8,192 and below) were measured with the old rule and are 11 to 23 us slower
+than the kernel now is. They are left as recorded. Large-batch cells used one split already.
