@@ -79,7 +79,7 @@ compute-bound on any of the three GPUs.
 | P3 | A large tensor copy reaches 80 to 90% of the vendor bandwidth. At large B x L, kernel A is within 1.5x of the floor computed from that measured bandwidth. | **Right on both GPUs measured.** Copy reaches 85% (H200) and 76% (L40S) of the vendor figure; read reaches 93% and 88%. Kernel A in fp16 `tl.dot` mode is within 1.05x of the measured read ceiling at large sizes. Only the copy on the L40S falls just under the predicted 80%. |
 | P4 | CUDA v3 at batch 1, L = 131,072 takes 1 to 3 ms against a 173 us floor: it handles one token at a time with a thread barrier per token, so it is limited by that serial loop, not by bandwidth. | **Right about the cause, too optimistic about the size.** 7.5 ms on the H200 and 5.6 ms on the L40S, against the predicted 1 to 3 ms. It moves K and V at 36 to 48 GB/s on GPUs with 757 and 4,400 GB/s, so the serial loop is the limit. |
 | P5 | PyTorch attention with K and V expanded to 32 heads reads 4x the bytes and is at least 4x slower than kernel A at large sizes. A grouped call (Q reshaped to `[B, 8, 4, 64]`) is within 2x. | **Right on the L40S, wrong on the H200.** L40S: expanded is 3.9 to 4.0x slower than kernel A's `tl.dot` modes and grouped is within 2%. H200: expanded is 3.3 to 4.0x slower than the fp16 mode, but grouped is 1.2 to 1.5x slower at large batch and 15x slower at batch 1, L = 131,072, which I have not explained. |
-| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | **Direction right, threshold wrong** (A100, separate split-count sweep, 2026-12-31). The gain does fade as B grows, but not at the SM count: the memory-bound fp16 mode stops gaining at about B = 8 (64 programs), and the compute-bound manual mode still gains 1.65x at B = 16 and 1.27x at B = 32. Splitting a short context (L = 2,048) costs 19%. |
+| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | **Right on the H100, threshold wrong on the A100** (separate split-count sweep, 2026-12-31). On the H100 the gain is large at B = 8 and gone at B = 16 in both modes, as predicted. On the A100: The gain does fade as B grows, but not at the SM count: the memory-bound fp16 mode stops gaining at about B = 8 (64 programs), and the compute-bound manual mode still gains 1.65x at B = 16 and 1.27x at B = 32. Splitting a short context (L = 2,048) costs 19%. |
 | P7 | At large sizes the speed order follows bandwidth: H100, A100, L40S, although the L40S has the highest fp32 peak. | **Holds for the three GPUs measured** (H200, H100, L40S, in order of bandwidth; see the 2026-12-28 entry). **Final: right** with the A100 included (H200, H100, A100, L40S). The first two GPUs measured follow bandwidth: the H200 is 5.6x faster than the L40S at large sizes in fp16 `tl.dot` mode, against a measured read-bandwidth ratio of 5.9. |
 | P8 | Nsight Compute hardware counters are not available to ordinary cluster users. | **Wrong.** `ncu --set full` works for ordinary users on compute nodes (job 17674937). |
 
@@ -953,3 +953,42 @@ to 1.8 ms estimated before. The reduce-overhead step (3.0 ms) is 1.9 times its f
 Hugging Face login. It does not: the Llama 3.2 1B checkpoint is already in the shared models
 folder (`$STORE/models/Llama-3.2-1B-Instruct`, downloaded 2026-12-25). Job 17985002 (H200)
 runs the benchmark against it with `--weights`.
+
+### 2026-12-31: split-count sweep on an H100, and a correction to the A100 reading
+
+Job 17984985, commit eb26c53, node `atl1-1-03-010-1-0`, H100 80 GB (132 SMs). 63 tests
+passed, 0 errors, 43 to 60 C, power-cap flag only, read ceiling 3,107 GB/s. Files:
+`bench/results/triton_attn/splits/20270101_004540_atl1-1-03-010-1-0_hbm3.csv` and `.json`.
+
+L = 32,768, median us:
+
+| B | fp16, 1 split | fp16, best | gain | manual, 1 split | manual, best | gain |
+|---|---|---|---|---|---|---|
+| 1 | 216 | 91 (8 splits) | 2.4x | 1,979 | 136 (16) | 14.6x |
+| 4 | 214 | 102 (4) | 2.1x | 1,990 | 491 (16) | 4.1x |
+| 8 | 226 | 184 (4) | 1.2x | 1,992 | 974 (16) | 2.0x |
+| 16 | 356 | 356 (1) | none | 1,993 | 1,916 (16) | 1.04x |
+| 32 | 697 | 697 (1) | none | 3,904 | 3,737 (16) | 1.04x |
+
+Short contexts, fp16 mode: 69 us with one split against 91 us with any more at L = 2,048;
+78 against 91 us at L = 8,192. Splitting costs 12 to 23 us there and gains nothing.
+
+Reading:
+
+- **On the H100, P6 is right.** The prediction puts the threshold where B x 8 reaches the SM
+  count, B of about 16 for 132 SMs. In both modes the gain is large at B = 8 and gone at
+  B = 16. The manual mode shows it most plainly: 8 sequences with 2 splits (128 programs)
+  take 1,006 us, and 4, 8 or 16 splits take the same.
+- **This contradicts part of what I wrote for the A100.** There the manual mode still gained
+  1.65 times at B = 16, and I explained it by saying an SM runs several programs at once, so
+  extra programs use spare room. On the H100 the same mode gains nothing past one program per
+  SM, so that explanation is not general. I do not know why the A100 differs. Two candidates,
+  neither tested: the autotuner may pick different settings there, and the A100 time doubles
+  from B = 8 to B = 16 at one split (3,013 to 5,469 us) where the H100 time does not move
+  (1,992 to 1,993), which suggests the A100 is short of something other than SMs.
+- **What holds on both GPUs:** splitting helps a lot at small batch and long context; it
+  costs time at short context; and at B = 64 it changes nothing worth having.
+- **The wrapper's rule splits too eagerly at short contexts on both GPUs.** On the H100 it
+  picks 16 splits at B = 1, L = 8,192 where one is 15% faster.
+
+P6 verdict so far: right on the H100, threshold wrong on the A100. Two GPUs still to come.
