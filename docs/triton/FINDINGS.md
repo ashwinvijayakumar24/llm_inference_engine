@@ -1065,3 +1065,26 @@ sweep and keeps the old rule.
 **What this changes in recorded numbers.** The main sweep's small-size fp16 cells (batch up
 to 16 at L of 8,192 and below) were measured with the old rule and are 11 to 23 us slower
 than the kernel now is. They are left as recorded. Large-batch cells used one split already.
+
+### 2026-12-31: the new split rule checked at 16,384 tokens (H200)
+
+Job 17986822, commit dd93514, node `atl1-1-03-019-14-0`, H200, from a fresh clone. Kernel A
+tests: 49 passed, 15 skipped (the skipped ones compare against the CUDA kernel, which this
+clone did not build). Kernel B tests: 188 passed. Sweep: 0 errors, 40 to 55 C. File:
+`bench/results/triton_attn/splits/20270101_014103_atl1-1-03-019-14-0_h200.csv`.
+
+fp16 mode, one split against the best split count (us):
+
+| L | B = 1 | B = 4 | B = 8 | B = 16 |
+|---|---|---|---|---|
+| 8,192 | 59 against 64 | 61 against 65 | 61 against 72 | 71 against 72 |
+| 16,384 | 115 against 65 | 115 against 72 | 115 against 72 | 138 against 139 |
+| 32,768 | 222 against 65 | 221 against 72 | 222 against 133 | 317 against 254 |
+
+**The threshold holds.** At 8,192 tokens one split wins at every batch size. At 16,384
+splitting wins by 1.6 to 1.8 times up to B = 8. So the crossover lies between the two, and
+the rule now picks the better side at every length measured. The rule's choice at L = 2,048
+and 8,192 is 1 in every cell, and it equals the measured best.
+
+Not measured: where exactly between 8,192 and 16,384 the crossover is, and whether it sits
+at the same place on the A100 and L40S.
