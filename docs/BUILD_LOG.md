@@ -1190,6 +1190,31 @@ Depth that isn't legible is wasted. `implemented.md` is the deep build log; the 
 
 ---
 
+## Phase 6 — Triton kernels and torch.compile ✅
+
+**Completed:** 2027-01-01
+
+A later study, added after the phases above. Its own log is [`docs/triton/FINDINGS.md`](triton/FINDINGS.md), written run by run with the predictions made before each run and the mistakes along the way. The summary is Benchmarks 5 and 6 in [`BENCHMARKS.md`](../BENCHMARKS.md).
+
+#### What was built
+
+| Path | Purpose |
+|------|---------|
+| `kernels/attn_triton.py` | Batched decode attention in Triton: online softmax, split and combine, three product modes |
+| `kernels/attn_triton_paged.py` | The same kernel reading K and V through a page table |
+| `kernels/attn_tile_emulation.py`, `attn_paged_emulation.py` | Plain-PyTorch copies of the tile and page-table logic, so CI can test it without a GPU |
+| `engine/compile_utils.py` | Fixed-shape decode step that `torch.compile` can trace without recompiling per token |
+| `bench/bench_attn_triton.py`, `bench_splits.py`, `bench_compile.py`, `profile_attn_triton.py` | Sweeps, the split-count sweep, the compile benchmark, and the Nsight Compute driver |
+| `scripts/cluster/` | Slurm job scripts |
+
+#### What it showed
+
+- The fp16 `tl.dot` mode runs at the measured memory-bandwidth ceiling on all four GPUs tested. A hand-written fp32 product is up to 7.5× slower on fast-memory GPUs, because it needs about 250 registers per thread.
+- `torch.compile` cuts a decode step from 9.5 to 2.7 ms on an H200, and CUDA graphs take it to 1.5 ms.
+- Of eight predictions written before the runs, two were right on every GPU, two were wrong, and four were right only in part. The table is at the top of the findings log.
+
+---
+
 ## Reference: The From-Scratch Boundary
 
 Per PRD §2, this is what counts as "from-scratch" vs "library is fine":

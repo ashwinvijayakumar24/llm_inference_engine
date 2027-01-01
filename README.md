@@ -16,8 +16,8 @@ multi-GPU serving.
 
 ## Results
 
-Measured on NVIDIA A100 GPUs with one request at a time, except the last two
-kernel rows, which ran on H200, H100, A100 and L40S GPUs. [BENCHMARKS.md](BENCHMARKS.md)
+Measured on NVIDIA A100 GPUs with one request at a time, except the Triton and
+`torch.compile` rows, which ran on H200, H100, A100 and L40S GPUs. [BENCHMARKS.md](BENCHMARKS.md)
 has the method and commands, and the raw output is in [bench/results](bench/results).
 
 | What I measured | Result |
@@ -83,10 +83,16 @@ The hand-written product takes the same time on the H200 and the H100, which sha
 processor design and differ in memory. The tensor-core version does not, because it is
 limited by memory.
 
-For one short sequence the Triton kernel is about twice as slow as PyTorch and
+For one short sequence the Triton kernel is 1.6 to 1.9× slower than PyTorch and
 FlashInfer, because launching a Triton kernel from Python costs more. Two of my
 first four H200 runs were also 2.5 to 4× slow because the GPU was thermally
 throttled; [BENCHMARKS.md](BENCHMARKS.md) explains how I caught that.
+
+Splitting the cache across more programs, the idea that made the CUDA v3 kernel
+fast, helps only at small batches: up to 3.7× at batch 1, nothing by batch 16. It
+stops helping once every GPU processor unit has a program or the memory is
+saturated, whichever comes first. On short caches it costs time, so the kernel
+no longer splits below 16,384 tokens.
 
 ### torch.compile
 
@@ -95,9 +101,9 @@ gaps between them. `torch.compile` fuses them into about 160, and its
 `reduce-overhead` mode replays the whole step as one CUDA graph. That needed a
 rewritten step with fixed shapes, because the normal one would recompile on every
 token. It is opt-in and measured with random weights; a repeat with the real
-checkpoint on the H200 gave the same times and the same top token. CUDA graphs helped 1.7× on the
-H200, about 1.3× on an A100 and only 6% on the L40S, where the step is already close to the time needed
-just to read the weights.
+checkpoint on the H200 gave the same times and the same top token. CUDA graphs
+helped 1.7× on the H200, about 1.3× on an A100 and only 6% on the L40S, where the
+step is already close to the time needed just to read the weights.
 
 ### Why quantization is slower here
 
@@ -132,8 +138,10 @@ version for the GPU.
 | [`engine/quant.py`](engine/quant.py) | int8 per-channel and int4 group-wise quantization |
 | [`engine/attention_backend.py`](engine/attention_backend.py) | Interface that lets the serving layer supply its own KV cache and attention |
 | [`engine/cli.py`](engine/cli.py), [`server.py`](engine/server.py) | Command line and OpenAI-style HTTP server |
-| [`kernels`](kernels) | CUDA kernels and their Python bindings |
+| [`engine/compile_utils.py`](engine/compile_utils.py) | Fixed-shape decode step for `torch.compile` (opt-in) |
+| [`kernels`](kernels) | CUDA kernels and their Python bindings, and the Triton kernels |
 | [`bench`](bench) | Benchmark scripts and raw results |
+| [`scripts/cluster`](scripts/cluster) | Slurm job scripts for the GPU runs |
 | [`tests`](tests) | Checks against Hugging Face, the NumPy model and a reference kernel |
 
 ## Run it
@@ -178,10 +186,11 @@ python bench/harness.py --backend gpu --cuda-attn v3   # with the CUDA kernel
 
 ## Testing
 
-CI runs the 63 tests that need neither a GPU nor weights. They cover sampling, the
-KV cache, quantization, the batching interface and the benchmark timer. The rest are
-skipped there: comparisons with Hugging Face need the weights, and the kernel tests
-need an NVIDIA GPU. To run them, create the reference outputs with
+CI runs the 246 tests that need neither a GPU nor weights. They cover sampling, the
+KV cache, quantization, the batching interface, the benchmark timer, the fixed-shape
+decode step, and plain-PyTorch copies of the Triton kernels' tile and page-table
+logic. The rest are skipped there: comparisons with Hugging Face need the weights,
+and the kernel tests need an NVIDIA GPU. To run them, create the reference outputs with
 `python tests/oracle.py`, then run `pytest`.
 
 ## Limits

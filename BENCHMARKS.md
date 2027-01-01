@@ -4,7 +4,7 @@ Every measured number in this project, with the methodology and the command that
 Source of record for all figures quoted in `README.md`.
 
 **Hardware:** NVIDIA A100 40GB on a shared Slurm GPU cluster, CUDA 12.9.1, fp16 unless stated. The one exception is node `-11-0`, which has an 80GB A100; it was used for the confirmation run in Benchmark 1 and the repeat perplexity run in Benchmark 4.
-Correctness development on Apple M4 (CPU/NumPy); all performance numbers on A100.
+Correctness development on Apple M4 (CPU/NumPy); performance numbers for Benchmarks 1 to 4 on A100.
 
 Benchmarks 5 and 6 are the exception: they ran on H200, H100, A100 (80GB) and L40S nodes of the same cluster, PyTorch 2.16.0 (CUDA 13.2 build), Triton 3.9.0, FlashInfer 0.7.8. Benchmark 6's A100 run landed on a 40GB A100, a slower-memory variant than the 80GB one used in Benchmark 5.
 
@@ -400,6 +400,9 @@ Every optimization was validated against a correct reference *before* it was tim
 | CUDA kernel end-to-end, on vs off, real weights | **identical greedy tokens** |
 | GQA routing (constructed inputs, distinct value per KV head) | **each query head reads head // 4** |
 | int8 model first-token argmax vs fp16 | **match** |
+| Triton kernels (contiguous and paged) vs torch reference, 100 random inputs, every split count and autotune configuration | **max-abs diff < 1e-3** on H200, H100, A100, L40S |
+| Triton kernel, any split count vs one split | **max-abs diff < 1e-5** |
+| Compiled decode step vs eager, real weights, 16 consecutive steps | **same top token, logits within 0.04** |
 
 The HuggingFace comparisons in this table ran on the CPU fp32 path, while the speed numbers come from the GPU fp16 path. `tests/test_gpu_oracle.py` was added later to close that gap: it requires the first 16 greedy GPU tokens to match the fp32 HuggingFace output. Its run log is not committed here.
 
@@ -409,6 +412,7 @@ Tolerances are max-absolute, not mean. GPU-vs-CPU component tests use `atol=1e-2
 python3 tests/oracle.py                        # regenerate HF fixtures
 pytest -m "not slow"                           # fast CPU tests
 pytest tests/test_attention_kernel.py -v       # kernel correctness (needs CUDA)
+pytest tests/test_attention_triton.py tests/test_attention_triton_paged.py -v   # Triton kernels (needs CUDA and Triton)
 pytest -m slow -v                              # end-to-end identity, real weights
 ```
 
