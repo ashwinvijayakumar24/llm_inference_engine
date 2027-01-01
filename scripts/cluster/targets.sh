@@ -52,5 +52,7 @@ PYEOF
   compile-smoke) "$PY" -m bench.bench_compile --smoke --random-weights --out-dir bench/results/compile/smoke ;;
   smoke)        "$PY" -m bench.bench_attn_triton --smoke --out-dir bench/results/triton_attn/smoke ;;
   bench)        "$PY" -m bench.bench_attn_triton ${BENCH_ARGS:-} ;;
-  *)  echo "unknown target '$target'. Known: probe build test-cuda test-triton test-paged test-all test-compile compile-smoke smoke bench"; exit 2 ;;
+  splits-smoke) "$PY" -m bench.bench_splits --smoke --out-dir bench/results/triton_attn/splits/smoke ;;
+  splits)       "$PY" -m bench.bench_splits ${SPLITS_ARGS:-} ;;
+  *)  echo "unknown target '$target'. Known: probe build test-cuda test-triton test-paged test-all test-compile compile-smoke smoke bench splits-smoke splits"; exit 2 ;;
 esac
