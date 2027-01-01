@@ -319,7 +319,7 @@ Files: `bench/results/triton_attn/20261226_025153_atl1-1-02-012-23-0_h200.csv` (
 
 **Question:** one decode step takes about 12.6 ms on an A100 (Benchmark 1), but reading the 2.4 GB of weights once at the A100's vendor bandwidth would take about 1.5 ms. How much of that gap does `torch.compile` close, and what does it fuse?
 
-**These runs use random weights**, not the Llama 3.2 1B checkpoint, at the same shapes. Speed does not depend on the weight values; nothing here says anything about output quality. Batch 1, median milliseconds per decode step, timed with CUDA events at the device boundary (the copy of the logits to the host is not included, and the GPUs differ, so these are not comparable with the 12.6 ms in Benchmark 1).
+**The table uses random weights**, not the Llama 3.2 1B checkpoint, at the same shapes. A repeat on the H200 with the real checkpoint gave the same times (9.4 to 9.5, 2.6 to 2.8 and 1.50 to 1.66 ms), the same top token as eager in every cell, and logits within 0.04 of eager over 16 consecutive steps (`bench/results/compile/20270101_010145_atl1-1-02-012-2-0_h200.json`). Nothing here measures output quality over a long generation. Batch 1, median milliseconds per decode step, timed with CUDA events at the device boundary (the copy of the logits to the host is not included, and the GPUs differ, so these are not comparable with the 12.6 ms in Benchmark 1).
 
 | GPU | Context | Eager | Static step, not compiled | `torch.compile` | `torch.compile`, `reduce-overhead` |
 |---|---|---|---|---|---|
@@ -398,4 +398,4 @@ Stated here rather than discovered by a reader.
 1. **`bench/harness.py` reports host RSS as `peak_mem_mb` while `bench/baseline_hf.py` reports `torch.cuda.max_memory_allocated()`** — same column name, different quantity. Do not compare those two rows. The weight-memory figures in Benchmark 4 are a separate, reliable measurement.
 2. **Everything in Benchmarks 1 to 4 is batch 1.** There is no batch dimension in the engine's tensors, the KV cache, the causal mask, or the CUDA kernel. The Triton kernels in Benchmark 5 are batched, but they are measured standalone. No claim in this document describes behaviour under concurrent load.
 3. **The kernel end-to-end split is unmeasured.** Benchmark 3 names two causes for the ~4% gain but does not quantify their relative contribution.
-4. **Benchmark 6 uses random weights**, and its A100 row is from a 40GB card, not the 80GB card of Benchmark 5. The Triton kernels are not wired into the engine's decode loop; they are measured as standalone kernels.
+4. **Benchmark 6's table uses random weights**; the real checkpoint was run on the H200 only, for one decode step and 16 following steps, not a long generation. Its A100 row is from a 40GB card, not the 80GB card of Benchmark 5. The Triton kernels are not wired into the engine's decode loop; they are measured as standalone kernels.

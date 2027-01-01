@@ -992,3 +992,31 @@ Reading:
   picks 16 splits at B = 1, L = 8,192 where one is 15% faster.
 
 P6 verdict so far: right on the H100, threshold wrong on the A100. Two GPUs still to come.
+
+### 2026-12-31: torch.compile with the real Llama 3.2 1B weights (H200)
+
+Every earlier `torch.compile` run used random weights. Job 17985002 repeats the benchmark
+with the real checkpoint (`--weights $STORE/models/Llama-3.2-1B-Instruct`). Commit eb26c53,
+node `atl1-1-02-012-2-0`, H200. 39 tests passed, 0 errors, 0 recompiles, 0 graph breaks,
+one graph. File: `bench/results/compile/20270101_010145_atl1-1-02-012-2-0_h200.json`.
+
+| L | eager | static | compiled, default | compiled, reduce-overhead | largest logit difference from eager | top token matches |
+|---|---|---|---|---|---|---|
+| 16 | 9.41 | 9.25 | 2.62 | 1.50 | 0.031 | yes |
+| 128 | 9.51 | 9.19 | 2.83 | 1.51 | 0.031 | yes |
+| 512 | 9.54 | 9.43 | 2.83 | 1.54 | 0.016 | yes |
+| 2,048 | 9.54 | 9.12 | 2.74 | 1.66 | 0.020 | yes |
+
+Times in ms. The difference column is the largest absolute difference over 16 consecutive
+steps with the position advancing; the largest logits are 5 to 8 in size.
+
+Reading:
+
+- **The times are the random-weight times.** The earlier H200 runs gave 9.4 to 9.5, 2.62 to
+  2.82 and 1.51 to 1.67 ms. Speed does not depend on the weight values, as assumed.
+- **The compiled step computes the same thing with real weights.** The top token matches
+  eager in every cell, and the logits differ by at most 0.04 on values of 5 to 8, which is
+  fp16 rounding from a different order of operations.
+- **What this does not show:** a long free-running generation compared token by token. The
+  check covers one decode step per cell plus 16 following steps fed the same inputs as eager.
+- Kernels per step from the profiled run are unchanged: 891 eager, 161 compiled.

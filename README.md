@@ -27,7 +27,7 @@ has the method and commands, and the raw output is in [bench/results](bench/resu
 | CUDA attention kernel | Within 3% of PyTorch's SDPA (its built-in attention) at 512 to 2,048 cached tokens. At 128 tokens it takes 63% longer. |
 | Same kernel in full generation | About 4% more tokens/s than this engine's own PyTorch attention (59.6 to 62.0) |
 | Triton attention kernel, large batches | At the GPU's memory-bandwidth ceiling on all four GPUs tested. Against PyTorch SDPA at batch 64: 1.7× faster on an A100, 1.5× on an H200, 1.1× on an H100, level on an L40S. At one short sequence it is about 2× slower (launch overhead). |
-| `torch.compile` on the decode step | 9.5 → 2.7 ms on an H200, 1.5 ms with CUDA graphs; 9.6 → 2.9 → 1.7 ms on an H100; 13.8 → 4.0 → 3.1 ms on an A100 (40GB); 10.5 → 4.3 → 4.1 ms on an L40S. Random weights, opt-in path. |
+| `torch.compile` on the decode step | 9.5 → 2.7 ms on an H200, 1.5 ms with CUDA graphs; 9.6 → 2.9 → 1.7 ms on an H100; 13.8 → 4.0 → 3.1 ms on an A100 (40GB); 10.5 → 4.3 → 4.1 ms on an L40S. Opt-in path; random weights, confirmed with the real checkpoint on the H200. |
 | int8 weights | 39% less weight memory, +0.04 perplexity, but decode drops from 79 to 45 tokens/s |
 | int4 weights | 58% less weight memory, but +4.45 perplexity and 22 tokens/s |
 
@@ -94,7 +94,8 @@ One decode step launches about 890 small GPU kernels, and most of its 9.5 ms is 
 gaps between them. `torch.compile` fuses them into about 160, and its
 `reduce-overhead` mode replays the whole step as one CUDA graph. That needed a
 rewritten step with fixed shapes, because the normal one would recompile on every
-token. It is opt-in and measured with random weights. CUDA graphs helped 1.7× on the
+token. It is opt-in and measured with random weights; a repeat with the real
+checkpoint on the H200 gave the same times and the same top token. CUDA graphs helped 1.7× on the
 H200, about 1.3× on an A100 and only 6% on the L40S, where the step is already close to the time needed
 just to read the weights.
 
