@@ -836,3 +836,46 @@ Reading:
 - **P7: right.** At B = 64, L = 32,768 in fp16 mode: H200 1,007 us, H100 1,353, A100 2,485,
   L40S 5,656. That is the order of memory bandwidth, and the L40S is last although it has the
   highest fp32 peak of the three GPUs the prediction named.
+
+### 2026-12-31: torch.compile on an A100 (last planned run)
+
+Job 17676641, commit 47cf29e, node `atl1-1-02-018-25-0`. 39 tests passed, 0 errors, 0
+recompiles, 0 graph breaks. Random weights, batch 1, median ms. File:
+`bench/results/compile/20261231_050643_atl1-1-02-018-25-0_a100-pcie-40gb.json`.
+
+**This node has the 40 GB A100, not the 80 GB one the kernel sweep ran on.** The job asked for
+"an A100" and the scheduler chose. The two differ in memory speed (vendor figures 1,555 and
+2,039 GB/s), so the read ceiling measured in the kernel sweep (1,753 GB/s) does not carry
+over to this node. No ceiling was measured on a 40 GB A100.
+
+| L | eager | static | compiled, default | compiled, reduce-overhead |
+|---|---|---|---|---|
+| 16 | 13.91 | 13.36 | 3.70 | 2.95 |
+| 128 | 13.88 | 13.25 | 4.02 | 2.99 |
+| 512 | 13.80 | 13.28 | 4.02 | 3.07 |
+| 2,048 | 13.80 | 13.23 | 3.97 | 3.34 |
+
+Kernels per step from the separate profiled run
+(`bench/results/compile/profiled/20261231_051210_..._a100-pcie-40gb.json`): eager 891,
+compiled 145 (the L40S's count; the H200 and H100 give 161).
+
+Reading:
+
+- **Compiling gives about 3.5 times, and CUDA graphs a further 1.2 to 1.35 times.** The gain
+  from CUDA graphs sits between the L40S (6%) and the H100 (1.6 times), which is where the
+  A100's memory speed sits.
+- **The floor here is an estimate, not a measurement.** 2.4 GB at the 40 GB card's vendor
+  figure is 1.5 ms; at the 88% of vendor that reads reached on other GPUs it is about 1.8 ms.
+  The reduce-overhead step (3.0 ms) is therefore roughly 1.7 to 2 times its floor. That fits
+  the pattern from the other three GPUs: the closer the compiled step is to its floor, the
+  less CUDA graphs add.
+- **Eager is 13.8 ms here against 9.5 ms on the other three GPUs.** Eager is limited by the
+  CPU launching 891 kernels, so the likely cause is a slower host CPU on this older node. I
+  did not record the CPU model, so that is an inference. It matches Benchmark 1's 12.6 ms,
+  which was also measured on an A100 node. The compiled modes, which launch far fewer
+  kernels, are much less affected.
+- The profiled run shows the profiler's side effect again (eager 13.7 ms in its first cell,
+  17.3 to 17.6 ms afterwards), so only the unprofiled file is used for times.
+
+Every planned run is now done. Left open: prediction P6 (no split-count sweep was run), and a
+`torch.compile` run with the real checkpoint instead of random weights.

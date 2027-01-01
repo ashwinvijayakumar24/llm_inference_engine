@@ -6,7 +6,7 @@ Source of record for all figures quoted in `README.md`.
 **Hardware:** NVIDIA A100 40GB on a shared Slurm GPU cluster, CUDA 12.9.1, fp16 unless stated. The one exception is node `-11-0`, which has an 80GB A100; it was used for the confirmation run in Benchmark 1 and the repeat perplexity run in Benchmark 4.
 Correctness development on Apple M4 (CPU/NumPy); all performance numbers on A100.
 
-Benchmarks 5 and 6 are the exception: they ran on H200, H100, A100 (80GB) and L40S nodes of the same cluster, PyTorch 2.16.0 (CUDA 13.2 build), Triton 3.9.0, FlashInfer 0.7.8. The A100 run of Benchmark 6 was still waiting in the queue when this was written.
+Benchmarks 5 and 6 are the exception: they ran on H200, H100, A100 (80GB) and L40S nodes of the same cluster, PyTorch 2.16.0 (CUDA 13.2 build), Triton 3.9.0, FlashInfer 0.7.8. Benchmark 6's A100 run landed on a 40GB A100, a slower-memory variant than the 80GB one used in Benchmark 5.
 
 **Artifacts:** every figure below is backed by a committed file in `bench/results/` — CSV and JSON, stamped with hostname, GPU, and library versions. [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) is the per-phase build log with the original reasoning and the bugs hit along the way.
 
@@ -329,15 +329,18 @@ Files: `bench/results/triton_attn/20261226_025153_atl1-1-02-012-23-0_h200.csv` (
 | H100 | 16 | 9.5 | 9.3 | 2.67 | **1.70** |
 | H100 | 512 | 9.6 | 9.5 | 2.90 | **1.74** |
 | H100 | 2,048 | 9.6 | 9.2 | 2.80 | **1.87** |
+| A100 (40GB) | 16 | 13.9 | 13.4 | 3.70 | **2.95** |
+| A100 (40GB) | 512 | 13.8 | 13.3 | 4.02 | **3.07** |
+| A100 (40GB) | 2,048 | 13.8 | 13.2 | 3.97 | **3.34** |
 | L40S | 16 | 10.4 | 10.0 | 4.30 | **4.04** |
 | L40S | 512 | 10.5 | 10.2 | 4.37 | **4.12** |
 | L40S | 2,048 | 10.5 | 10.1 | 4.47 | **4.23** |
 
-GPU kernels launched per step: 891 eager, 161 compiled (H200 and H100); 875 and 145 (L40S). Under `reduce-overhead` the whole step is one CUDA graph launch. Zero recompiles and zero graph breaks across 16 steps with the position advancing.
+GPU kernels launched per step: 891 eager, 161 compiled (H200 and H100); 891 and 145 (A100); 875 and 145 (L40S). Under `reduce-overhead` the whole step is one CUDA graph launch. Zero recompiles and zero graph breaks across 16 steps with the position advancing.
 
-**Compiling is worth 3.4 times on the H200, 3.3 times on the H100 and 2.4 times on the L40S. CUDA graphs add 1.7 times on the H200, 1.6 times on the H100 and only 6% on the L40S.** A step reads about 2.4 GB of weights, which at the measured read ceilings takes about 0.54 ms on the H200, 0.76 ms on the H100 and 3.1 ms on the L40S. On the L40S the compiled step is already within 1.4 times of that floor, so there is little launch overhead left to remove. On the H200 and H100 the floor is far below and overhead is still most of the step.
+**Compiling is worth 3.4 times on the H200, 3.3 times on the H100, 3.5 times on the A100 and 2.4 times on the L40S. CUDA graphs add 1.7 times on the H200, 1.6 times on the H100, about 1.3 times on the A100 and only 6% on the L40S.** A step reads about 2.4 GB of weights, which at the measured read ceilings takes about 0.54 ms on the H200, 0.76 ms on the H100 and 3.1 ms on the L40S. On the L40S the compiled step is already within 1.4 times of that floor, so there is little launch overhead left to remove. On the H200 and H100 the floor is far below and overhead is still most of the step. The A100 falls in between: no read ceiling was measured on the 40GB card, but at its vendor bandwidth (1,555 GB/s) the floor is about 1.5 ms, so the 3.0 ms step is about twice its floor.
 
-Eager takes about the same time on all three GPUs although their memory speeds differ six-fold: it is waiting on the CPU.
+Eager takes about the same time on the H200, H100 and L40S although their memory speeds differ six-fold: it is waiting on the CPU. On the A100 node eager is slower (13.8 ms), most likely because that older node has a slower host CPU; the CPU model was not recorded. That agrees with the 12.6 ms of Benchmark 1, also measured on an A100 node.
 
 ### What had to change to compile it
 
@@ -356,7 +359,7 @@ The engine's own step slices the KV cache by a Python integer that grows every t
 sbatch scripts/cluster/compile_bench.sbatch          # random weights; timings, then kernel counts in a second process
 ```
 
-Files: `bench/results/compile/20261226_034216_atl1-1-03-018-14-0_h200.json`, `20261226_034321_atl1-1-02-014-9-0_h200.json` (H200, two nodes, agree within 1.5%), `20261228_082529_atl1-1-03-008-27-0_hbm3.json` (H100), `20261226_033938_atl1-1-01-004-33-0_l40s.json` (L40S), and `bench/results/compile/profiled/` for the kernel counts.
+Files: `bench/results/compile/20261226_034216_atl1-1-03-018-14-0_h200.json`, `20261226_034321_atl1-1-02-014-9-0_h200.json` (H200, two nodes, agree within 1.5%), `20261228_082529_atl1-1-03-008-27-0_hbm3.json` (H100), `20261231_050643_atl1-1-02-018-25-0_a100-pcie-40gb.json` (A100 40GB), `20261226_033938_atl1-1-01-004-33-0_l40s.json` (L40S), and `bench/results/compile/profiled/` for the kernel counts.
 
 ---
 
@@ -395,4 +398,4 @@ Stated here rather than discovered by a reader.
 1. **`bench/harness.py` reports host RSS as `peak_mem_mb` while `bench/baseline_hf.py` reports `torch.cuda.max_memory_allocated()`** — same column name, different quantity. Do not compare those two rows. The weight-memory figures in Benchmark 4 are a separate, reliable measurement.
 2. **Everything in Benchmarks 1 to 4 is batch 1.** There is no batch dimension in the engine's tensors, the KV cache, the causal mask, or the CUDA kernel. The Triton kernels in Benchmark 5 are batched, but they are measured standalone. No claim in this document describes behaviour under concurrent load.
 3. **The kernel end-to-end split is unmeasured.** Benchmark 3 names two causes for the ~4% gain but does not quantify their relative contribution.
-4. **Benchmark 6 has no A100 numbers yet**, and Benchmark 6 uses random weights. The Triton kernels are not wired into the engine's decode loop; they are measured as standalone kernels.
+4. **Benchmark 6 uses random weights**, and its A100 row is from a 40GB card on which no memory ceiling was measured. The Triton kernels are not wired into the engine's decode loop; they are measured as standalone kernels.
