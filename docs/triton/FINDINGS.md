@@ -175,8 +175,8 @@ avoidable errors.
   compiling. Checked on CPU with PyTorch 2.12 only; whether CUDA graphs accept the in-place
   cache writes on 2.16 is the main open risk.
 - Jobs replaced so that they test this code. Cancelled by ID: old probes 17657283 and 17657284
-  (they would have tested commit 424f698, before the fixes above). Fresh clone on the cluster at
-  `$STORE/llm_inference_engine_r2`, commit 3fa8dae. Submitted from it on the preemptible
+  (they would have tested commit c962013, before the fixes above). Fresh clone on the cluster at
+  `$STORE/llm_inference_engine_r2`, commit ee361f2. Submitted from it on the preemptible
   queue: probe 17665561 (A100, 1 h), probe 17665562 (L40S, 1 h), compile benchmark 17665563
   (L40S, random weights, 1 h). Driver checks 17657024 (A100) and 17657026 (H100) still pending.
 
@@ -186,7 +186,7 @@ The A100 and L40S queues did not move for about ten hours, so I submitted one ex
 the H200 partition, where the queue was moving. It started within the hour. The H200 was not in
 the benchmark plan; this run is for correctness only.
 
-- Job 17672445, node `atl1-1-02-012-23-0`, commit 3fa8dae, 3 min 22 s in total.
+- Job 17672445, node `atl1-1-02-012-23-0`, commit ee361f2, 3 min 22 s in total.
   GPU `NVIDIA H200`, 143,771 MiB, compute capability 9.0, driver `620.70.10`.
 - **CUDA kernel builds** with the new entry points: toolkit 12.9.86, gcc 12.3.0, target `sm_90`.
   The 12.9 toolkit build loads next to PyTorch's CUDA 13.2 libraries without a problem. That
@@ -218,7 +218,7 @@ the benchmark plan; this run is for correctness only.
 
 ### 2026-12-26 (later): everything passes on H200; first torch.compile numbers
 
-Jobs resubmitted on H200 at commit 1169c84 after the `ninja` fix: 17673003 (build, all tests,
+Jobs resubmitted on H200 at commit 8b83f77 after the `ninja` fix: 17673003 (build, all tests,
 benchmark smoke run) and 17673004 (compile benchmark). A third, 17673002 (probe), was cancelled
 by ID before it started because 17673003 runs the same build and tests.
 
@@ -274,18 +274,18 @@ by ID before it started because 17673003 runs the same build and tests.
   replace the binary another job is loading.
 - Mishap while submitting the sweep: `git pull` in the cluster clone failed because the result
   files just committed also existed there untracked, and my command did not stop on the error.
-  Seven jobs (17673306 to 17673312) were submitted at the old commit 1169c84. All were still
+  Seven jobs (17673306 to 17673312) were submitted at the old commit 8b83f77. All were still
   pending; cancelled by ID. I moved the clone's result folder aside (kept, not deleted, in
   `$STORE/lie-r2-results-dup`), pulled, and restored the tracked files. Lesson:
   cluster command chains use `set -e`, and results are copied off the cluster before the
   commit that adds them is pulled there.
-- Sweep submitted at commit 26b9d91, all on the preemptible queue. Kernel benchmark: 17673315 (H200),
+- Sweep submitted at commit beca26a, all on the preemptible queue. Kernel benchmark: 17673315 (H200),
   17673316 (A100), 17673317 (H100), 17673318 (L40S). Compile benchmark, random weights:
   17673319 (A100), 17673320 (H100), 17673321 (L40S).
 
 ### 2026-12-26: first full sweep (H200). The product mode decides everything
 
-Job 17673315, node `atl1-1-02-012-23-0`, commit 26b9d91, 11 minutes, 1,044 rows, 0 errors.
+Job 17673315, node `atl1-1-02-012-23-0`, commit beca26a, 11 minutes, 1,044 rows, 0 errors.
 Files: `bench/results/triton_attn/20261226_015754_atl1-1-02-012-23-0_h200.csv` and `.json`.
 All tests passed in the same job before the sweep. Every arm matched the reference within
 3.1e-5.
@@ -358,7 +358,7 @@ What the table says:
 
 Read this before using any number from the entry above.
 
-A second sweep on the same node (job 17674272, `atl1-1-02-012-23-0`, commit dcbb52e, file
+A second sweep on the same node (job 17674272, `atl1-1-02-012-23-0`, commit dd932ed, file
 `bench/results/triton_attn/20261226_022011_atl1-1-02-012-23-0_h200.csv`, 0 errors) ran 20
 minutes after the first. The only code difference is two extra arms. At large sizes every
 implementation, including PyTorch's own attention, is **2.5 to 4 times faster** than in the
@@ -418,7 +418,7 @@ not `.ncu-rep`; fixed and resubmitted as 17674937.
 
 ### 2026-12-26: why the manual mode is slow. Hardware counters from Nsight Compute
 
-Job 17674937 (H200, node `atl1-1-02-012-23-0`, commit 8d75554). `ncu --set full` on the
+Job 17674937 (H200, node `atl1-1-02-012-23-0`, commit 786fa28). `ncu --set full` on the
 `_partial` kernel at B = 16, L = 8,192, pinned to `BLOCK_N` 64, 4 warps, 2 stages, 3 splits.
 Full reports: `bench/results/triton_attn/ncu/20261226_024230_h200_B16_L8192/`. Durations under
 the profiler are for one launch and are not benchmark numbers; the ratios are the point.
@@ -459,7 +459,7 @@ Reading:
 
 ### 2026-12-26: the slow sweep explained. Thermal throttling, confirmed by the driver
 
-Two more H200 sweeps at commit e0ff31d, both with the new per-cell health record, 0 errors.
+Two more H200 sweeps at commit 5cfdc5e, both with the new per-cell health record, 0 errors.
 
 | Sweep | Job | Node | GPU temperature during run | Thermal flag | B=64, L=32,768 fp16 dot | Same cell, PyTorch grouped |
 |---|---|---|---|---|---|---|
@@ -540,7 +540,7 @@ Three more H200 runs of the compile benchmark, all random weights, batch 1.
 
 ### 2026-12-26: L40S sweep (first planned GPU) and clean torch.compile numbers on two GPUs
 
-**L40S kernel sweep.** Job 17675974, node `atl1-1-03-004-29-0`, commit 13b085c, 15 minutes,
+**L40S kernel sweep.** Job 17675974, node `atl1-1-03-004-29-0`, commit c4870ea, 15 minutes,
 0 errors, all tests passed first (kernel B's tests took 188 s here because of first compiles
 for this GPU type). Verdict: clean. Temperature 36 to 65 C, no thermal flag (only the power-cap
 flag `0x4`, also present in the clean H200 run), ceiling identical at start and end.
@@ -645,7 +645,7 @@ Clean sweep 3 (job 17675385, file `20261226_025153_atl1-1-02-012-23-0_h200.csv`)
 
 ### 2026-12-26: making fp16 `tl.dot` the default broke one test, and a copied build folder
 
-Job 17677505 (H200, commit 910477a) checked the change of default mode. Kernel A: 133 passed.
+Job 17677505 (H200, commit 52379ea) checked the change of default mode. Kernel A: 133 passed.
 Kernel B: 186 passed, 1 failed.
 
 - **The failure:** `test_tile_size_is_independent_of_the_page_size[8]` pins a tile of 8 tokens.
@@ -661,7 +661,7 @@ Kernel B: 186 passed, 1 failed.
   (exit 1). The tests still ran against the copied binary. A CMake build folder cannot be
   copied between clones; the new clone now builds from scratch.
 
-Job 17677684 (H200, commit ba20a76, fresh build): build exit 0, kernel A 133 passed, kernel B
+Job 17677684 (H200, commit cb1c733, fresh build): build exit 0, kernel A 133 passed, kernel B
 188 passed (187 plus the new rejection test). The fp16 `tl.dot` default is verified.
 
 ### 2026-12-28: H100 sweep and torch.compile (third GPU type)
@@ -669,7 +669,7 @@ Job 17677684 (H200, commit ba20a76, fresh build): build exit 0, kernel A 133 pas
 The H100 jobs started after about 53 hours in the queue. Both ran on node
 `atl1-1-03-008-27-0` (H100 80GB HBM3; the result files are tagged `hbm3`).
 
-**Kernel sweep.** Job 17675973, commit 13b085c, 9 minutes, 133 + 187 tests passed, 0 errors.
+**Kernel sweep.** Job 17675973, commit c4870ea, 9 minutes, 133 + 187 tests passed, 0 errors.
 Verdict: clean. Temperature 63 to 72 C, no thermal flag (only the power-cap flag `0x4`),
 ceiling identical at start and end. File:
 `bench/results/triton_attn/20261228_082335_atl1-1-03-008-27-0_hbm3.csv`.
@@ -712,7 +712,7 @@ Reading:
   PyTorch and FlashInfer.
 - **CUDA v3** at B = 1, L = 131,072: 7.7 ms (35 GB/s), the same as on the H200.
 
-**torch.compile.** Job 17676642, commit 47cf29e, 39 tests passed, 0 errors, 0 recompiles, no
+**torch.compile.** Job 17676642, commit 6b68fc1, 39 tests passed, 0 errors, 0 recompiles, no
 thermal flag (44 to 49 C). Random weights, batch 1, median ms. File:
 `bench/results/compile/20261228_082529_atl1-1-03-008-27-0_hbm3.json`.
 
@@ -771,7 +771,7 @@ The A100 sweep (17675972) and the A100 torch.compile run (17676641) are still pe
 
 ### 2026-12-30: A100 sweep (fourth GPU type; the kernel sweep is now complete)
 
-Job 17675972, node `atl1-1-01-002-18-0` (A100 80GB PCIe; files tagged `pcie`), commit 13b085c,
+Job 17675972, node `atl1-1-01-002-18-0` (A100 80GB PCIe; files tagged `pcie`), commit c4870ea,
 17 minutes after about 4.5 days in the queue. 133 + 187 tests passed, 0 errors. Verdict:
 clean. Temperature 41 to 72 C, no throttle flag of any kind, ceiling identical at start and
 end. File: `bench/results/triton_attn/20261230_151702_atl1-1-01-002-18-0_pcie.csv`.
@@ -839,7 +839,7 @@ Reading:
 
 ### 2026-12-31: torch.compile on an A100 (last planned run)
 
-Job 17676641, commit 47cf29e, node `atl1-1-02-018-25-0`. 39 tests passed, 0 errors, 0
+Job 17676641, commit 6b68fc1, node `atl1-1-02-018-25-0`. 39 tests passed, 0 errors, 0
 recompiles, 0 graph breaks. Random weights, batch 1, median ms. File:
 `bench/results/compile/20261231_050643_atl1-1-02-018-25-0_a100-pcie-40gb.json`.
 
@@ -887,7 +887,7 @@ The main sweep could not test P6 because the wrapper chose the split count. A ne
 on all four GPU types (jobs 17984982 H200, 17984984 L40S, 17984985 H100, 17984986 A100). The
 A100 job ran first.
 
-Job 17984986, commit eb26c53, node `atl1-1-02-018-31-0`, **A100 40 GB** (108 SMs). 63 tests
+Job 17984986, commit cdbcefa, node `atl1-1-02-018-31-0`, **A100 40 GB** (108 SMs). 63 tests
 passed, 0 errors, 42 to 71 C, power-cap flag only. Every split count matches the single-split
 output to 8e-6. Files: `bench/results/triton_attn/splits/20270101_000316_..._a100-pcie-40gb.csv`
 and `.json` (the node's clock reads 2027-01-01 UTC). Median us; "programs" is B x 8 x splits.
@@ -956,7 +956,7 @@ runs the benchmark against it with `--weights`.
 
 ### 2026-12-31: split-count sweep on an H100, and a correction to the A100 reading
 
-Job 17984985, commit eb26c53, node `atl1-1-03-010-1-0`, H100 80 GB (132 SMs). 63 tests
+Job 17984985, commit cdbcefa, node `atl1-1-03-010-1-0`, H100 80 GB (132 SMs). 63 tests
 passed, 0 errors, 43 to 60 C, power-cap flag only, read ceiling 3,107 GB/s. Files:
 `bench/results/triton_attn/splits/20270101_004540_atl1-1-03-010-1-0_hbm3.csv` and `.json`.
 
@@ -996,7 +996,7 @@ P6 verdict so far: right on the H100, threshold wrong on the A100. Two GPUs stil
 ### 2026-12-31: torch.compile with the real Llama 3.2 1B weights (H200)
 
 Every earlier `torch.compile` run used random weights. Job 17985002 repeats the benchmark
-with the real checkpoint (`--weights $STORE/models/Llama-3.2-1B-Instruct`). Commit eb26c53,
+with the real checkpoint (`--weights $STORE/models/Llama-3.2-1B-Instruct`). Commit cdbcefa,
 node `atl1-1-02-012-2-0`, H200. 39 tests passed, 0 errors, 0 recompiles, 0 graph breaks,
 one graph. File: `bench/results/compile/20270101_010145_atl1-1-02-012-2-0_h200.json`.
 
@@ -1023,7 +1023,7 @@ Reading:
 
 ### 2026-12-31: split-count sweep on an H200, and the split rule changed
 
-Job 17984982, commit eb26c53, node `atl1-1-02-012-2-0`, H200 (132 SMs). 63 tests passed, 0
+Job 17984982, commit cdbcefa, node `atl1-1-02-012-2-0`, H200 (132 SMs). 63 tests passed, 0
 errors, 37 to 51 C, power-cap flag only, read ceiling 4,572 GB/s. Files:
 `bench/results/triton_attn/splits/20270101_010118_atl1-1-02-012-2-0_h200.csv` and `.json`.
 
@@ -1054,7 +1054,7 @@ L = 32,768, median us:
 One split wins in every cell but one (A100, L = 8,192, B = 1, where 4 or more splits are 8%
 faster). The old rule chose 8 to 16 splits in these cells.
 
-**Change made (commit dd93514).** `choose_splits` now returns 1 in fp16 mode when the context
+**Change made (commit d9baa71).** `choose_splits` now returns 1 in fp16 mode when the context
 is shorter than 16,384 tokens (`MIN_SPLIT_CONTEXT_FP16`). The manual mode keeps the old rule,
 because it gains from splitting at every length measured (1.9 times at L = 2,048 on the
 H200). The threshold of 16,384 is an interpolation: the sweep measured 8,192 (one split wins)
@@ -1068,7 +1068,7 @@ than the kernel now is. They are left as recorded. Large-batch cells used one sp
 
 ### 2026-12-31: the new split rule checked at 16,384 tokens (H200)
 
-Job 17986822, commit dd93514, node `atl1-1-03-019-14-0`, H200, from a fresh clone. Kernel A
+Job 17986822, commit d9baa71, node `atl1-1-03-019-14-0`, H200, from a fresh clone. Kernel A
 tests: 49 passed, 15 skipped (the skipped ones compare against the CUDA kernel, which this
 clone did not build). Kernel B tests: 188 passed. Sweep: 0 errors, 40 to 55 C. File:
 `bench/results/triton_attn/splits/20270101_014103_atl1-1-03-019-14-0_h200.csv`.
@@ -1091,7 +1091,7 @@ at the same place on the A100 and L40S.
 
 ### 2027-01-01: split-count sweep on an L40S; P6 settled on four GPUs
 
-Job 17984984, commit eb26c53, node `atl1-1-01-004-33-0`, L40S (142 SMs). 63 tests passed, 0
+Job 17984984, commit cdbcefa, node `atl1-1-01-004-33-0`, L40S (142 SMs). 63 tests passed, 0
 errors, 43 to 71 C, power-cap flag only, read ceiling 757 GB/s. Files:
 `bench/results/triton_attn/splits/20270101_041302_atl1-1-01-004-33-0_l40s.csv` and `.json`.
 

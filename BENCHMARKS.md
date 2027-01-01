@@ -8,7 +8,7 @@ Correctness development on Apple M4 (CPU/NumPy); performance numbers for Benchma
 
 Benchmarks 5 and 6 are the exception: they ran on H200, H100, A100 (80GB) and L40S nodes of the same cluster, PyTorch 2.16.0 (CUDA 13.2 build), Triton 3.9.0, FlashInfer 0.7.8. Benchmark 6's A100 run landed on a 40GB A100, a slower-memory variant than the 80GB one used in Benchmark 5.
 
-**Artifacts:** every figure below is backed by a committed file in `bench/results/` — CSV and JSON, stamped with hostname, GPU, and library versions. [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) is the per-phase build log with the original reasoning and the bugs hit along the way.
+**Artifacts:** every figure below is backed by a committed file in `bench/results/` — CSV and JSON, stamped with hostname, GPU, and library versions. Result files from before 2027-01-01 record their commit under an older ID; `bench/results/COMMIT_MAP.txt` maps each one to the current ID. [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) is the per-phase build log with the original reasoning and the bugs hit along the way.
 
 ---
 
