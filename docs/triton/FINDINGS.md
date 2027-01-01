@@ -79,7 +79,7 @@ compute-bound on any of the three GPUs.
 | P3 | A large tensor copy reaches 80 to 90% of the vendor bandwidth. At large B x L, kernel A is within 1.5x of the floor computed from that measured bandwidth. | **Right on both GPUs measured.** Copy reaches 85% (H200) and 76% (L40S) of the vendor figure; read reaches 93% and 88%. Kernel A in fp16 `tl.dot` mode is within 1.05x of the measured read ceiling at large sizes. Only the copy on the L40S falls just under the predicted 80%. |
 | P4 | CUDA v3 at batch 1, L = 131,072 takes 1 to 3 ms against a 173 us floor: it handles one token at a time with a thread barrier per token, so it is limited by that serial loop, not by bandwidth. | **Right about the cause, too optimistic about the size.** 7.5 ms on the H200 and 5.6 ms on the L40S, against the predicted 1 to 3 ms. It moves K and V at 36 to 48 GB/s on GPUs with 757 and 4,400 GB/s, so the serial loop is the limit. |
 | P5 | PyTorch attention with K and V expanded to 32 heads reads 4x the bytes and is at least 4x slower than kernel A at large sizes. A grouped call (Q reshaped to `[B, 8, 4, 64]`) is within 2x. | **Right on the L40S, wrong on the H200.** L40S: expanded is 3.9 to 4.0x slower than kernel A's `tl.dot` modes and grouped is within 2%. H200: expanded is 3.3 to 4.0x slower than the fp16 mode, but grouped is 1.2 to 1.5x slower at large batch and 15x slower at batch 1, L = 131,072, which I have not explained. |
-| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | **Not tested.** The sweep uses the wrapper's own split rule, which encodes this prediction, so it cannot check it. Left open. |
+| P6 | Splitting the context helps only while B x 8 is below roughly the SM count (B up to about 13 on the A100). | **Direction right, threshold wrong** (A100, separate split-count sweep, 2026-12-31). The gain does fade as B grows, but not at the SM count: the memory-bound fp16 mode stops gaining at about B = 8 (64 programs), and the compute-bound manual mode still gains 1.65x at B = 16 and 1.27x at B = 32. Splitting a short context (L = 2,048) costs 19%. |
 | P7 | At large sizes the speed order follows bandwidth: H100, A100, L40S, although the L40S has the highest fp32 peak. | **Holds for the three GPUs measured** (H200, H100, L40S, in order of bandwidth; see the 2026-12-28 entry). **Final: right** with the A100 included (H200, H100, A100, L40S). The first two GPUs measured follow bandwidth: the H200 is 5.6x faster than the L40S at large sizes in fp16 `tl.dot` mode, against a measured read-bandwidth ratio of 5.9. |
 | P8 | Nsight Compute hardware counters are not available to ordinary cluster users. | **Wrong.** `ncu --set full` works for ordinary users on compute nodes (job 17674937). |
 
@@ -879,3 +879,77 @@ Reading:
 
 Every planned run is now done. Left open: prediction P6 (no split-count sweep was run), and a
 `torch.compile` run with the real checkpoint instead of random weights.
+
+### 2026-12-31: split-count sweep on an A100 (prediction P6 tested)
+
+The main sweep could not test P6 because the wrapper chose the split count. A new script,
+`bench/bench_splits.py`, fixes the size and forces 1, 2, 4, 8 and 16 splits in turn. Submitted
+on all four GPU types (jobs 17984982 H200, 17984984 L40S, 17984985 H100, 17984986 A100). The
+A100 job ran first.
+
+Job 17984986, commit eb26c53, node `atl1-1-02-018-31-0`, **A100 40 GB** (108 SMs). 63 tests
+passed, 0 errors, 42 to 71 C, power-cap flag only. Every split count matches the single-split
+output to 8e-6. Files: `bench/results/triton_attn/splits/20270101_000316_..._a100-pcie-40gb.csv`
+and `.json` (the node's clock reads 2027-01-01 UTC). Median us; "programs" is B x 8 x splits.
+
+fp16 `tl.dot` mode (the default), L = 32,768:
+
+| B | 1 split | 2 | 4 | 8 | 16 | best against 1 split |
+|---|---|---|---|---|---|---|
+| 1 | 306 | 161 | 87 | 84 | 83 | 3.7x |
+| 2 | 306 | 163 | 109 | 110 | 108 | 2.9x |
+| 4 | 307 | 206 | 204 | 201 | 202 | 1.5x |
+| 8 | 406 | 405 | 387 | 392 | 389 | 1.05x |
+| 16 | 785 | 751 | 756 | 744 | 750 | 1.06x |
+| 64 | 2,958 | 2,928 | 2,917 | 2,928 | 2,951 | 1.01x |
+
+Manual fp32 mode, L = 32,768:
+
+| B | 1 split | 2 | 4 | 8 | 16 | best against 1 split |
+|---|---|---|---|---|---|---|
+| 1 | 2,997 | 1,495 | 756 | 384 | 345 | 8.7x |
+| 4 | 3,009 | 1,500 | 1,338 | 1,049 | 880 | 3.4x |
+| 8 | 3,013 | 2,661 | 2,083 | 1,759 | 1,731 | 1.7x |
+| 16 | 5,469 | 4,189 | 3,504 | 3,444 | 3,307 | 1.65x |
+| 32 | 8,326 | 6,993 | 6,876 | 6,588 | 6,563 | 1.27x |
+| 64 | 13,904 | 13,749 | 13,158 | 13,092 | 13,045 | 1.07x |
+
+fp16 mode at short contexts (all batch sizes up to 16 behave alike):
+
+| L | 1 split | 2 or more splits |
+|---|---|---|
+| 2,048 | 63 us | 75 to 84 us |
+| 8,192, B = 1 | 81 us | 75 us at 4 or more |
+
+Reading:
+
+- **P6: right that the gain fades as the batch grows, wrong about where and why.** It named
+  one threshold, the SM count (B of about 13 on an A100). The threshold depends on what
+  limits the kernel, and the two modes sit on opposite sides of the prediction.
+- **fp16 mode stops gaining earlier, at about 64 programs (B = 8), not 108.** This mode is
+  limited by memory. At B = 4 two splits (64 programs) already move K and V at 1,300 GB/s
+  against a ceiling of 1,483 measured on this node. Once memory is saturated, more programs
+  have nothing to add, even with SMs still free.
+- **Manual mode keeps gaining well past the SM count**: 1.65 times at B = 16 (128 programs
+  at one split) and 1.27 times at B = 32. This mode is limited by arithmetic, and an SM runs
+  several programs at once, so "one program per SM" is not full. Nsight Compute showed 12.5%
+  occupancy for this mode, which is the room the extra programs use.
+- **Splitting a short context costs time.** The combine step is a second kernel launch, about
+  12 us. At L = 2,048 that is a 19% loss at every batch size, with nothing gained.
+- **The wrapper's rule is therefore wrong in two places.** At L = 2,048 and B = 1 it picks 8
+  splits where 1 is best (75 against 63 us). That is part of the small-size gap to PyTorch
+  recorded in the main sweep. In manual mode at B = 16 it picks 2 where 16 is 1.27 times
+  faster than 2. The large-batch headline numbers are unaffected: at B = 64 the best split
+  count is within 1% (fp16) and 7% (manual) of one split.
+- **No change to the rule yet.** This is one GPU. I will look at the other three before
+  changing a default.
+
+**A gap in the previous entry closes.** This node is the same 40 GB A100 type as the
+`torch.compile` run, and its read ceiling is now measured: 1,483 GB/s (copy 1,389). The
+memory floor for a decode step on that card is 2.4 GB / 1,483 GB/s = 1.6 ms, inside the 1.5
+to 1.8 ms estimated before. The reduce-overhead step (3.0 ms) is 1.9 times its floor.
+
+**Correction to what I told the user.** I said the real-weight `torch.compile` run needed a
+Hugging Face login. It does not: the Llama 3.2 1B checkpoint is already in the shared models
+folder (`$STORE/models/Llama-3.2-1B-Instruct`, downloaded 2026-12-25). Job 17985002 (H200)
+runs the benchmark against it with `--weights`.
